@@ -212,8 +212,9 @@ never in an app.
 ## 5. Data model (baseline, Phase 1)
 All tables in `public`, RLS enabled on every table. Private helpers in schema `app_private` (not exposed).
 
-- `businesses` (owner_id, username/slug unique, timezone, slot_minutes, subscription_status, trial_ends_at, sms_*)
-- `business_members` (business_id, user_id, role `owner|staff`, staff_id?) — the membership source of truth used by RLS
+- `businesses` (owner_id, slug = username (citext, unique), timezone, slot_minutes, subscription_status, trial_ends_at, sms_*)
+- Membership is derived, not stored twice: owner = `businesses.owner_id`; staff = active `staff` row with
+  `user_id`. RLS helpers `app_private.is_business_owner / current_staff_id / is_business_member` read these.
 - `business_hours` (business_id, weekday 0–6, is_open, open_min, close_min)
 - `special_days` (business_id, day, is_closed, open_min, close_min, note)
 - `staff` (business_id, user_id? unique per business, display_name, role_title, bio, photo_url, email, phone, color, permission_level, is_active)
@@ -226,3 +227,11 @@ All tables in `public`, RLS enabled on every table. Private helpers in schema `a
 - `cancellation_policies`, `subscriptions`, `stripe_events`, `notifications`, `push_tokens`, `sms_audit`
 
 Public reads go only through `SECURITY DEFINER` RPCs / safe views (no staff email/phone, no customers/appointments).
+
+Write rules worth knowing:
+- Column-level grants: owners edit business *profile* columns only (billing, SMS, ownership are server-managed);
+  staff edit their own profile columns only (`user_id`, `permission_level`, `is_active` via server RPCs).
+- Staff never `UPDATE appointments` directly; decisions and show-up answers go through state-machine RPCs.
+- RPCs in Phase 1: `register_business(...)` (SECURITY DEFINER, requires confirmed email, one owned business per
+  account, default hours + policy) and `my_memberships()` (invoker).
+- Storage buckets (`logos`, `staff-photos`) are added with the upload endpoints in Phase 2.

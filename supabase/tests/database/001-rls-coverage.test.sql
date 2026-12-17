@@ -1,0 +1,31 @@
+-- Every table in `public` must have RLS enabled, and `anon` must hold no table privileges (CLAUDE.md).
+begin;
+select plan(3);
+
+select is(
+  (select array_agg(c.relname::text order by c.relname)
+     from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity),
+  null,
+  'every public table has row level security enabled'
+);
+
+select is(
+  (select array_agg(distinct table_name::text order by table_name::text)
+     from information_schema.role_table_grants
+    where table_schema = 'public' and grantee = 'anon'),
+  null,
+  'anon has no direct table privileges in public'
+);
+
+select is(
+  (select array_agg(p.proname::text order by p.proname)
+     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.prosecdef
+      and has_function_privilege('anon', p.oid, 'execute')),
+  null,
+  'anon cannot execute any SECURITY DEFINER function in public'
+);
+
+select * from finish();
+rollback;
