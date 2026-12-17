@@ -358,7 +358,7 @@ Other helpers to port from the file: `_h(tag, attrs, ...kids)` DOM builder (no i
 - All Phase 2 flows pass e2e; cross-tenant RLS tests green; no double-booking possible under concurrent requests (test with parallel inserts); billing webhooks idempotent; email deliverability (SPF/DKIM/DMARC) verified; backups tested; legal pages reviewed; mobile builds approved by stores.
 
 ### 7.3 Unresolved questions you must decide before/while building
-1. **Pricing/trial**: $1/day vs $30/month vs per-seat; trial 14 vs 30 days; card required? (Sources conflict — PRD §1.6.)
+1. **Pricing/trial**: DECIDED — CAD; owner $1/day + $0.50/day per listed staff; billed 1st of month; seat changes next billing date; 14-day trial. Remaining details in PRD §1.6.
 2. **Staff auth & invites**: Supabase email/password + magic link? Allow staff to join without email (SMS/WhatsApp)? Can one person work at multiple businesses?
 3. **Booking model**: approve computed availability + exclusion constraint instead of pre-generated `time_slots`.
 4. **Pending holds**: should pending requests soft-reserve time? Auto-expire/escalate when staff doesn't respond (how many hours)?

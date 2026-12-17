@@ -47,19 +47,30 @@ Demo tenant used throughout the prototype: **"Mike's Luxury"** barbershop with s
 - Differentiate on **no-show protection** and **staff-level accountability** (vs. Booksy-style owner-only flows; a Booksy gap analysis produced the service catalog, staff profiles, client cards, analytics and QR code features).
 - Keep ops lean: Supabase + Vercel + Railway.
 
-### 1.6 Monetization — ⚠️ SOURCES CONFLICT (decision required)
-| Source | Statement |
+### 1.6 Monetization — ✅ DECIDED (Dec 17, 2026; items marked ❓ still open)
+| Rule | Decision |
 |---|---|
-| Saved project memory | Stripe, **$1/day**, **30-day trial** |
-| Prior `README.md` | Stripe recurring price **$30/month** |
-| DB schema (`trial_ends_at`) | default `NOW() + 30 days` |
-| Prototype Legal → Terms (billing) | **14-day free trial**, no credit card; read-only after trial; data preserved 30 days after trial expiry |
-| Prototype Legal → Terms | Mentions **staff seat count** can be reduced at next billing cycle; deactivated seats keep history but can't accept bookings |
-| Prototype Legal → Cancellation | Cancel anytime, effective end of period; **no partial refunds** except billing error (refund within 10 business days) or Ontario Consumer Protection Act, 2002; refund review request within 14 days of charge |
-| Prototype Legal → Terms | CSV data export for up to 90 days after cancellation; chargebacks: contact billing@appointly.com first, else possible suspension |
-| Prior backend | SMS is a **gated add-on** enabled per business by Appointly staff (`sms_enabled`) |
+| Currency | **CAD** (set `currency` default to CAD for businesses, services and Stripe prices) |
+| Owner seat | The business account is itself a seat: **$1.00/day** |
+| Staff seat | **$0.50/day per staff member** — **anyone listed as staff counts, with or without a login**; no free staff included |
+| Billing cycle | **Billed on the 1st of every month** (calendar-month billing) |
+| Seat changes | Adding/removing staff **takes effect at the next billing date** |
+| Trial | **14 days** free (matches the legal text; change DB default `trial_ends_at` from 30 → 14 days and `TRIAL_DAYS=14`) |
+| After trial | Read-only until a paid plan is active (existing Terms wording) |
+| Cancellation/refunds | Per Cancellation Policy page: effective end of period; no partial refunds except billing error or Ontario CPA 2002 |
+| SMS | Opt-in add-on enabled per business by platform admin (pricing ❓) |
 
-**There is no single agreed price/trial length.** See §7.3 question 1. Until decided, treat the legal text as a draft that must match the final pricing.
+Example monthly price (30-day month): owner only $30 · owner + 1 staff $45 · owner + 3 staff $75 (CAD, before tax).
+
+**❓ Still to decide (needed before Stripe work):**
+1. **Monthly amount:** `$1/day × days in that month` (28–31 days; invoice varies) **or** a flat $30 owner + $15 per staff? Recommend flat monthly prices, marketed as "$1/day".
+2. **First invoice:** billing is on the 1st, but the trial ends on an arbitrary day. Charge a **partial first month** (prorated to month end) or start billing on the 1st after the trial ends (free days)? 
+3. **Seat count rule given "changes apply next billing date":** a staff member added on the 2nd would be free until the next 1st if seats are snapshotted on the invoice date, and one added on the 30th would be charged a full month. Recommended: **invoice on the 1st for the seats listed on that day; additions mid-month are free until the next invoice** (simple, matches your rule) — or charge on **peak staff count during the month** (fairer, slightly more complex). Removed staff stop being charged from the next invoice.
+4. **Card up front** during the 14-day trial? Are staff seats free during the trial? (Assumed yes: free.)
+5. **Tax:** Ontario HST 13% — show prices before tax and use Stripe Tax? 
+6. **What counts as "listed":** `is_active = true` staff rows (deactivated/removed staff don't count). Confirm.
+
+**Implementation notes:** Stripe subscription with two items — `owner` price (quantity 1) and `staff_seat` price (quantity = active staff count) — billed monthly with `billing_cycle_anchor` = 1st of month and `proration_behavior: 'none'` (this implements "apply at next billing date"). Sync quantity from `COUNT(vendors.staff WHERE is_active)` when staff are added/removed (Stripe applies it from the next cycle with no proration). Marketing copy: "$1/day for your business + $0.50/day per team member, billed monthly. 14-day free trial."
 
 ---
 
@@ -241,7 +252,7 @@ Key tables (fields as in migration `001_initial_schema.sql`; uses `uuid-ossp`, `
 
 | Table | Fields |
 |---|---|
-| `vendors.businesses` | id uuid PK; owner_id → auth.users; username UNIQUE; business_name; address; phone; email; logo_url; description; avg_rating numeric(2,1); total_reviews int; show_pricing_tab bool; pricing_info text; google_maps_link; **profile_slug UNIQUE**; is_active; stripe_customer_id; **trial_ends_at default now()+30d**; **subscription_status** ∈ trialing/active/past_due/canceled/restricted; sms_enabled, sms_enabled_at, sms_enabled_by; created_at, updated_at |
+| `vendors.businesses` | id uuid PK; owner_id → auth.users; username UNIQUE; business_name; address; phone; email; logo_url; description; avg_rating numeric(2,1); total_reviews int; show_pricing_tab bool; pricing_info text; google_maps_link; **profile_slug UNIQUE**; is_active; stripe_customer_id; **trial_ends_at default now()+14d**; **subscription_status** ∈ trialing/active/past_due/canceled/restricted; sms_enabled, sms_enabled_at, sms_enabled_by; created_at, updated_at |
 | `vendors.staff` | id; business_id; owner_id → auth.users (nullable); name; role default 'staff'; bio; photo_url; email; phone; **permission_level 1–5**; is_active; created_at |
 | `vendors.services` | id; business_id; name; description; duration_mins default 30; price numeric(10,2); currency default 'USD'; category; image_url; is_active; display_order; buffer_mins |
 | `vendors.staff_services` | PK(staff_id, service_id) |
@@ -450,7 +461,7 @@ Professional, calm, short, second person; names the person ("Did Marcus show up?
 
 ## 7. (PRD part) Unresolved questions & decisions needed from you
 These are reproduced with the full execution plan in `CLAUDE.md` §7. Highest-impact ones:
-1. **Pricing & trial** (see §1.6) — $1/day vs $30/month vs per-seat; 14 vs 30-day trial; card upfront?
+1. **Pricing & trial** — decided in §1.6 (CAD, $1/day owner + $0.50/day per staff, billed on the 1st, 14-day trial); remaining details listed in §1.6.
 2. **Auth provider for staff** — the prototype used claude.ai identity. Production: Supabase Auth (email/password + magic link + optional Google/Apple)? Staff invite = signed token + email via Resend.
 3. **Booking model** — approve replacing pre-generated `time_slots` with computed availability + exclusion constraint (§4.3).
 4. **Should pending requests reserve the slot** (e.g., soft-hold 15–30 min, auto-expire)?
