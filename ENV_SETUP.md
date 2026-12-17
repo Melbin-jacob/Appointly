@@ -1,0 +1,132 @@
+# ENV_SETUP.md
+
+## 1. Environment variables
+
+The template is `.env.example` at the repo root (copy to `apps/web/.env.local` and `apps/mobile/.env`). Every value
+is validated at boot by the Zod schemas in `packages/shared/src/env.ts` — the app fails fast with the names (never
+the values) of missing/invalid vars. Three environments: `local`, `staging`, `production` — separate Supabase,
+Stripe (test vs live) and Resend domains.
+
+Supabase uses the **new API keys** (D-05): publishable `sb_publishable_…` (safe in clients) and secret
+`sb_secret_…` (server only). JWTs are verified with `auth.getClaims()` against the project's JWKS; there is no JWT
+secret in our env.
+
+| Var | Where | Notes |
+|---|---|---|
+| `NEXT_PUBLIC_APP_URL` | web | `http://localhost:3000` locally |
+| `NEXT_PUBLIC_SUPABASE_URL` | web | |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | web | `sb_publishable_…` (local CLI prints it) |
+| `NEXT_PUBLIC_SENTRY_DSN` | web | optional; Sentry off when empty |
+| `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | web | Phase 3 |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | web | Phase 5 |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | web | Phase 5 |
+| `SUPABASE_SECRET_KEY` | server | `sb_secret_…`; register-business, invites, webhooks, cron |
+| `DATABASE_URL` | CI/migrations only | |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID_OWNER`, `STRIPE_PRICE_ID_STAFF_SEAT` | server | Phase 5 |
+| `TRIAL_DAYS` | server | `14` (D-12) |
+| `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO` | server | Phase 2 |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | server | optional; blank disables SMS globally |
+| `EXPO_ACCESS_TOKEN` | server | Expo push (enhanced security) |
+| `CRON_SECRET` | server | random ≥32 bytes; Vercel Cron sends it as `Authorization: Bearer` |
+| `INVITE_TOKEN_PEPPER` | server | HMAC key for hashing invite / manage tokens |
+| `INVITE_TTL_DAYS` | server | `14` |
+| `TURNSTILE_SECRET_KEY` | server | Phase 5 |
+| `SENTRY_DSN` | server | optional |
+| `SENTRY_AUTH_TOKEN` | CI | source maps |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | server | **required** in staging/prod (in-memory only in local dev) |
+| `PLATFORM_ADMIN_EMAILS` | server | comma list; role granted only if the email is confirmed |
+| `EXPO_PUBLIC_API_BASE_URL` | mobile | `http://<LAN-IP>:3000/api/v1` on devices |
+| `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | mobile | |
+| `EXPO_PUBLIC_SENTRY_DSN` | mobile | optional |
+| `EXPO_PUBLIC_APP_URL` | mobile | deep links / share links |
+| `EXPO_PUBLIC_EAS_PROJECT_ID` | mobile | |
+| `APPLE_TEAM_ID`, `ASC_APP_ID`, `GOOGLE_SERVICES_JSON` | EAS secrets | never in repo |
+| `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `EXPO_TOKEN`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_REF_STAGING`, `SUPABASE_PROJECT_REF_PROD` | GitHub Actions secrets | |
+
+`EXPO_PUBLIC_*` and `NEXT_PUBLIC_*` are bundled into clients: **never** put a secret in them. Never log env values.
+
+Brand values (product name, domain, bundle id, scheme, support emails) are **not** env — they live in
+`packages/shared/src/brand.ts` (D-07).
+
+## 2. Service setup (do in this order)
+
+### 2.1 Supabase (Auth + DB + Storage + Realtime)
+- [ ] Create projects `appointly-staging`, `appointly-prod` in **Canada (Central)** (D-13).
+- [ ] Auth → Providers: Email only, "Confirm email" ON (D-10). Site URL = `NEXT_PUBLIC_APP_URL`; redirect URLs
+      `/auth/callback`, `/auth/confirm`, `/join/*`, `<scheme>://auth`.
+- [ ] Auth → JWT signing keys: migrate to asymmetric keys; API keys: create publishable + secret keys.
+- [ ] Auth → Email templates: branded confirm / reset; custom SMTP via Resend.
+- [ ] `pnpm supabase login && pnpm supabase link --project-ref <ref>`; `pnpm supabase db push`.
+- [ ] Storage buckets (created by migration): `logos` (public read), `staff-photos` (public read, owner/self
+      write, 2MB, image/* only).
+- [ ] Extensions (created by migration): `btree_gist`, `pgcrypto`, `citext`.
+- [ ] Enable PITR/backups on prod; Realtime for `appointments`, `notifications` (migration adds them to the
+      publication).
+- [ ] Run `pnpm test:rls` against staging before first release.
+
+### 2.2 Vercel (web + API + cron) — **Pro plan** (D-09)
+- [ ] Import repo; root `apps/web`; framework Next.js; Node 24; function region `yul1` (Montréal).
+- [ ] Add env (web + server rows above) to Preview and Production separately.
+- [ ] Domains: apex, `www`.
+- [ ] `apps/web/vercel.json` crons (all `GET`, Vercel adds `Authorization: Bearer $CRON_SECRET`):
+      `/api/cron/reminders` hourly · `/api/cron/showup-prompts` `*/5 * * * *` · `/api/cron/pending-holds`
+      `*/5 * * * *` · `/api/cron/trial-expiry` daily · `/api/cron/expire-invites` daily. Check Vercel's current
+      plan limits before relying on sub-daily crons.
+
+### 2.3 Stripe (payments)
+- [ ] Account: Canada, CAD; enable Stripe Tax.
+- [ ] Products/prices: owner (flat monthly) + staff seat (flat monthly, quantity) per D-12; IDs into env.
+- [ ] Customer Portal: cancel, payment method update, invoices.
+- [ ] Webhook `https://<domain>/api/v1/webhooks/stripe`: `checkout.session.completed`,
+      `customer.subscription.created|updated|deleted`, `invoice.payment_failed|succeeded`.
+      Local: `stripe listen --forward-to localhost:3000/api/v1/webhooks/stripe`.
+- [ ] Live keys only after legal text matches pricing.
+
+### 2.4 Resend (email)
+- [ ] Add domain, SPF/DKIM/DMARC, verify. API key. Templates in `apps/web/emails` (react-email).
+- [ ] Deliverability (mail-tester ≥ 9/10): invite, booking received, accepted, declined, 24h reminder, trial expiry,
+      booking verification code.
+
+### 2.5 Twilio (SMS, optional/opt-in)
+- [ ] Canadian toll-free verification / 10DLC as applicable; set env, or leave blank to disable. Per-business
+      `sms_enabled` toggled by platform admin endpoint only.
+- [ ] CASL: store customer SMS consent timestamp; include STOP language.
+
+### 2.6 Push notifications (Expo / FCM / APNs)
+- [ ] `npx eas-cli login`; `eas init` (sets `EXPO_PUBLIC_EAS_PROJECT_ID`).
+- [ ] Android: Firebase project → app with the bundle id from `brand.ts` → `google-services.json` as EAS file
+      secret; FCM v1 key via `eas credentials`.
+- [ ] iOS: Apple Developer account → `eas credentials` (APNs key). Capability: Push Notifications.
+- [ ] `EXPO_ACCESS_TOKEN` with enhanced push security.
+- [ ] Test on a physical device.
+
+### 2.7 Sentry & PostHog
+- [ ] Sentry projects web, mobile (EU/US region choice per D-13 review); DSNs into env; source maps in CI.
+- [ ] PostHog project; events listed in `IMPLEMENTATION_PLAN.md` Phase 3.
+
+### 2.8 Mobile builds — App Store & Google Play
+- [ ] `apps/mobile/app.config.ts` reads name, slug, bundle id, scheme from `brand.ts`; permissions (photos for staff
+      photo; notifications); `runtimeVersion` policy; `updates.url` (EAS Update).
+- [ ] `eas.json` profiles: `development`, `preview` (staging API), `production` (store, prod API, autoIncrement).
+- [ ] Apple: enroll, App ID, App Store Connect app, privacy nutrition labels, support + privacy URLs, review demo
+      account, in-app account deletion.
+- [ ] Google Play: developer account, app, Data safety form, account-deletion URL, content rating, internal track
+      first.
+- [ ] Build & submit: `eas build -p ios|android --profile production` · `eas submit -p ios|android --latest`.
+- [ ] Assets: icon 1024², adaptive icon, splash, screenshots, store listing (+ locales).
+- [ ] Universal links: host `apple-app-site-association` and `assetlinks.json` for `/join/*` and `/book/*`.
+
+### 2.9 Local development
+```bash
+nvm use                       # Node 24
+corepack enable               # pnpm from package.json "packageManager"
+pnpm install
+cp .env.example apps/web/.env.local   # then fill from `pnpm supabase status`
+pnpm supabase start           # needs Docker
+pnpm supabase db reset        # migrations + seed
+pnpm db:types
+pnpm dev                      # web on :3000
+pnpm --filter mobile start    # Expo
+```
+Without Docker, `scripts/test-rls-local.sh` runs the migrations + pgTAP tests against a plain local PostgreSQL with
+a minimal Supabase auth shim (CI still runs the real Supabase stack).

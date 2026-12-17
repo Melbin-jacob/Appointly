@@ -1,0 +1,27 @@
+# Decisions log
+
+Answers to the open questions in `docs/PRD.md` §1.6/§7 and `docs/HANDOFF.md` §7.3. Newest at the bottom.
+Each entry: id · date · decision · consequence. Anything still open is listed at the end.
+
+| ID | Date | Decision | Consequence |
+|---|---|---|---|
+| D-01 | 2026-12-17 | **Multi-business membership.** A user can be a member (owner or staff) of several businesses. `staff.user_id` is unique *per business* (`UNIQUE(business_id, user_id)`), not globally. Active business is sent as `X-Business-Id` and checked against memberships. MVP UI assumes one business (first membership). | `/me` returns `memberships[]`. No migration needed to add a business switcher later. |
+| D-02 | 2026-12-17 | **First come, first served.** A `pending` request holds its slot. `EXCLUDE` covers `pending`, `accepted`, `completed`. Each pending row has `hold_expires_at = min(created_at + 24 h, starts_at)`; unanswered after 12 h → escalate to owner; at `hold_expires_at` → status `expired`, slot freed, customer emailed. | Replaces PRD §2.3 "pending do not reserve". Expiry cron in Phase 2. |
+| D-03 | 2026-12-17 | **Stack:** Node 24 LTS, Next.js 16, React 19, Expo SDK 58, TypeScript 6.0 (typescript-eslint does not support TS 7 yet), Tailwind 4 on web, RN `StyleSheet` + shared tokens on mobile (NativeWind 4 needs Tailwind 3; v5 is RC). | Supersedes "Next.js 14" in older docs. |
+| D-04 | 2026-12-17 | **Schema baseline moves to Phase 1**, written fresh in the `public` schema (not `vendors`/`customers`), fixing PRD §4.1 issues and folding in §4.3. Legacy migrations 001–005 are reference only. | One baseline migration; no consolidation step later. |
+| D-05 | 2026-12-17 | **Supabase keys:** new publishable (`sb_publishable_…`) / secret (`sb_secret_…`) keys and asymmetric JWT signing keys. Tokens verified with `auth.getClaims()` (JWKS). `SUPABASE_JWT_SECRET` dropped. | Env renamed (see `ENV_SETUP.md`). |
+| D-06 | 2026-12-17 | **No hosted staging yet.** Phase 1 runs locally and in CI only. Sentry is wired but no-op without a DSN. | Hosted projects created before Phase 2 gate. |
+| D-07 | 2026-12-17 | **Brand:** unify on gold/ink/paper (PRD §5.1 / HANDOFF §6.6) on web and mobile; violet mobile theme dropped. Name/domain/bundle id/scheme in one file: `packages/shared/src/brand.ts`. | Rename = edit one file + store listings. |
+| D-08 | 2026-12-17 | **Pending decision is v1 of "who decides":** assigned staff + owner override ("Decide myself"). | As PRD §2.2 D. |
+| D-09 | 2026-12-17 | **Cron:** `GET /api/cron/<job>` (outside `/api/v1`), `Authorization: Bearer $CRON_SECRET` (Vercel sends it automatically). Jobs: `reminders` hourly, `showup-prompts` every 5 min, `trial-expiry` daily, `expire-invites` daily (+ `pending-holds` every 5 min per D-02). Every job idempotent (`reminder_sent`, `showup_prompted_at`, …), short `maxDuration`, batched. **Vercel Pro** plan. | ARCHITECTURE §3.9 corrected. |
+| D-10 | 2026-12-17 | **Sign-in:** email + password only, email confirmation required. No social login at launch (so Apple Sign-In not required on iOS). | |
+| D-11 | 2026-12-17 | **Analytics:** PostHog. **Locales:** all 9 (en, es, fr, ar, pt, hi, zh, ta, pl) on web and mobile; **RTL on web too**. | Web uses logical CSS properties from day one. |
+| D-12 | 2026-12-17 | **Pricing:** CAD, flat monthly prices marketed as "$1/day": owner $30/mo + $15/mo per listed staff; **14-day trial**; Stripe Tax on. Remaining PRD §1.6 sub-questions (first invoice proration, card up front) still open — needed before Phase 5. | `TRIAL_DAYS=14`. |
+| D-13 | 2026-12-17 | **Data residency:** Canadian region (Supabase `ca-central-1`, Vercel functions `yul1`). Quebec Law 25 in scope. | |
+| D-14 | 2026-12-17 | **Public booking verification:** CAPTCHA (Cloudflare Turnstile) **and a one-time code sent by email** (not SMS) before a booking is submitted. | Phase 5 abuse controls; booking schema reserves `verificationToken`. |
+
+## Still open
+- PRD §1.6 #2–#6: first invoice proration, seat-count rule detail, card up front, "listed" = `is_active`.
+- PRD §7.3 #6: late-cancel rule (default: cancel inside `hours_notice` counts as late), deposit rules for flagged clients.
+- PRD §7.3 #13: legal entity, lawyer review, security claims in privacy text.
+- HANDOFF §7.3 #14: staff see own bookings only (prototype) — assumed, confirm.

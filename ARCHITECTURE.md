@@ -1,0 +1,228 @@
+# ARCHITECTURE.md
+
+One backend = Next.js route handlers (`apps/web/app/api/v1`, cron under `apps/web/app/api/cron`) + Supabase. Mobile
+and web call the same REST API for business logic and Supabase directly (RLS-protected) for simple reads and
+Realtime. Decisions referenced as D-xx live in `docs/DECISIONS.md`.
+
+## 1. System diagram
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    W[Web: Next.js\nmarketing · /book · /admin · /staff]
+    M[Mobile: Expo\nowner + staff]
+    WG[Embeddable widget\nShadow DOM]
+  end
+  subgraph Vercel
+    API[Route handlers /api/v1\nwithApi + Zod]
+    CRON[Vercel Cron\nGET /api/cron/*]
+  end
+  subgraph Supabase
+    AUTH[Auth JWT]
+    DB[(Postgres + RLS\nEXCLUDE no_double_booking)]
+    ST[Storage\nlogos · staff photos]
+    RT[Realtime]
+  end
+  STR[Stripe]
+  RES[Resend email]
+  TW[Twilio SMS opt-in]
+  EXP[Expo Push / FCM / APNs]
+  SEN[Sentry]
+  PH[PostHog]
+
+  W -->|REST + Supabase JS| API
+  M -->|REST + Supabase JS| API
+  WG -->|public REST| API
+  W & M -->|session| AUTH
+  W & M -->|reads / realtime, RLS| DB
+  W & M --> RT
+  API -->|user JWT or secret key| DB
+  API --> ST
+  API --> RES
+  API --> TW
+  API --> EXP
+  STR -->|webhook| API
+  API -->|checkout/portal| STR
+  CRON -->|Bearer CRON_SECRET| API
+  W & M & API --> SEN
+  W & M --> PH
+```
+
+### Key flows
+```
+Booking:  Customer → GET availability → (Turnstile + email OTP, D-14) → POST /public/bookings (status=pending, staff_id)
+          → DB insert (validated by availability pkg; EXCLUDE guards pending+accepted+completed → SLOT_TAKEN)
+          → hold_expires_at = min(now+24h, starts_at)  (D-02)
+          → email customer + push/email staff
+Decision: Staff → POST /appointments/:id/decision {accepted}
+          → UPDATE status accepted|declined
+          → Realtime → admin UI; email/SMS customer; notification row
+Hold:     Cron pending-holds: 12h unanswered → notify owner; past hold_expires_at → status expired, email customer
+Show-up:  Client prompt at start+5m (app open) · Cron showup-prompts pushes when app closed (showup_prompted_at)
+          → POST /appointments/:id/show-up → status completed|no_show → client_reliability updated (trigger)
+Invite:   Owner POST /invites → Resend email → /join/[token] → Supabase signup/login
+          → POST /invites/accept (secret key, validates hash+expiry) → staff.user_id linked
+```
+
+## 2. Conventions
+- Base: `/api/v1`. JSON camelCase. Auth: `Authorization: Bearer <supabase access token>` (web may use cookie
+  session). Tokens verified via `supabase.auth.getClaims()` (asymmetric signing keys, D-05).
+- Roles: `public`, `staff`, `owner`, `platform_admin`. A user may hold memberships in several businesses (D-01).
+  The active tenant comes from header `X-Business-Id`, verified against the caller's memberships; if absent and the
+  user has exactly one membership, that one is used. Never from the request body.
+- `platform_admin` = listed in `PLATFORM_ADMIN_EMAILS` **and** `email_confirmed_at` set.
+- Errors: `{ "error": { "code": "SLOT_TAKEN", "message": "…", "details": {} } }`; statuses 400 validation, 401, 403,
+  404, 409 conflict, 422 business-rule, 429, 5xx. Every response carries `X-Request-Id`.
+- Pagination: `?limit=50&cursor=<id>` → `{ items, nextCursor }`. Dates ISO-8601 UTC; calendar dates `YYYY-MM-DD`;
+  times of day as minutes-from-midnight ints in business tz. Weekday 0 = Monday … 6 = Sunday.
+- Idempotency: `Idempotency-Key` header on `POST /public/bookings` and billing mutations.
+- Rate limits (Upstash Redis in staging/prod; in-memory only in local dev): public endpoints 30/min/IP;
+  auth-adjacent 10/min/IP.
+- CORS: `/api/v1/public/*` allows any origin (embeddable widget, no cookies). Everything else: same-origin + mobile
+  (bearer token, no cookies).
+- Manage tokens (customer booking links) are sent in the request body or path, never logged; stored hashed;
+  `Referrer-Policy: no-referrer` on manage pages.
+
+## 3. API spec
+
+Legend — **Auth**: P public · S staff · O owner · S/O either · A platform admin · C cron secret · W webhook signature.
+
+### 3.1 Public (customer booking / widget)
+| Method & path | Auth | Request | Response |
+|---|---|---|---|
+| GET `/public/businesses/:slug` | P | — | `{ business:{id,name,slug,logoUrl,address,phone,timezone,slotMinutes,description,rating}, services:[{id,name,durationMins,price,currency,category}], staff:[{id,displayName,role,photoUrl,serviceIds}], hours:{weekdays:[…],specialDays:[…]}, policy }` |
+| GET `/public/businesses/:slug/availability?serviceId&staffId?&date` | P | query | `{ date, status:'ok'\|'closed'\|'staff_off', note?, slots:[{start:ISO, staffId, afterBooking:boolean}] }` (staffId omitted = any staff, merged) |
+| POST `/public/verify/start` | P + Turnstile | `{ businessSlug, email, turnstileToken }` | `204` (emails a 6-digit code, 10-min TTL) |
+| POST `/public/verify/check` | P | `{ email, code }` | `{ verificationToken }` (short-lived) |
+| POST `/public/bookings` | P + Idempotency-Key | `{ businessSlug, serviceId, staffId, start:ISO, customer:{name,phone,email}, note?, consent:{email:true, sms?:bool}, verificationToken }` | `201 { appointmentId, status:'pending', manageToken }` · errors `SLOT_TAKEN`, `SHOP_CLOSED`, `STAFF_OFF`, `CLIENT_BLOCKED`, `SUBSCRIPTION_INACTIVE`, `VERIFICATION_REQUIRED` |
+| POST `/public/bookings/:id/view` | P(token) | `{ token }` | booking summary |
+| POST `/public/bookings/:id/cancel` | P(token) | `{ token, reason? }` | `{ status:'cancelled', lateCancel:boolean }` (late if inside `hoursNotice`) |
+| POST `/public/waitlist` | P | `{ businessSlug, serviceId, staffId?, dateFrom, dateTo?, preferredTime?, customer }` | `201 { id }` |
+| POST `/public/reviews` | P(token) | `{ appointmentId, token, rating:1-5, comment? }` | `201` |
+
+### 3.2 Auth & onboarding
+Sign-up/sign-in/reset use the Supabase Auth SDK directly (email + password, confirmation required, D-10).
+Server additions:
+
+| Method & path | Auth | Request | Response |
+|---|---|---|---|
+| POST `/auth/register-business` | authed user, email confirmed | `{ businessName, username, address, phone?, timezone }` | `201 { business }` (creates business, owner membership, default hours Mon–Sat 9–18 Sun closed, slot 30, `trialing`, `trial_ends_at = now()+TRIAL_DAYS`) · `409 USERNAME_TAKEN` |
+| GET `/me` | any authed | — | `{ userId, email, isPlatformAdmin, memberships:[{ businessId, businessName, slug, role:'owner'\|'staff', staffId? }], activeBusiness?: { …, subscriptionStatus, trialEndsAt } }` |
+
+### 3.3 Business, hours, services
+| Method & path | Auth | Request | Response |
+|---|---|---|---|
+| GET/PATCH `/business` | O (GET: S too) | patch: name, address, phone, description, googleMapsLink, showPricingTab, pricingInfo | `{ business }` |
+| POST `/business/logo-upload` | O | `{ contentType, size }` | `{ uploadUrl, publicUrl }` (signed) |
+| GET/PUT `/business/hours` | O (GET S/O) | `{ slotMinutes:15\|30\|45\|60, weekdays:[{weekday:0-6,isOpen,openMin,closeMin}] }` | same; validates open<close, 0–1440 |
+| GET/POST `/business/special-days`, DELETE `/business/special-days/:day` | O | `{ day, isClosed, openMin?, closeMin?, note? }` (max 60) | `{ items }` |
+| GET/POST `/services`, PATCH/DELETE `/services/:id` | O (GET S/O) | `{ name, description?, durationMins, price, currency, category?, icon?, staffMode:'any'\|'selected', staffIds? }` | `{ service }` |
+| GET/PUT `/business/cancellation-policy` | O | `{ hoursNotice, feeType, feeAmount?, depositRequired, depositAmount?, depositType, policyText? }` | `{ policy }` |
+
+### 3.4 Staff & invites
+| Method & path | Auth | Request | Response |
+|---|---|---|---|
+| GET `/staff` | S/O | — | `{ items:[{id,displayName,role,photoUrl,color,hasLogin,schedule,serviceIds}] }` |
+| POST `/staff` | O | `{ displayName, role?, color? }` (staff without login) | `201` |
+| PATCH `/staff/:id` | O | any profile field, `permissionLevel` | `{ staff }` |
+| DELETE `/staff/:id` | O | — | `204` (deactivate; unlink login; keeps history) |
+| GET/PATCH `/staff/me` | S | `{ displayName, role, bio, photoUrl, email, phone }` (not permission/business/user ids) | `{ staff }` |
+| POST `/staff/me/photo-upload` | S | `{ contentType, size≤2MB }` | `{ uploadUrl, publicUrl }` |
+| GET/PUT `/staff/me/hours` | S (O via `/staff/:id/hours`) | `{ weekdays:[{weekday,isWorking,startMin,endMin}] }` | same |
+| POST `/staff/me/time-off`, DELETE `/staff/me/time-off/:id` | S | `{ fromDay, toDay, reason? }` | `{ item }` |
+| PUT `/staff/me/services` | S | `{ serviceIds:[uuid] }` | `{ serviceIds }` |
+| POST `/invites` | O | `{ name, email, role? }` | `201 { id, expiresAt, link }` (emails invite via Resend) |
+| GET `/invites` | O | — | `{ items:[{id,name,email,status,expiresAt}] }` |
+| POST `/invites/:id/resend`, DELETE `/invites/:id` | O | — | `204` (revoke) |
+| POST `/invites/lookup` | P | `{ token }` | `{ name, email, role, businessName }` or `404 INVITE_NOT_FOUND` / `410 INVITE_EXPIRED` |
+| POST `/invites/accept` | authed user | `{ token, profile:{displayName,role,email,photoUrl?}, hours:[…] }` | `201 { staff }` (secret-key txn: validate, link `user_id`, create hours, mark accepted) |
+
+### 3.5 Appointments
+| Method & path | Auth | Request | Response |
+|---|---|---|---|
+| GET `/appointments?status&staffId&from&to&cursor` | S (own) / O (all) | query | `{ items:[Appointment], nextCursor }` (includes `client:{id,name,reliability:{noShows,lateCancels,badge}}`) |
+| GET `/appointments/pending/mine` | S | — | requests addressed to caller, each with `availabilityWarning?` |
+| POST `/appointments` | O | `{ customerId? or customer:{…}, staffId, serviceId, start, status:'pending'\|'accepted', note? }` | `201`; validates hours/staff window/overlap → 422 codes |
+| PATCH `/appointments/:id` | O (S own pending) | `{ start?, staffId?, serviceId?, note? }` (reschedule) | `{ appointment }` re-validated |
+| POST `/appointments/:id/decision` | S assigned / O | `{ accepted:boolean, note? }` | `{ appointment }`; `409 SLOT_TAKEN`; notifies customer + (if owner decided) staff notice |
+| POST `/appointments/:id/cancel` | S/O | `{ reason?, lateCancel? }` | `{ appointment }` |
+| GET `/appointments/showup-due` | S | — | `[{id,clientName,startsAt}]` (accepted, start+5m passed, unanswered, own) |
+| POST `/appointments/:id/show-up` | S assigned (O override) | `{ showed:boolean }` | `{ appointment, reliability }`; only after `starts_at+5min`; idempotent |
+
+Appointment status: `pending | accepted | declined | cancelled | expired | completed | no_show`.
+
+### 3.6 Clients
+| Method & path | Auth | Request | Response |
+|---|---|---|---|
+| GET `/clients?q&cursor` | O (S: own clients) | — | `{ items:[{id,name,phone,email,total,noShowRate,lastVisit,tags}] }` |
+| GET `/clients/:id` | S/O | — | detail + recent history + reliability + notes |
+| POST `/clients/:id/notes` · PUT `/clients/:id/tags` | S/O | `{ note }` / `{ tags:[] }` | `{…}` |
+| POST/DELETE `/clients/:id/block` | O | `{ reason? }` | `204` |
+| GET `/export/clients.csv`, `/export/appointments.csv` | O | — | CSV (PIPEDA export) |
+
+### 3.7 Calendar, analytics, notifications
+| Method & path | Auth | Response |
+|---|---|---|
+| GET `/calendar?weekStart` | S/O | `{ days:[{date,hours,bookings:[{id,staffId,staffName,color,start,end,status}]}] }` |
+| GET `/analytics/summary?from&to` | O | counts, revenue, no-show rate, busiest times |
+| GET `/notifications` · POST `/notifications/:id/read` | S/O | list / `204` |
+| POST `/devices` · DELETE `/devices/:token` | S/O | `{ expoToken, platform }` |
+
+### 3.8 Billing
+| Method & path | Auth | Request | Response |
+|---|---|---|---|
+| GET `/billing/status` | O | — | `{ status, trialEndsAt, plan, seats, currentPeriodEnd }` |
+| POST `/billing/checkout` | O | `{ priceKey, seats? }` | `{ url }` (Stripe Checkout) |
+| POST `/billing/portal` | O | — | `{ url }` |
+| POST `/webhooks/stripe` | W | Stripe event | `200`; handles `checkout.session.completed`, `customer.subscription.created/updated/deleted`, `invoice.payment_failed/succeeded`; idempotent via `stripe_events` table |
+
+### 3.9 Platform admin & cron
+| Method & path | Auth | Notes |
+|---|---|---|
+| GET `/platform/businesses` · PATCH `/platform/businesses/:id/sms` `{enabled,note}` | A | writes `sms_audit` |
+| GET `/api/cron/reminders` | C | hourly; 24h reminders for accepted, `reminder_sent=false` |
+| GET `/api/cron/trial-expiry` | C | daily; sets `restricted`, emails/pushes |
+| GET `/api/cron/showup-prompts` | C | every 5 min; push to staff for unanswered appointments; sets `showup_prompted_at` |
+| GET `/api/cron/pending-holds` | C | every 5 min; owner escalation at 12 h, expiry at `hold_expires_at` (D-02) |
+| GET `/api/cron/expire-invites` | C | daily |
+
+Cron routes live **outside** `/api/v1`, accept `GET` only, reject any request without
+`Authorization: Bearer $CRON_SECRET` (constant-time compare), are idempotent (safe to run twice), set a short
+`maxDuration`, and process in batches.
+
+### 3.10 Realtime channels (Supabase)
+`appointments` filtered by `business_id` (owner) or `staff_id` (staff) → clients invalidate queries;
+`notifications` by user.
+
+## 4. Shared logic strategy
+| Package | Contents | Used by |
+|---|---|---|
+| `packages/shared` | Zod schemas for every request/response above; DTO types; `errors.ts` codes; `copy` microcopy; `brand.ts`; env schemas; constants (`SLOT_MINUTES`, `SHOWUP_DELAY_MIN=5`, `WEEKDAYS`); `query-keys.ts`; date/time helpers (`fmtMin`, `parseMin`); i18n keys (en, es, fr, ar, pt, hi, zh, ta, pl) | web, mobile, api, widget |
+| `packages/availability` | `freeStarts()`, `validateBooking()`, `bizFor()` (special day > weekday), `staffWindow()`; pure, fully unit-tested (cases from PRD) | web, mobile, api, widget |
+| `packages/ui-tokens` | colour/type/spacing, light+dark → CSS vars / Tailwind theme / RN theme | web, mobile |
+| `packages/db` | generated Supabase types, row↔DTO mappers | api, web server, mobile |
+| Not shared | UI components (web DOM vs RN), navigation, push registration, file pickers | — |
+
+Internal packages are consumed as TypeScript source (`exports` → `src/*.ts`); Next.js transpiles them
+(`transpilePackages`) and Metro resolves them through the workspace. No separate build step for packages.
+
+Rule: if logic decides *who can book when* or *what a payload looks like*, it lives in `shared`/`availability`,
+never in an app.
+
+## 5. Data model (baseline, Phase 1)
+All tables in `public`, RLS enabled on every table. Private helpers in schema `app_private` (not exposed).
+
+- `businesses` (owner_id, username/slug unique, timezone, slot_minutes, subscription_status, trial_ends_at, sms_*)
+- `business_members` (business_id, user_id, role `owner|staff`, staff_id?) — the membership source of truth used by RLS
+- `business_hours` (business_id, weekday 0–6, is_open, open_min, close_min)
+- `special_days` (business_id, day, is_closed, open_min, close_min, note)
+- `staff` (business_id, user_id? unique per business, display_name, role_title, bio, photo_url, email, phone, color, permission_level, is_active)
+- `staff_hours`, `staff_time_off`, `services`, `staff_services`
+- `staff_invites` (token_hash, business_id, name, email, status, expires_at, …)
+- `customers` (business_id, name, email, phone; unique (business_id, lower(email)))
+- `appointments` (business_id, customer_id, staff_id, service_id, starts_at, ends_at, status, hold_expires_at,
+  decided_by/at, show_up_*, showup_prompted_at, reminder_sent, manage_token_hash, …) + `EXCLUDE no_double_booking`
+- `client_reliability`, `client_notes`, `client_tags`, `blocked_clients`, `reviews`, `waitlist`
+- `cancellation_policies`, `subscriptions`, `stripe_events`, `notifications`, `push_tokens`, `sms_audit`
+
+Public reads go only through `SECURITY DEFINER` RPCs / safe views (no staff email/phone, no customers/appointments).

@@ -1,0 +1,130 @@
+# IMPLEMENTATION_PLAN.md
+
+Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blocked on an open decision
+(`docs/DECISIONS.md` → "Still open") — ask the user first.
+
+## Phase 1 — Repo, tooling, baseline schema & Auth
+- [ ] Docs: PDFs → Markdown; `docs/PRD.md`, `docs/HANDOFF.md`, `docs/DECISIONS.md`; `legacy/appointly-admin.html`,
+      `legacy/backend-v1/` (excluded from lint/build); `CHANGELOG.md`
+- [ ] `.gitignore`, `.nvmrc`, `.editorconfig`, `LICENSE` (private notice), `.env.example`
+- [ ] pnpm workspace + Turborepo (`apps/*`, `packages/*`), root scripts from CLAUDE.md
+- [ ] `packages/config`: tsconfig (strict, noUncheckedIndexedAccess), eslint (no-any, import order), prettier
+- [ ] Husky + lint-staged + commitlint (Conventional Commits)
+- [ ] Scaffold `packages/shared` (errors, brand, env, query keys, copy, schemas), `availability`, `ui-tokens`, `db`
+      with vitest
+- [ ] `packages/availability`: port HANDOFF §6.1 + all listed test cases (Marcus 3:30–5:00, 45-min grid, special
+      days, 9 PM close, closed days, 3:45 PM on 4:00 close) + property tests
+- [ ] `ui-tokens`: gold/ink/paper tokens, light + dark → CSS vars, Tailwind theme, RN theme
+- [ ] `packages/shared/src/env.ts` Zod env validation for web/server/mobile
+- [ ] Supabase local (`supabase init`), baseline migration (PRD §4.1 fixes + §4.3 + D-01/D-02), RLS on every table,
+      pgTAP tests (owner / staff / public / cross-tenant), seed placeholder
+- [ ] Scaffold `apps/web` (Next.js 16, Tailwind 4, App Router) and `apps/mobile` (Expo SDK 58 + expo-router, TS)
+- [ ] `withApi()` handler wrapper (auth, Zod, error mapper, request id) + `requireRole()` + membership resolution
+- [ ] `/auth/register-business` + `/me` endpoints + tests
+- [ ] Auth (web): signup, login, logout, reset password, email verification, session proxy/middleware
+- [ ] Auth (mobile): Supabase client with SecureStore, login/signup/reset screens
+- [ ] Sentry wired in web, mobile, API (no-op without DSN, PII scrubbing)
+- [ ] GitHub Actions CI: install → typecheck → lint → test → build (cached) + pgTAP job
+- [ ] Phase 1 gate: CI green; user can sign up, create business, land on empty dashboard (web + mobile)
+
+## Phase 2 — Core database & API
+- [ ] Triggers: rating refresh, reliability counters on `no_show`/late cancel
+- [ ] Seed "Mike's Luxury" (Devon K., Marcus B., Aisha M.), services, hours, sample bookings incl. a repeat no-show
+      client
+- [ ] `pnpm db:types`; `packages/db` mappers (snake↔camel) for all tables
+- [ ] Zod schemas for every ARCHITECTURE.md endpoint in `packages/shared`
+- [ ] Business/hours/special-days/services/policy endpoints + tests
+- [ ] Staff endpoints (profile, hours, time off, services, photo signed upload) + tests
+- [ ] Invites: create (hashed token, TTL), lookup, resend, revoke, accept (secret-key txn) + tests
+- [ ] Appointments: list, create (admin), reschedule, decision, cancel, show-up, pending/mine, showup-due +
+      state-machine tests
+- [ ] Pending holds (D-02): escalation + expiry job + tests
+- [ ] Clients, notes/tags/block, reliability, CSV export
+- [ ] Calendar + analytics endpoints
+- [ ] Public endpoints: business profile, availability, booking (idempotent), cancel-by-token, waitlist, review
+- [ ] Concurrency test: parallel requests/accepts of overlapping bookings → exactly one succeeds, other `SLOT_TAKEN`
+- [ ] Notifications service: email (Resend templates), push (Expo, receipts + dead-token pruning), SMS gate
+      (`sms_enabled`) + `notifications` rows
+- [ ] Cron routes (`GET /api/cron/*`: reminders, showup-prompts, pending-holds, trial-expiry, expire-invites)
+      secured by `CRON_SECRET`, idempotent, batched
+- [ ] Rate limiting (Upstash) + input size limits on public routes
+- [ ] OpenAPI/typed client generated from Zod → `packages/shared/api-client`
+- [ ] Hosted Supabase staging (ca-central-1) + Sentry projects created; migrations pushed
+- [ ] Phase 2 gate: `test`, `test:rls` green; HTTP smoke of full booking → decision → show-up loop
+
+## Phase 3 — Web MVP
+- [ ] App shell: sidebar/topbar, theme toggle (system + explicit), responsive drawer ≤680px, RTL-ready
+- [ ] Onboarding wizard: hours → services → staff → share link/QR
+- [ ] Dashboard (stats, upcoming, pending count)
+- [ ] Appointments: tabs (pending, confirmed, done/no-show, declined, expired), detail drawer, risk badge,
+      "⏳ Waiting for X" + "Decide myself"
+- [ ] New/Edit booking modal with availability-aware time picker and server-side error mapping (`SLOT_TAKEN`,
+      `SHOP_CLOSED`, `STAFF_OFF`)
+- [ ] Calendar: staff-name chips + colours, same-slot grouping, pending dashed, closed shaded, multi-slot
+      continuation, week nav, Sunday/any open day
+- [ ] Clients list/detail (history, reliability, notes, tags, block)
+- [ ] Staff page: list, add, edit, photo upload, invite modal, pending invites (copy/resend/revoke), remove access
+      (two-tap)
+- [ ] Services page (CRUD, staff assignment)
+- [ ] Settings: business profile, hours per weekday, slot length, special days, cancellation policy, SMS status
+- [ ] Preview staff portal (admin) using sample data
+- [ ] Staff portal `/staff`: Requests, Appointments, Hours & time off, Services, Profile + show-up prompt (bottom
+      card, ✓/✕, aria-labels)
+- [ ] `/join/[token]` flow (lookup → signup/login → profile + hours → accept)
+- [ ] Public booking `/book/[slug]` (service → staff → date → free times → details → confirm page), manage/cancel by
+      token
+- [ ] Embeddable widget build (`dist/widget.iife.js`) + demo page
+- [ ] Marketing landing, pricing page, legal pages (Terms, Privacy, Cancellation) 🔒 (lawyer review)
+- [ ] Realtime wiring (decisions/outcomes appear live) via query invalidation
+- [ ] Empty/loading/error states for every screen; a11y pass (focus traps, labels, contrast)
+- [ ] i18n: all 9 locales (D-11), RTL for Arabic on web
+- [ ] PostHog analytics events (signup, first_service, first_staff_invite, invite_accepted, first_booking,
+      trial_to_paid, no_show_marked)
+- [ ] Playwright e2e: signup→setup→invite→join→book→staff accept→show-up no-show→badge appears on next booking
+- [ ] Phase 3 gate: e2e + lighthouse ≥ 90 perf/a11y on /book
+
+## Phase 4 — Mobile MVP
+- [ ] Navigation (expo-router): role-based tabs (owner vs staff)
+- [ ] Shared API client + query hooks from `packages/shared`; offline-tolerant caching (persisted queries; never
+      silently queue decision/show-up mutations offline)
+- [ ] Owner screens: Dashboard, Appointments, Calendar, Clients, Staff (+invite), Services, Settings/hours, Billing
+      status, Notifications
+- [ ] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile +
+      photo picker/resize
+- [ ] Join flow via deep link `<scheme>://join/<token>` / universal link
+- [ ] Push: register token (`/devices`), handle taps → deep link, foreground banners; show-up prompt on push + in-app
+      modal
+- [ ] Share link + QR screen; booking link copy
+- [ ] Theme (light/dark) from `ui-tokens`; RTL support for Arabic
+- [ ] i18n (reuse legacy 9 locale files, re-keyed to shared keys)
+- [ ] In-app account deletion (App Store / Play requirement)
+- [ ] Mobile unit tests for hooks/logic; Maestro flows (login, accept request, show-up)
+- [ ] EAS profiles (`development`, `preview`, `production`); first internal builds iOS + Android
+- [ ] Web/mobile parity table in this file: every web feature ↔ mobile status
+- [ ] Phase 4 gate: TestFlight + Play internal build installed on real devices; push received
+
+## Phase 5 — Payments, security & GTM polish
+- [ ] Stripe: products/prices (CAD, flat, D-12), checkout, portal, webhook with idempotency table, Stripe Tax 🔒
+      (first-invoice + card-upfront details)
+- [ ] Subscription state machine (trialing→active/past_due/canceled/restricted) + read-only enforcement
+      (`SUBSCRIPTION_INACTIVE`) + tests
+- [ ] Billing UI (web + mobile): status, upgrade, manage, seats
+- [ ] Trial banner/emails; expiry cron tests
+- [ ] Security review: RLS audit, secret-key usage grep, secrets scan (gitleaks), dependency audit, headers (CSP,
+      HSTS, frame-ancestors for widget exceptions), CORS policy per ARCHITECTURE §2
+- [ ] Zod/size limits on every endpoint; file upload type/size checks; signed URL expiry
+- [ ] Abuse controls (D-14): rate limits, Turnstile CAPTCHA + email one-time code on public booking,
+      disposable-email heuristics
+- [ ] Privacy/compliance: consent capture (CASL), data export/delete (PIPEDA, Quebec Law 25), retention jobs (2-yr
+      appointments, 90-day post-cancel), cookie banner for analytics 🔒 (retention periods, legal entity)
+- [ ] Platform admin endpoints + minimal internal page; audit log
+- [ ] Load test (k6): availability + booking at 50 rps; fix N+1/indexes
+- [ ] Observability: alerts (5xx rate, cron failures, webhook failures), uptime monitor, status page
+- [ ] Backups/restore drill on prod; migration rollback notes
+- [ ] SEO: metadata, sitemap, OG images for `/book/[slug]`
+- [ ] Store submission assets and listings; review-demo accounts; privacy labels/Data safety
+- [ ] Onboarding checklist in-app, help center, support inboxes (support@, billing@, privacy@, legal@)
+- [ ] Beta with 3–5 shops (Mike's Luxury first); triage feedback list
+- [ ] Run `/review-and-ship`; resolve all blockers
+- [ ] Production deploy (web, API, cron on Vercel Pro), mobile store release, DNS/SPF/DKIM/DMARC verified
+- [ ] Post-launch: monitor 48h, tag release, update CHANGELOG and PRD

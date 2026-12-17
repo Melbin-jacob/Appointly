@@ -1,4 +1,4 @@
-# HANDOFF.md — Appointly (prior handoff; superseded by root CLAUDE.md)
+# HANDOFF.md — Appointly (prior handoff; superseded by root CLAUDE.md and docs/DECISIONS.md)
 
 > Operating guide for Claude Code. Read this first, then `PRD.md` (product, flows, schema, copy).
 > Section numbers match the handoff outline: **§3 Architecture, §6 Code & Logic, §7 Execution plan**. Sections 1, 2, 4, 5 are in `PRD.md`.

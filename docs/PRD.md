@@ -8,6 +8,9 @@
 > - **[Prior backend]** = exists in the earlier multi-file Appointly codebase (Express + Supabase + Expo + Next.js, ~81 files / `appointly-complete.zip`).
 > - **[Proposed]** = my recommendation for production; **not yet decided by you**. Anything in section 7 under "Open decisions" needs your call.
 > - Facts that conflict between sources are called out explicitly, not silently resolved.
+>
+> **Decisions made since this was written are in `docs/DECISIONS.md` and override this file where they differ**
+> (notably D-01 multi-business membership, D-02 pending requests hold the slot, D-12 flat pricing).
 
 ---
 
