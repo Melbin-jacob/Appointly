@@ -1,0 +1,39 @@
+/** Minutes after midnight → "9:00 AM" (port of prototype `_fmtMin`; 1440 renders as 12:00 AM). */
+export function fmtMin(m: number): string {
+  const h = Math.floor(m / 60);
+  const hh = h % 12 || 12;
+  const mm = String(m % 60).padStart(2, '0');
+  const ampm = h < 12 || m >= 1440 ? 'AM' : 'PM';
+  return `${hh}:${mm} ${ampm}`;
+}
+
+/** "9:00 AM" / "21:30" → minutes after midnight, or null when unparseable. */
+export function parseMin(text: string): number | null {
+  const t = text.trim();
+  const ampm = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(t);
+  if (ampm) {
+    const [, hs, ms, ap] = ampm;
+    const h = Number(hs);
+    const m = Number(ms);
+    if (h < 1 || h > 12 || m > 59) return null;
+    return ((h % 12) + ((ap ?? '').toUpperCase() === 'PM' ? 12 : 0)) * 60 + m;
+  }
+  const h24 = /^(\d{1,2}):(\d{2})$/.exec(t);
+  if (h24) {
+    const h = Number(h24[1]);
+    const m = Number(h24[2]);
+    if (h > 24 || m > 59 || (h === 24 && m > 0)) return null;
+    return h * 60 + m;
+  }
+  return null;
+}
+
+/** True when `tz` is an IANA zone the runtime knows. */
+export function isValidTimeZone(tz: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz });
+    return tz.includes('/') || tz === 'UTC';
+  } catch {
+    return false;
+  }
+}

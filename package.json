@@ -1,0 +1,53 @@
+{
+  "name": "appointly",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=web",
+    "build": "turbo run build --filter=web",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint && eslint --max-warnings=0 *.mjs scripts",
+    "test": "turbo run test",
+    "test:rls": "bash scripts/test-rls.sh",
+    "e2e": "pnpm --filter web e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:types": "supabase gen types typescript --local --schema public > packages/db/src/database.types.ts && prettier --write packages/db/src/database.types.ts",
+    "supabase": "supabase",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@appointly/config": "workspace:*",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "eslint": "^10.0.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "supabase": "^3.7.0",
+    "turbo": "^2.11.17",
+    "typescript": "~6.0.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,mjs,js}": [
+      "eslint --max-warnings=0 --no-warn-ignored",
+      "prettier --write"
+    ],
+    "*.{json,css,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "supabase",
+      "esbuild",
+      "sharp",
+      "@sentry/cli",
+      "unrs-resolver"
+    ]
+  }
+}

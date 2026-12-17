@@ -1,0 +1,8 @@
+legacy/
+pnpm-lock.yaml
+.next/
+dist/
+coverage/
+supabase/.temp/
+*.md
+packages/ui-tokens/src/tokens.css

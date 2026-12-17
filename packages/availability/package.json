@@ -1,0 +1,23 @@
+{
+  "name": "@appointly/availability",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint --max-warnings=0 .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@appointly/config": "workspace:*",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.0.0",
+    "fast-check": "^4.0.0",
+    "typescript": "~6.0.0",
+    "vitest": "^5.1.2"
+  }
+}

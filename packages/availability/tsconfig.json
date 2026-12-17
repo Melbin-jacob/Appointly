@@ -1,0 +1,4 @@
+{
+  "extends": "@appointly/config/tsconfig/library.json",
+  "include": ["src", "*.ts", "*.mjs"]
+}

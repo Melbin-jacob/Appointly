@@ -1,0 +1,5 @@
+{
+  "extends": "@appointly/config/tsconfig/library.json",
+  "compilerOptions": { "allowImportingTsExtensions": true },
+  "include": ["src", "scripts", "*.ts", "*.mjs"]
+}
