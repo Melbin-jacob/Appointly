@@ -5,11 +5,10 @@ import { en } from '@appointly/shared/copy';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
+import { ApiErrorNotice } from '@/components/admin/ApiErrorNotice';
 import { HoursForm } from '@/components/admin/HoursForm';
 import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
 import { api } from '@/lib/api-client';
-
-import { StepError } from '../StepError';
 
 export default function HoursStep() {
   const { businessId } = useActiveBusiness();
@@ -33,7 +32,7 @@ export default function HoursStep() {
         {en.setup.hours.title}
       </h2>
       <p className="text-ink-2">{en.setup.hours.intro}</p>
-      <StepError
+      <ApiErrorNotice
         error={hours.error ?? save.error}
         onRetry={hours.error ? () => void hours.refetch() : undefined}
       />

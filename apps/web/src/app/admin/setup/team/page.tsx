@@ -12,6 +12,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 
+import { ApiErrorNotice } from '@/components/admin/ApiErrorNotice';
 import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/ui/CopyButton';
@@ -20,7 +21,6 @@ import { TextField } from '@/components/ui/text-field';
 import { api } from '@/lib/api-client';
 
 import { stepNeighbours } from '../SetupSteps';
-import { StepError } from '../StepError';
 import { StepFooter } from '../StepFooter';
 
 const optional = (v: unknown) => (typeof v === 'string' && v.trim() === '' ? undefined : v);
@@ -73,7 +73,7 @@ export default function TeamStep() {
         {en.setup.team.title}
       </h2>
       <p className="text-ink-2">{en.setup.team.intro}</p>
-      <StepError
+      <ApiErrorNotice
         error={staff.error ?? invites.error ?? addListed.error ?? invite.error}
         onRetry={
           staff.error || invites.error

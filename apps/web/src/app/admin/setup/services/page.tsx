@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 
+import { ApiErrorNotice } from '@/components/admin/ApiErrorNotice';
 import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/SelectField';
@@ -13,7 +14,6 @@ import { TextField } from '@/components/ui/text-field';
 import { api } from '@/lib/api-client';
 
 import { stepNeighbours } from '../SetupSteps';
-import { StepError } from '../StepError';
 import { StepFooter } from '../StepFooter';
 
 const DURATIONS = [15, 30, 45, 60, 75, 90, 120, 150, 180, 240];
@@ -57,7 +57,7 @@ export default function ServicesStep() {
         {en.setup.services.title}
       </h2>
       <p className="text-ink-2">{en.setup.services.intro}</p>
-      <StepError
+      <ApiErrorNotice
         error={services.error ?? add.error ?? remove.error}
         onRetry={services.error ? () => void services.refetch() : undefined}
       />

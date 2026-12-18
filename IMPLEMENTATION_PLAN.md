@@ -68,13 +68,14 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
   (`components/shell/`; nav entries are added as each screen ships)
 - [x] Onboarding wizard: hours → services → staff → share link/QR (`/admin/setup/*`; new businesses land there,
   dashboard card until the shop has a service and a team member)
-- [ ] Dashboard (stats, upcoming, pending count)
+- [x] Dashboard (stats, upcoming, pending count): today's revenue / appointments, 30-day no-show rate, rating;
+  Today / Upcoming / Pending tabs with risk badge (mini month calendar moves to the Calendar item)
 - [ ] Appointments: tabs (pending, confirmed, done/no-show, declined, expired), detail drawer, risk badge,
       "⏳ Waiting for X" + "Decide myself"
 - [ ] New/Edit booking modal with availability-aware time picker and server-side error mapping (`SLOT_TAKEN`,
       `SHOP_CLOSED`, `STAFF_OFF`)
 - [ ] Calendar: staff-name chips + colours, same-slot grouping, pending dashed, closed shaded, multi-slot
-      continuation, week nav, Sunday/any open day
+      continuation, week nav, Sunday/any open day; mini month calendar (PRD §2.1 dashboard)
 - [ ] Clients list/detail (history, reliability, notes, tags, block)
 - [ ] Staff page: list, add, edit, photo upload, invite modal, pending invites (copy/resend/revoke), remove access
       (two-tap)

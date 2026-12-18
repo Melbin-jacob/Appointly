@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fmtMin, isValidTimeZone, parseMin, zonedParts, zonedToUtc } from './time';
+import { addDaysIso, fmtMin, isValidTimeZone, localDayRange, parseMin, zonedParts, zonedToUtc } from './time';
 
 describe('fmtMin', () => {
   it.each([
@@ -94,5 +94,24 @@ describe('zonedToUtc', () => {
     const p = zonedParts(zonedToUtc('2027-03-14', 150, 'America/Toronto'), 'America/Toronto');
     expect(p.date).toBe('2027-03-14');
     expect([150, 210]).toContain(p.minute);
+  });
+});
+
+describe('addDaysIso / localDayRange', () => {
+  it('adds calendar days across month and year ends', () => {
+    expect(addDaysIso('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDaysIso('2026-03-01', -1)).toBe('2026-02-28');
+    expect(addDaysIso('2028-02-28', 1)).toBe('2028-02-29');
+    expect(addDaysIso('2026-12-18', -29)).toBe('2026-11-19');
+  });
+
+  it('bounds a local day in UTC, including the 23-hour DST day', () => {
+    expect(localDayRange('2026-12-18', 'America/Toronto')).toEqual({
+      from: '2026-12-18T05:00:00.000Z',
+      to: '2026-12-19T05:00:00.000Z',
+    });
+    // Spring forward (8 March 2026 in Toronto): the day is 23 hours long.
+    const r = localDayRange('2026-03-08', 'America/Toronto');
+    expect(Date.parse(r.to) - Date.parse(r.from)).toBe(23 * 3_600_000);
   });
 });

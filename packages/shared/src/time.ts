@@ -84,3 +84,18 @@ export function zonedToUtc(date: string, minute: number, timeZone: string): Date
   }
   return new Date(guess);
 }
+
+/** Calendar-date arithmetic on `YYYY-MM-DD` (no time zone involved; DST cannot shift it). */
+export function addDaysIso(date: string, days: number): string {
+  const [y, m, d] = date.split('-').map(Number);
+  const t = Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1) + days * 86_400_000;
+  return new Date(t).toISOString().slice(0, 10);
+}
+
+/** UTC instants bounding a business-local calendar day: `[from, to)`, correct across DST changes. */
+export function localDayRange(date: string, timeZone: string): { from: string; to: string } {
+  return {
+    from: zonedToUtc(date, 0, timeZone).toISOString(),
+    to: zonedToUtc(addDaysIso(date, 1), 0, timeZone).toISOString(),
+  };
+}

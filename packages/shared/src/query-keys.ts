@@ -8,4 +8,6 @@ export const queryKeys = {
   services: (businessId: string) => ['business', businessId, 'services'] as const,
   businessHours: (businessId: string) => ['business', businessId, 'hours'] as const,
   invites: (businessId: string) => ['business', businessId, 'invites'] as const,
+  analytics: (businessId: string, from: string, to: string) =>
+    ['business', businessId, 'analytics', { from, to }] as const,
 } as const;

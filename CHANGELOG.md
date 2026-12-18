@@ -4,6 +4,9 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Owner dashboard: today's revenue and appointments, 30-day no-show rate and rating (count-up, reduced-motion
+  aware), and Today / Upcoming / Pending lists with staff colour chips, status pills and the ≥ 2 no-show risk
+  badge, all in the business time zone. Shared `addDaysIso` / `localDayRange` date helpers.
 - Web onboarding wizard (`/admin/setup`): opening hours + slot length, services, team (listed members or email
   invite with a copyable link), booking link + QR code (on screen and as a printable SVG). New businesses start
   there; the dashboard shows "Finish setting up" until the shop has a service and a team member.

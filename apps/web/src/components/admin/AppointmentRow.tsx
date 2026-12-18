@@ -1,0 +1,71 @@
+import type { Appointment } from '@appointly/shared';
+import { en, format } from '@appointly/shared/copy';
+
+import { StatusPill } from './StatusPill';
+
+export interface RowLookups {
+  serviceName: (id: string) => string | undefined;
+  staff: (id: string) => { name: string; color: string | null } | undefined;
+}
+
+/**
+ * One booking: time + duration, client (with the red reliability badge at ≥ 2 no-shows), service, the staff
+ * member's colour chip and the status. Times are shown in the business's zone.
+ */
+export function AppointmentRow({
+  appt,
+  timeZone,
+  lookups,
+  showDate = false,
+}: {
+  appt: Appointment;
+  timeZone: string;
+  lookups: RowLookups;
+  showDate?: boolean;
+}) {
+  const start = new Date(appt.start);
+  const minutes = Math.round((Date.parse(appt.end) - start.getTime()) / 60_000);
+  const time = new Intl.DateTimeFormat('en-CA', { timeStyle: 'short', timeZone }).format(start);
+  const day = new Intl.DateTimeFormat('en-CA', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    timeZone,
+  }).format(start);
+  const staff = lookups.staff(appt.staffId);
+  const { badge, noShows } = appt.client.reliability;
+
+  return (
+    <li className="border-border flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-3 last:border-b-0">
+      <div className="w-24 shrink-0">
+        {showDate ? <p className="text-ink-3 text-xs">{day}</p> : null}
+        <p className="font-semibold">
+          <time dateTime={appt.start}>{time}</time>
+        </p>
+        <p className="text-ink-3 text-xs">{format(en.dashboard.duration, { n: minutes })}</p>
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-2 font-semibold [overflow-wrap:anywhere]">
+          {appt.client.name}
+          {badge === 'red' ? (
+            <span className="bg-rose-bg text-rose rounded-control px-1.5 text-xs font-semibold">
+              ⚠ {format(en.dashboard.riskBadge, { n: noShows })}
+            </span>
+          ) : null}
+        </p>
+        <p className="text-ink-2 text-sm [overflow-wrap:anywhere]">
+          {lookups.serviceName(appt.serviceId) ?? en.dashboard.unknownService}
+        </p>
+      </div>
+      <span className="text-ink-2 flex min-w-0 items-center gap-2 text-sm">
+        <span
+          aria-hidden="true"
+          className="size-2.5 shrink-0 rounded-full"
+          style={{ backgroundColor: staff?.color ?? 'var(--gold)' }}
+        />
+        <span className="[overflow-wrap:anywhere]">{staff?.name ?? en.dashboard.unknownStaff}</span>
+      </span>
+      <StatusPill status={appt.status} />
+    </li>
+  );
+}
