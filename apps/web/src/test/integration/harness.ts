@@ -5,12 +5,15 @@ import { inject, vi } from 'vitest';
 
 /**
  * Integration harness: real users (Auth admin API, test-only secret key), real access tokens, real route
- * handlers. The app code under test only ever sees the bearer token + publishable key.
+ * handlers. The app code under test sees the bearer token + publishable key; the secret key is configured only
+ * for the code paths allowed to use it (invite lookup/accept).
  */
 const cfg = inject('supabase');
 process.env.NEXT_PUBLIC_APP_URL = 'http://localhost:3000';
 process.env.NEXT_PUBLIC_SUPABASE_URL = cfg.url;
 process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = cfg.publishableKey;
+process.env.SUPABASE_SECRET_KEY = cfg.secretKey;
+process.env.INVITE_TOKEN_PEPPER = 'integration-test-pepper-0123456789abcdef';
 vi.mock('@sentry/nextjs', () => ({ captureException: vi.fn() }));
 // Outside Next there is no request scope for `cookies()`: behave like a request that carries no cookies.
 vi.mock('next/headers', () => ({

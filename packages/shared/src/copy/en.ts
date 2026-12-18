@@ -79,6 +79,12 @@ export const en = {
     retry: 'Try again',
     continue: 'Continue',
   },
+  email: {
+    // PRD §5.4 invite body; {link} is the personal /join link.
+    staffInviteSubject: "You're invited to join {business}",
+    staffInviteBody:
+      "Hi {name},\n\nYou've been invited to join {business} on {product}. Open this link while signed in, then create your profile and set your hours and availability:\n\n{link}\n\nThis link is personal to you.",
+  },
 } as const;
 
 export type Copy = typeof en;

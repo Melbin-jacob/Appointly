@@ -1107,6 +1107,32 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_staff_invite: {
+        Args: { p_email: string; p_profile: Json; p_token_hash: string; p_user_id: string; p_weekdays: Json };
+        Returns: {
+          bio: string | null;
+          business_id: string;
+          color: string | null;
+          created_at: string;
+          display_name: string;
+          email: string | null;
+          id: string;
+          is_active: boolean;
+          joined_at: string | null;
+          permission_level: number;
+          phone: string | null;
+          photo_url: string | null;
+          role_title: string | null;
+          updated_at: string;
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'staff';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       create_staff: {
         Args: { p_business_id: string; p_color?: string; p_display_name: string; p_role_title?: string };
         Returns: {
@@ -1134,6 +1160,7 @@ export type Database = {
         };
       };
       deactivate_staff: { Args: { p_staff_id: string }; Returns: undefined };
+      expire_staff_invites: { Args: Record<PropertyKey, never>; Returns: number };
       my_memberships: {
         Args: Record<PropertyKey, never>;
         Returns: {

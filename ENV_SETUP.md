@@ -24,11 +24,11 @@ secret in our env.
 | `DATABASE_URL` | CI/migrations only | |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID_OWNER`, `STRIPE_PRICE_ID_STAFF_SEAT` | server | Phase 5 |
 | `TRIAL_DAYS` | server | `14` (D-12). Display/Stripe only: the trial actually granted at signup comes from SQL `app_private.trial_days()` — change both together |
-| `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO` | server | Phase 2 |
+| `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO` | server | Phase 2. Blank = emails are skipped and logged (local dev/tests); invites still return a copyable link |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | server | optional; blank disables SMS globally |
 | `EXPO_ACCESS_TOKEN` | server | Expo push (enhanced security) |
 | `CRON_SECRET` | server | random ≥32 bytes; Vercel Cron sends it as `Authorization: Bearer` |
-| `INVITE_TOKEN_PEPPER` | server | HMAC key for hashing invite / manage tokens |
+| `INVITE_TOKEN_PEPPER` | server | HMAC key for hashing invite / manage tokens (`openssl rand -hex 32`). **Required** for invite endpoints (`503` without it). Rotating it invalidates every outstanding link |
 | `INVITE_TTL_DAYS` | server | `14` |
 | `TURNSTILE_SECRET_KEY` | server | Phase 5 |
 | `SENTRY_DSN` | server | optional |

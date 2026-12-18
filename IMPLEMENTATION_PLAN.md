@@ -41,7 +41,7 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [x] Business/hours/special-days/services/policy endpoints + tests (logo upload ships with the staff photo upload)
 - [x] Staff endpoints (profile, hours, time off, services, photo signed upload) + business logo upload + storage
       buckets + tests
-- [ ] Invites: create (hashed token, TTL), lookup, resend, revoke, accept (secret-key txn) + tests
+- [x] Invites: create (hashed token, TTL), lookup, resend, revoke, accept (secret-key txn) + tests
 - [ ] Appointments: list, create (admin), reschedule, decision, cancel, show-up, pending/mine, showup-due +
       state-machine tests
 - [ ] Pending holds (D-02): escalation + expiry job + tests

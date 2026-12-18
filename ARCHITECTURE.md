@@ -131,11 +131,12 @@ Server additions:
 | GET/PUT `/staff/me/hours` | S (O via `/staff/:id/hours`; GET any member) | `{ weekdays:[{weekday,isWorking,startMin,endMin}] }` | same |
 | GET/POST `/staff/me/time-off`, DELETE `/staff/me/time-off/:id` | S (O via `/staff/:id/time-off`) | `{ fromDay, toDay, reason? }` | `{ items }` / `{ item }` |
 | PUT `/staff/me/services` | S | `{ serviceIds:[uuid] }` | `{ serviceIds }` |
-| POST `/invites` | O | `{ name, email, role? }` | `201 { id, expiresAt, link }` (emails invite via Resend) |
-| GET `/invites` | O | — | `{ items:[{id,name,email,status,expiresAt}] }` |
-| POST `/invites/:id/resend`, DELETE `/invites/:id` | O | — | `204` (revoke) |
+| POST `/invites` | O | `{ name, email, role? }` | `201 { id, expiresAt, link }` (emails invite via Resend; link also returned for **Copy**). Token = 32 random bytes; only `HMAC-SHA256(token, INVITE_TOKEN_PEPPER)` is stored; TTL `INVITE_TTL_DAYS` |
+| GET `/invites` | O | — | `{ items:[{id,name,email,role,status,expiresAt,createdAt}] }` (pending first) |
+| POST `/invites/:id/resend` | O | — | `{ id, expiresAt, link }` — issues a **new** token + expiry (the old link stops working; hashes can't be re-sent) and emails it. Pending/expired only, else `409` |
+| DELETE `/invites/:id` | O | — | `204` (revoke; pending/expired only, else `409`) |
 | POST `/invites/lookup` | P | `{ token }` | `{ name, email, role, businessName }` or `404 INVITE_NOT_FOUND` / `410 INVITE_EXPIRED` |
-| POST `/invites/accept` | authed user | `{ token, profile:{displayName,role?,photoUrl?}, hours:[7 × {weekday,isWorking,startMin,endMin}] }` (staff email = the signed-in account's email) | `201 { staff }` (secret-key txn: validate, link `user_id`, create hours, mark accepted) |
+| POST `/invites/accept` | authed user | `{ token, profile:{displayName,role?,photoUrl?}, hours:[7 × {weekday,isWorking,startMin,endMin}] }` (staff email = the signed-in account's email) | `201 { staff }` — secret-key RPC `accept_staff_invite` in one txn: lock invite, validate status/expiry, refuse owner/existing staff (`409`), create linked staff row + hours + unused calendar colour, mark accepted. Same user retrying gets the same staff row; anyone else `404` |
 
 ### 3.5 Appointments
 | Method & path | Auth | Request | Response |
@@ -184,7 +185,7 @@ Appointment status: `pending | accepted | declined | cancelled | expired | compl
 | GET `/api/cron/trial-expiry` | C | daily; sets `restricted`, emails/pushes |
 | GET `/api/cron/showup-prompts` | C | every 5 min; push to staff for unanswered appointments; sets `showup_prompted_at` |
 | GET `/api/cron/pending-holds` | C | every 5 min; owner escalation at 12 h, expiry at `hold_expires_at` (D-02) |
-| GET `/api/cron/expire-invites` | C | daily |
+| GET `/api/cron/expire-invites` | C | daily (`expire_staff_invites()` RPC) |
 
 Cron routes live **outside** `/api/v1`, accept `GET` only, reject any request without
 `Authorization: Bearer $CRON_SECRET` (constant-time compare), are idempotent (safe to run twice), set a short
