@@ -1,0 +1,9 @@
+<!-- Email change confirmation (sent to both addresses: double_confirm_changes = true). -->
+<h2>Confirm your new email</h2>
+<p>Tap the button below to confirm changing your sign-in email from {{ .Email }} to {{ .NewEmail }}.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next=/admin" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    Confirm email change
+  </a>
+</p>
+<p>Didn't ask for this? Reset your password right away.</p>

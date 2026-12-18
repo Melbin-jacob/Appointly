@@ -1,0 +1,9 @@
+<!-- Password reset. Token-hash link: works even if opened in a different browser/device. -->
+<h2>Reset your password</h2>
+<p>Tap the button below to choose a new password. The link expires in 1 hour and can be used once.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/update-password" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    Choose a new password
+  </a>
+</p>
+<p>Didn't ask for this? You can ignore this email — your password won't change.</p>

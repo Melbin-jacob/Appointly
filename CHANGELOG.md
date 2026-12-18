@@ -6,3 +6,13 @@ All notable changes to this project are documented here (Keep a Changelog style,
 ### Added
 - Phase 1: docs converted to Markdown, decisions log (`docs/DECISIONS.md`), legacy prototype and v1 backend moved
   under `legacy/` as read-only reference.
+- Phase 1: pnpm/Turborepo monorepo (Node 24, TS 6 strict, ESLint 10, Prettier, Husky + commitlint).
+- `packages/shared` (brand config, error codes + `ApiError`, Zod env/auth schemas, copy, query keys, shared fetch
+  API client, Sentry PII scrubbing), `packages/availability` (free-time engine + property tests),
+  `packages/ui-tokens` (light/dark tokens, CSS + RN themes, AA contrast test), `packages/db` (types + mappers).
+- Baseline Supabase migration: all tables with RLS + column grants, double-booking `EXCLUDE` constraint, pending
+  holds (D-02), `register_business` / `my_memberships` RPCs; 56 pgTAP tests (owner / staff / anon / cross-tenant).
+- Web (Next.js 16): `withApi` wrapper, `GET /api/v1/me`, `POST /api/v1/auth/register-business`, email sign-up /
+  sign-in / reset / confirm, onboarding, empty dashboard, session proxy, security headers, Sentry (no-op without DSN).
+- Mobile (Expo SDK 58): Supabase session in chunked SecureStore, sign-up / sign-in / reset, onboarding, dashboard.
+- Supabase auth email templates with token-hash links; GitHub Actions CI (checks, mobile bundle, pgTAP).

@@ -1,0 +1,10 @@
+<!-- Sign-up confirmation. Token-hash link: works even if opened in a different browser/device than sign-up. -->
+<h2>Confirm your email</h2>
+<p>Tap the button below to confirm your email address and finish setting up your business.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup&next=/onboarding" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    Confirm email
+  </a>
+</p>
+<p>If you signed up in the mobile app, confirm here and then sign in on your phone.</p>
+<p>Didn't create an account? You can ignore this email.</p>

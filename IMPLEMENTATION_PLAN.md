@@ -4,28 +4,34 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 (`docs/DECISIONS.md` → "Still open") — ask the user first.
 
 ## Phase 1 — Repo, tooling, baseline schema & Auth
-- [ ] Docs: PDFs → Markdown; `docs/PRD.md`, `docs/HANDOFF.md`, `docs/DECISIONS.md`; `legacy/appointly-admin.html`,
+- [x] Docs: PDFs → Markdown; `docs/PRD.md`, `docs/HANDOFF.md`, `docs/DECISIONS.md`; `legacy/appointly-admin.html`,
       `legacy/backend-v1/` (excluded from lint/build); `CHANGELOG.md`
-- [ ] `.gitignore`, `.nvmrc`, `.editorconfig`, `LICENSE` (private notice), `.env.example`
-- [ ] pnpm workspace + Turborepo (`apps/*`, `packages/*`), root scripts from CLAUDE.md
-- [ ] `packages/config`: tsconfig (strict, noUncheckedIndexedAccess), eslint (no-any, import order), prettier
-- [ ] Husky + lint-staged + commitlint (Conventional Commits)
-- [ ] Scaffold `packages/shared` (errors, brand, env, query keys, copy, schemas), `availability`, `ui-tokens`, `db`
+- [x] `.gitignore`, `.nvmrc`, `.editorconfig`, `LICENSE` (private notice), `.env.example`
+- [x] pnpm workspace + Turborepo (`apps/*`, `packages/*`), root scripts from CLAUDE.md
+- [x] `packages/config`: tsconfig (strict, noUncheckedIndexedAccess), eslint (no-any, import order), prettier
+- [x] Husky + lint-staged + commitlint (Conventional Commits)
+- [x] Scaffold `packages/shared` (errors, brand, env, query keys, copy, schemas), `availability`, `ui-tokens`, `db`
       with vitest
-- [ ] `packages/availability`: port HANDOFF §6.1 + all listed test cases (Marcus 3:30–5:00, 45-min grid, special
+- [x] `packages/availability`: port HANDOFF §6.1 + all listed test cases (Marcus 3:30–5:00, 45-min grid, special
       days, 9 PM close, closed days, 3:45 PM on 4:00 close) + property tests
-- [ ] `ui-tokens`: gold/ink/paper tokens, light + dark → CSS vars, Tailwind theme, RN theme
-- [ ] `packages/shared/src/env.ts` Zod env validation for web/server/mobile
-- [ ] Supabase local (`supabase init`), baseline migration (PRD §4.1 fixes + §4.3 + D-01/D-02), RLS on every table,
+- [x] `ui-tokens`: gold/ink/paper tokens, light + dark → CSS vars, Tailwind theme, RN theme
+- [x] `packages/shared/src/env.ts` Zod env validation for web/server/mobile
+- [x] Supabase local (`supabase init`), baseline migration (PRD §4.1 fixes + §4.3 + D-01/D-02), RLS on every table,
       pgTAP tests (owner / staff / public / cross-tenant), seed placeholder
-- [ ] Scaffold `apps/web` (Next.js 16, Tailwind 4, App Router) and `apps/mobile` (Expo SDK 58 + expo-router, TS)
-- [ ] `withApi()` handler wrapper (auth, Zod, error mapper, request id) + `requireRole()` + membership resolution
-- [ ] `/auth/register-business` + `/me` endpoints + tests
-- [ ] Auth (web): signup, login, logout, reset password, email verification, session proxy/middleware
-- [ ] Auth (mobile): Supabase client with SecureStore, login/signup/reset screens
-- [ ] Sentry wired in web, mobile, API (no-op without DSN, PII scrubbing)
-- [ ] GitHub Actions CI: install → typecheck → lint → test → build (cached) + pgTAP job
+- [x] Scaffold `apps/web` (Next.js 16, Tailwind 4, App Router) and `apps/mobile` (Expo SDK 58 + expo-router, TS)
+- [x] `withApi()` handler wrapper (auth, Zod, error mapper, request id) + `requireRole()` + membership resolution
+- [x] `/auth/register-business` + `/me` endpoints + tests
+- [x] Auth (web): signup, login, logout, reset password, email verification, session proxy/middleware
+- [x] Auth (mobile): Supabase client with SecureStore, login/signup/reset screens
+- [x] Sentry wired in web, mobile, API (no-op without DSN, PII scrubbing)
+- [x] GitHub Actions CI: install → typecheck → lint → test → build (cached) + pgTAP job
+- [x] Supabase auth email templates (token-hash links) — `supabase/templates/`
 - [ ] Phase 1 gate: CI green; user can sign up, create business, land on empty dashboard (web + mobile)
+      — needs a real Supabase stack (first CI run + a manual pass on web and an Expo dev build)
+- [ ] Regenerate `packages/db/src/database.types.ts` with `pnpm db:types` (currently hand-written for Phase 1
+      tables/RPCs) and make the CI types-drift step blocking
+- [ ] Playwright e2e for the Phase 1 flow (signup → Mailpit confirm → onboarding → dashboard) — tracked to Phase 2
+- [ ] Mobile: `expo-doctor` (needs network to the Expo API; not run in the build container)
 
 ## Phase 2 — Core database & API
 - [ ] Triggers: rating refresh, reliability counters on `no_show`/late cancel

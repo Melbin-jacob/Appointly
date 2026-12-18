@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  NEXT_TELEMETRY_DISABLED: 1
+  EXPO_NO_TELEMETRY: 1
+  SUPABASE_TELEMETRY_DISABLED: 1
+  # Placeholder public config so builds compile. No secrets are used in CI.
+  NEXT_PUBLIC_APP_URL: http://localhost:3000
+  NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci
+  EXPO_PUBLIC_API_BASE_URL: http://localhost:3000/api/v1
+  EXPO_PUBLIC_APP_URL: http://localhost:3000
+  EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+  EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci
+
+jobs:
+  checks:
+    name: Typecheck · lint · test · build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+
+  mobile:
+    name: Mobile tests · bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter mobile test
+      - name: Android bundle compiles (Metro in the monorepo)
+        run: pnpm --filter mobile exec expo export --platform android --output-dir "$RUNNER_TEMP/expo-out"
+      - name: No server secrets in the bundle
+        run: |
+          if grep -rEl 'sb_secret_|sk_live_|sk_test_|whsec_|re_[A-Za-z0-9]{20}' "$RUNNER_TEMP/expo-out"; then
+            echo "::error::server secret pattern found in mobile bundle"; exit 1
+          fi
+
+  rls:
+    name: Database · pgTAP RLS tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start local Supabase (applies migrations + seed)
+        run: pnpm exec supabase start
+      - run: pnpm test:rls
+      - name: Generated DB types are up to date
+        # packages/db types are hand-written until first regenerated against a real stack (IMPLEMENTATION_PLAN);
+        # flip to blocking once `pnpm db:types` output is committed.
+        continue-on-error: true
+        run: |
+          pnpm db:types
+          git diff --exit-code -- packages/db/src/database.types.ts || {
+            echo "::error::packages/db types are stale — run pnpm db:types and commit"; exit 1; }
+      - if: always()
+        run: pnpm exec supabase stop --no-backup

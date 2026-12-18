@@ -6,3 +6,5 @@ coverage/
 supabase/.temp/
 *.md
 packages/ui-tokens/src/tokens.css
+supabase/config.jsonc
+supabase/templates/

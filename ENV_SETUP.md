@@ -23,7 +23,7 @@ secret in our env.
 | `SUPABASE_SECRET_KEY` | server | `sb_secret_…`; register-business, invites, webhooks, cron |
 | `DATABASE_URL` | CI/migrations only | |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID_OWNER`, `STRIPE_PRICE_ID_STAFF_SEAT` | server | Phase 5 |
-| `TRIAL_DAYS` | server | `14` (D-12) |
+| `TRIAL_DAYS` | server | `14` (D-12). Display/Stripe only: the trial actually granted at signup comes from SQL `app_private.trial_days()` — change both together |
 | `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO` | server | Phase 2 |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | server | optional; blank disables SMS globally |
 | `EXPO_ACCESS_TOKEN` | server | Expo push (enhanced security) |
@@ -55,7 +55,10 @@ Brand values (product name, domain, bundle id, scheme, support emails) are **not
 - [ ] Auth → Providers: Email only, "Confirm email" ON (D-10). Site URL = `NEXT_PUBLIC_APP_URL`; redirect URLs
       `/auth/callback`, `/auth/confirm`, `/join/*`, `<scheme>://auth`.
 - [ ] Auth → JWT signing keys: migrate to asymmetric keys; API keys: create publishable + secret keys.
-- [ ] Auth → Email templates: branded confirm / reset; custom SMTP via Resend.
+- [ ] Auth → Email templates: paste `supabase/templates/{confirmation,recovery,email_change}.html` (same files the
+      local stack uses via `config.jsonc`). They link to `<site>/auth/confirm?token_hash=…&type=…`, so links work
+      when opened in another browser or device (no PKCE verifier needed). Custom SMTP via Resend.
+- [ ] Auth → Passwords: minimum length 10, "letters and digits" (matches `passwordSchema` and `config.jsonc`).
 - [ ] `pnpm supabase login && pnpm supabase link --project-ref <ref>`; `pnpm supabase db push`.
 - [ ] Storage buckets (created by migration): `logos` (public read), `staff-photos` (public read, owner/self
       write, 2MB, image/* only).
@@ -128,5 +131,5 @@ pnpm db:types
 pnpm dev                      # web on :3000
 pnpm --filter mobile start    # Expo
 ```
-Without Docker, `scripts/test-rls-local.sh` runs the migrations + pgTAP tests against a plain local PostgreSQL with
+Without Docker, `pnpm test:rls` (`scripts/test-rls.sh`) runs the migrations + pgTAP tests against a plain local PostgreSQL with
 a minimal Supabase auth shim (CI still runs the real Supabase stack).

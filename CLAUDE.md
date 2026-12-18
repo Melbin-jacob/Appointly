@@ -41,7 +41,7 @@ pnpm install
 pnpm typecheck                 # turbo: tsc --noEmit in every package
 pnpm lint                      # eslint, zero warnings
 pnpm test                      # vitest unit (availability, shared, api handlers)
-pnpm test:rls                  # pgTAP RLS tests (supabase test db; or scripts/test-rls-local.sh without Docker)
+pnpm test:rls                  # pgTAP RLS tests (supabase test db; falls back to local Postgres + shim without Docker)
 pnpm build                     # turbo build web + packages
 pnpm e2e                       # playwright (web) — needs `pnpm supabase start`
 pnpm --filter mobile test      # jest-expo for mobile logic
