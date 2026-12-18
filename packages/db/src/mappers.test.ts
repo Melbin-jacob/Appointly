@@ -81,6 +81,7 @@ import {
   fromUpdateBusiness,
   fromUpdateStaff,
   type Row,
+  toAnalyticsSummary,
   toAppointment,
   toBusinessProfile,
   toCancellationPolicy,
@@ -223,6 +224,7 @@ describe('phase 2 mappers', () => {
       decided_by: null,
       decided_at: null,
       decision_note: null,
+      price: null,
       show_up_by: null,
       show_up_at: null,
       showup_prompted_at: null,
@@ -280,5 +282,29 @@ describe('phase 2 mappers', () => {
       created_at: TS,
     };
     expect(notificationSchema.parse(toNotification(n)).isRead).toBe(false);
+  });
+
+  it('analytics summary: snake jsonb → DTO with every status zero-filled', () => {
+    const out = toAnalyticsSummary({
+      from: '2027-01-04',
+      to: '2027-01-10',
+      counts: { completed: 3, no_show: 1 },
+      revenue: { amount: '90.00', currency: 'CAD' },
+      no_show_rate: 25,
+      busiest: [{ weekday: 0, hour: 10, count: 2 }],
+      by_staff: [{ staff_id: ID, completed: 3, no_shows: 1 }],
+    });
+    expect(out.counts).toEqual({
+      pending: 0,
+      accepted: 0,
+      declined: 0,
+      cancelled: 0,
+      expired: 0,
+      completed: 3,
+      no_show: 1,
+    });
+    expect(out.revenue).toEqual({ amount: 90, currency: 'CAD' });
+    expect(out.byStaff).toEqual([{ staffId: ID, completed: 3, noShows: 1 }]);
+    expect(() => toAnalyticsSummary({ nope: true })).toThrow();
   });
 });

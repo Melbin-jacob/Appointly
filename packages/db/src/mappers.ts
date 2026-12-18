@@ -1,9 +1,12 @@
 import {
+  type AnalyticsSummary,
   type Appointment,
+  APPOINTMENT_STATUSES,
   appointmentStatusSchema,
   type Business,
   type BusinessDayHours,
   type BusinessProfile,
+  type CalendarResponse,
   type CancellationPolicy,
   type ClientListItem,
   type ClientNote,
@@ -349,6 +352,57 @@ export function toClientListItem(
 
 export function toClientNote(row: Row<'client_notes'>): ClientNote {
   return { id: row.id, note: row.note, createdAt: row.created_at, createdBy: row.created_by };
+}
+
+// ── Calendar & analytics ───────────────────────────────────────────────────────────────────────────
+export type CalendarBooking = CalendarResponse['days'][number]['bookings'][number];
+
+export function toCalendarBooking(
+  row: Pick<Row<'appointments'>, 'id' | 'staff_id' | 'starts_at' | 'ends_at' | 'status'>,
+  staff: Pick<Row<'staff'>, 'display_name' | 'color'> | undefined,
+  clientName: string,
+  serviceName: string,
+): CalendarBooking {
+  return {
+    id: row.id,
+    staffId: row.staff_id,
+    staffName: staff?.display_name ?? '',
+    color: staff?.color ?? null,
+    clientName,
+    serviceName,
+    start: row.starts_at,
+    end: row.ends_at,
+    status: appointmentStatusSchema.parse(row.status),
+  };
+}
+
+const analyticsRowSchema = z.object({
+  from: z.string(),
+  to: z.string(),
+  counts: z.record(z.string(), z.number().int()),
+  revenue: z.object({ amount: z.coerce.number(), currency: z.string() }),
+  no_show_rate: z.number().int(),
+  busiest: z.array(z.object({ weekday: z.number().int(), hour: z.number().int(), count: z.number().int() })),
+  by_staff: z.array(
+    z.object({ staff_id: z.string(), completed: z.number().int(), no_shows: z.number().int() }),
+  ),
+});
+
+/** `analytics_summary` RPC jsonb → DTO (every status present, zero-filled). */
+export function toAnalyticsSummary(json: unknown): AnalyticsSummary {
+  const r = analyticsRowSchema.parse(json);
+  const counts = Object.fromEntries(
+    APPOINTMENT_STATUSES.map((s) => [s, r.counts[s] ?? 0]),
+  ) as AnalyticsSummary['counts'];
+  return {
+    from: r.from,
+    to: r.to,
+    counts,
+    revenue: { amount: r.revenue.amount, currency: r.revenue.currency },
+    noShowRate: r.no_show_rate,
+    busiest: r.busiest,
+    byStaff: r.by_staff.map((b) => ({ staffId: b.staff_id, completed: b.completed, noShows: b.no_shows })),
+  };
 }
 
 /** New client typed in by the owner → `create_appointment` p_customer. */

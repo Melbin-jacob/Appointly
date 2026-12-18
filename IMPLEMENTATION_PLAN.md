@@ -46,7 +46,7 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
       state-machine tests
 - [x] Pending holds (D-02): escalation + expiry job + tests
 - [x] Clients, notes/tags/block, reliability, CSV export
-- [ ] Calendar + analytics endpoints
+- [x] Calendar + analytics endpoints
 - [ ] Public endpoints: business profile, availability, booking (idempotent), cancel-by-token, waitlist, review
 - [ ] Concurrency test: parallel requests/accepts of overlapping bookings → exactly one succeeds, other `SLOT_TAKEN`
 - [ ] Notifications service: email (Resend templates), push (Expo, receipts + dead-token pruning), SMS gate

@@ -22,6 +22,7 @@ export type Database = {
           manage_token_hash: string | null;
           note: string | null;
           owner_note: string | null;
+          price: number | null;
           reminder_sent: boolean;
           service_id: string;
           show_up_at: string | null;
@@ -52,6 +53,7 @@ export type Database = {
           manage_token_hash?: string | null;
           note?: string | null;
           owner_note?: string | null;
+          price?: number | null;
           reminder_sent?: boolean;
           service_id: string;
           show_up_at?: string | null;
@@ -81,6 +83,7 @@ export type Database = {
           manage_token_hash?: string | null;
           note?: string | null;
           owner_note?: string | null;
+          price?: number | null;
           reminder_sent?: boolean;
           service_id?: string;
           show_up_at?: string | null;
@@ -1136,6 +1139,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      analytics_summary: { Args: { p_business_id: string; p_from: string; p_to: string }; Returns: Json };
       cancel_appointment: {
         Args: { p_id: string; p_late_cancel?: boolean; p_reason?: string };
         Returns: {
@@ -1156,6 +1160,7 @@ export type Database = {
           manage_token_hash: string | null;
           note: string | null;
           owner_note: string | null;
+          price: number | null;
           reminder_sent: boolean;
           service_id: string;
           show_up_at: string | null;
@@ -1204,6 +1209,7 @@ export type Database = {
           manage_token_hash: string | null;
           note: string | null;
           owner_note: string | null;
+          price: number | null;
           reminder_sent: boolean;
           service_id: string;
           show_up_at: string | null;
@@ -1269,6 +1275,7 @@ export type Database = {
           manage_token_hash: string | null;
           note: string | null;
           owner_note: string | null;
+          price: number | null;
           reminder_sent: boolean;
           service_id: string;
           show_up_at: string | null;
@@ -1364,6 +1371,7 @@ export type Database = {
           manage_token_hash: string | null;
           note: string | null;
           owner_note: string | null;
+          price: number | null;
           reminder_sent: boolean;
           service_id: string;
           show_up_at: string | null;
@@ -1439,6 +1447,7 @@ export type Database = {
           manage_token_hash: string | null;
           note: string | null;
           owner_note: string | null;
+          price: number | null;
           reminder_sent: boolean;
           service_id: string;
           show_up_at: string | null;

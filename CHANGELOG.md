@@ -4,6 +4,9 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- API: week calendar (business-local days, hours incl. special days, staff see their own) and owner analytics
+  summary (SQL aggregate: status counts, revenue, no-show rate, busiest slots, per-staff). Appointments now
+  snapshot the service price.
 - API: clients — searchable list, detail (notes, history, reliability, tags), notes, tags, block/unblock and
   CSV exports of clients and appointments (formula-injection safe). Staff can only note clients they served.
 - Pending holds (D-02): `escalate_pending_holds` / `expire_pending_holds` RPCs and the `runPendingHolds` job

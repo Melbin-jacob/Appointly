@@ -175,8 +175,8 @@ Staff see only clients they have served (RLS); `isBlocked` / `blockedReason` are
 ### 3.7 Calendar, analytics, notifications
 | Method & path | Auth | Response |
 |---|---|---|
-| GET `/calendar?weekStart` | S/O | `{ days:[{date,hours,bookings:[{id,staffId,staffName,color,start,end,status}]}] }` |
-| GET `/analytics/summary?from&to` | O | counts, revenue, no-show rate, busiest times |
+| GET `/calendar?weekStart` | S (own) / O | `{ days:[7 × {date,hours:{isOpen,openMin,closeMin,note},bookings:[{id,staffId,staffName,color,clientName,serviceName,start,end,status}]}] }` — 7 business-local days from `weekStart` (any weekday; Sunday included); hours via `packages/availability` (special day wins); pending/accepted/completed/no-show only |
+| GET `/analytics/summary?from&to` | O | `{ from,to,counts:{<every status>},revenue:{amount,currency},noShowRate,busiest:[≤5 {weekday,hour,count}],byStaff:[{staffId,completed,noShows}] }` — business-local dates inclusive, ≤ 366 days; aggregated in SQL (`analytics_summary`); revenue = completed bookings at `appointments.price` (snapshot of the service price when booked / when the service changes) |
 | GET `/notifications` · POST `/notifications/:id/read` | S/O | list / `204` |
 | POST `/devices` · DELETE `/devices/:token` | S/O | `{ expoToken, platform }` |
 
@@ -239,7 +239,7 @@ All tables in `public`, RLS enabled on every table. Private helpers in schema `a
 - `staff_invites` (token_hash, business_id, name, email, status, expires_at, …)
 - `customers` (business_id, name, email, phone; unique (business_id, lower(email)))
 - `appointments` (business_id, customer_id, staff_id, service_id, starts_at, ends_at, status, hold_expires_at,
-  decided_by/at, show_up_*, showup_prompted_at, reminder_sent, manage_token_hash, …) + `EXCLUDE no_double_booking`
+  decided_by/at, decision_note, price (snapshot), show_up_*, showup_prompted_at, reminder_sent, manage_token_hash, …) + `EXCLUDE no_double_booking`
 - `client_reliability`, `client_notes`, `client_tags`, `blocked_clients`, `reviews`, `waitlist`
 - `cancellation_policies`, `subscriptions`, `stripe_events`, `notifications`, `push_tokens`, `sms_audit`
 
