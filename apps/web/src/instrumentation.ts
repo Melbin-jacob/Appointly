@@ -1,6 +1,5 @@
+import { scrubEvent, SENTRY_DATA_COLLECTION } from '@appointly/shared';
 import * as Sentry from '@sentry/nextjs';
-
-import { scrubEvent, SENTRY_DATA_COLLECTION } from '@/lib/sentry-scrub';
 
 /** Server/edge Sentry init — no-op without SENTRY_DSN (D-06). */
 export function register(): void {

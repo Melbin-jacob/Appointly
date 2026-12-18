@@ -16,7 +16,7 @@ describe('env', () => {
 
   it('reports names, never values', () => {
     try {
-      parseEnv(serverEnvSchema, { ...web, SUPABASE_SECRET_KEY: '', TRIAL_DAYS: 'abc' });
+      parseEnv(serverEnvSchema, { ...web, NEXT_PUBLIC_APP_URL: 'not-a-url', TRIAL_DAYS: 'abc' });
       expect.unreachable();
     } catch (e) {
       expect(e).toBeInstanceOf(EnvError);
@@ -24,6 +24,7 @@ describe('env', () => {
       expect(msg).toContain('NEXT_PUBLIC_APP_URL');
       expect(msg).toContain('TRIAL_DAYS');
       expect(msg).not.toContain('abc');
+      expect(msg).not.toContain('not-a-url');
     }
   });
 

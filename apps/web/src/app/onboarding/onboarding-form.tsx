@@ -18,7 +18,7 @@ import { AuthCard } from '@/components/auth-card';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { TextField } from '@/components/ui/text-field';
-import { apiFetch } from '@/lib/api-client';
+import { api } from '@/lib/api-client';
 
 function browserTimeZone(): string {
   try {
@@ -36,7 +36,10 @@ export function OnboardingForm() {
   });
   const mutation = useMutation({
     mutationFn: (values: RegisterBusinessInput) =>
-      apiFetch('/auth/register-business', registerBusinessResponseSchema, { method: 'POST', body: values }),
+      api.request('/auth/register-business', registerBusinessResponseSchema, {
+        method: 'POST',
+        body: values,
+      }),
     onSuccess: () => {
       router.replace('/admin');
       router.refresh();
