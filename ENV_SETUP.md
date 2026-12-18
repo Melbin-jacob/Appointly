@@ -25,6 +25,7 @@ secret in our env.
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID_OWNER`, `STRIPE_PRICE_ID_STAFF_SEAT` | server | Phase 5 |
 | `TRIAL_DAYS` | server | `14` (D-12). Display/Stripe only: the trial actually granted at signup comes from SQL `app_private.trial_days()` — change both together |
 | `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO` | server | Phase 2. Blank = emails are skipped and logged (local dev/tests); invites still return a copyable link |
+| `MAILPIT_URL` | server | Local dev only (e.g. `http://127.0.0.1:54324`): with no `RESEND_API_KEY`, app emails (booking codes, notifications) are delivered to the stack's Mailpit instead of skipped. Ignored when `VERCEL_ENV=production`; never set it on Vercel |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | server | optional; blank disables SMS globally. Even when set, a text goes out only if the platform admin enabled SMS for the business, the customer consented and the number is E.164 |
 | `EXPO_ACCESS_TOKEN` | server | Expo push (enhanced security); optional — push works without it unless enhanced security is on in Expo |
 | `CRON_SECRET` | server | random ≥32 bytes (`openssl rand -hex 32`); Vercel Cron sends it as `Authorization: Bearer`. Cron routes answer `503` without it |
@@ -134,7 +135,10 @@ pnpm dev                      # web on :3000
 pnpm --filter mobile start    # Expo
 ```
 E2E: with the stack running, `pnpm e2e` builds and starts the web app on :3000 (it must be 3000 — the stack's auth
-`site_url`) and drives it with Playwright; confirmation emails are read from Mailpit (:54324). If your Playwright
+`site_url`) and drives it with Playwright; confirmation emails are read from Mailpit (:54324). The e2e server also gets
+the stack's local secret key, `MAILPIT_URL` and fixed test-only `CRON_SECRET` / `INVITE_TOKEN_PEPPER` values
+(`apps/web/playwright.config.ts`), so `e2e/phase2-booking-loop.spec.ts` can run the whole booking → decision →
+show-up loop over HTTP (Phase 2 gate). If your Playwright
 browser build differs from the pinned `@playwright/test`, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to a Chromium binary.
 Without Docker, `pnpm test:rls` (`scripts/test-rls.sh`) runs the migrations + pgTAP tests against a plain local PostgreSQL with
 a minimal Supabase auth shim (CI still runs the real Supabase stack).

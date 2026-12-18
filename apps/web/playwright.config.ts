@@ -9,18 +9,25 @@ import { defineConfig, devices } from '@playwright/test';
 function supabaseEnv(): Record<string, string> {
   const raw = execSync('pnpm exec supabase status -o json', { cwd: '../..', encoding: 'utf8' });
   const s = JSON.parse(raw.slice(raw.indexOf('{'))) as Record<string, string | undefined>;
-  if (!s.API_URL || !s.PUBLISHABLE_KEY)
+  if (!s.API_URL || !s.PUBLISHABLE_KEY || !s.SECRET_KEY)
     throw new Error('Supabase is not running — run `pnpm supabase start`');
   return {
     NEXT_PUBLIC_APP_URL: 'http://localhost:3000',
     NEXT_PUBLIC_SUPABASE_URL: s.API_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: s.PUBLISHABLE_KEY,
+    // The local stack's well-known dev key (printed by `supabase status`), for public booking writes + cron.
+    SUPABASE_SECRET_KEY: s.SECRET_KEY,
+    // Fixed test-only values: the server and the smoke test must agree on them across Playwright workers.
+    INVITE_TOKEN_PEPPER: 'e2e-only-token-pepper-not-for-any-deployment',
+    CRON_SECRET: 'e2e-only-cron-secret-not-for-any-deployment',
+    // Emails (sign-up links, booking codes, notifications) land in the stack's Mailpit.
     MAILPIT_URL: s.MAILPIT_URL ?? 'http://127.0.0.1:54324',
   };
 }
 
 const env = supabaseEnv();
-process.env.MAILPIT_URL = env.MAILPIT_URL;
+// The specs read these (Mailpit, direct admin access to simulate time, cron calls).
+Object.assign(process.env, env);
 
 export default defineConfig({
   testDir: './e2e',

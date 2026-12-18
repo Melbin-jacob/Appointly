@@ -4,6 +4,10 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Phase 2 gate smoke test (Playwright, HTTP only): public booking with the emailed code → staff accepts →
+  show-up cron → no-show recorded → owner sees the client's reliability, plus the customer's emails.
+- Local dev email: with no Resend key and `MAILPIT_URL` set (never in production), app emails go to the Supabase
+  stack's Mailpit.
 - Typed API client: one `ENDPOINTS` registry in `packages/shared` (every `/api/v1` route with its Zod schemas)
   drives `api.call(name, { params, query, body })` on web and mobile and an OpenAPI 3.1 document at
   `GET /api/v1/openapi.json`; a unit test fails if any route and its registry entry disagree.

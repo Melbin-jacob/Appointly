@@ -33,6 +33,33 @@ export async function linkFromEmail(to: string, match: string): Promise<string> 
   return link ?? '';
 }
 
+interface MailpitSummary {
+  ID: string;
+  Subject: string;
+}
+
+/** All emails to `to`, newest first (subjects only). */
+export async function emailsTo(to: string): Promise<MailpitSummary[]> {
+  const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`);
+  return ((await res.json()) as { messages: MailpitSummary[] }).messages;
+}
+
+/** Wait for an email to `to` whose subject contains `subject`; returns its plain-text body. */
+export async function emailText(to: string, subject: string): Promise<string> {
+  let id: string | undefined;
+  await expect
+    .poll(
+      async () => {
+        id = (await emailsTo(to)).find((m) => m.Subject.includes(subject))?.ID;
+        return id;
+      },
+      { timeout: 20_000, message: `email to ${to} with subject containing "${subject}"` },
+    )
+    .toBeTruthy();
+  const msg = (await (await fetch(`${MAILPIT}/api/v1/message/${id ?? ''}`)).json()) as MailpitMessage;
+  return msg.Text;
+}
+
 export function uniqueEmail(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}@example.com`;
 }

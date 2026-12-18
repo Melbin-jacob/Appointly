@@ -60,7 +60,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [x] OpenAPI/typed client generated from Zod → `packages/shared/api-client` (`ENDPOINTS` registry, `api.call`,
   `GET /api/v1/openapi.json`, route↔registry drift test)
 - [ ] Hosted Supabase staging (ca-central-1) + Sentry projects created; migrations pushed
-- [ ] Phase 2 gate: `test`, `test:rls` green; HTTP smoke of full booking → decision → show-up loop
+- [x] Phase 2 gate: `test`, `test:rls` green; HTTP smoke of full booking → decision → show-up loop
+  (`apps/web/e2e/phase2-booking-loop.spec.ts`, runs in CI's e2e job)
 
 ## Phase 3 — Web MVP
 - [ ] App shell: sidebar/topbar, theme toggle (system + explicit), responsive drawer ≤680px, RTL-ready
