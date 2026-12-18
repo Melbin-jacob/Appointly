@@ -56,7 +56,7 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [x] Cron routes (`GET /api/cron/*`: reminders, showup-prompts, pending-holds, trial-expiry, expire-invites,
       push-receipts)
       secured by `CRON_SECRET`, idempotent, batched
-- [ ] Rate limiting (Upstash) + input size limits on public routes
+- [x] Rate limiting (Upstash) + input size limits on public routes
 - [ ] OpenAPI/typed client generated from Zod → `packages/shared/api-client`
 - [ ] Hosted Supabase staging (ca-central-1) + Sentry projects created; migrations pushed
 - [ ] Phase 2 gate: `test`, `test:rls` green; HTTP smoke of full booking → decision → show-up loop

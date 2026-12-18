@@ -112,6 +112,23 @@ describe('email verification (D-14)', () => {
     expect(again.status).toBe(422);
   });
 
+  it('code requests are limited to 5 per minute per IP', async () => {
+    const ip = '198.51.100.77';
+    const statuses: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      const res = await call<Err>(verifyStart.POST, 'POST', '', {
+        body: {
+          businessSlug: shop.slug,
+          email: `rl-${String(i)}-${String(Date.now())}@example.com`,
+          turnstileToken: 'dev',
+        },
+        headers: { 'x-forwarded-for': ip },
+      });
+      statuses.push(res.status);
+    }
+    expect(statuses).toEqual([204, 204, 204, 204, 204, 429]);
+  });
+
   it('unknown businesses are 404', async () => {
     const res = await call<Err>(verifyStart.POST, 'POST', '', {
       body: { businessSlug: 'no-such-shop-xyz', email: 'a@example.com', turnstileToken: 'dev' },

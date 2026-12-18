@@ -65,7 +65,11 @@ export async function call<T = unknown>(
   path: string,
   o: CallOptions = {},
 ): Promise<CallResult<T>> {
-  const headers: Record<string, string> = { 'content-type': 'application/json' };
+  // A fresh client IP per call keeps suites clear of the per-IP rate limits; pass `headers` to pin one.
+  const headers: Record<string, string> = {
+    'content-type': 'application/json',
+    'x-forwarded-for': `10.${String(Math.floor(Math.random() * 250))}.${String(Math.floor(Math.random() * 250))}.${String(Math.floor(Math.random() * 250))}`,
+  };
   if (o.as) headers.authorization = `Bearer ${o.as.token}`;
   if (o.businessId) headers['x-business-id'] = o.businessId;
   Object.assign(headers, o.headers);

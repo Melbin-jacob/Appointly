@@ -8,6 +8,7 @@ import type { z } from 'zod';
 import { authenticate, type AuthUser, listMemberships, pickMembership, requireRole } from './auth';
 import { fromDbError } from './errors';
 import { log } from './log';
+import { clientKey, RATE_LIMITS, rateLimit, type RateLimitRule } from './rate-limit';
 import type { Db } from './supabase';
 
 export type AuthMode = 'public' | 'user' | 'member';
@@ -51,11 +52,19 @@ interface Options<
   csv?: { filename: string };
   /** Public widget endpoints (`/public/*`): any origin may call, without credentials (ARCHITECTURE §2). */
   cors?: boolean;
+  /**
+   * Per-IP rate limit, checked before auth and body parsing. Default: `RATE_LIMITS.public` for auth 'public',
+   * none otherwise. `false` turns it off.
+   */
+  rateLimit?: RateLimitRule | false;
+  /** Default 64 KB; 16 KB for auth 'public'. */
   maxBodyBytes?: number;
   handler: (ctx: ApiContext<Infer<S>, Infer<P>, Infer<Q>>) => Promise<R>;
 }
 
 const DEFAULT_MAX_BODY = 64 * 1024;
+const PUBLIC_MAX_BODY = 16 * 1024;
+const PUBLIC_MAX_URL = 2048;
 
 function json(body: unknown, status: number, requestId: string): Response {
   return new Response(JSON.stringify(body), {
@@ -68,11 +77,32 @@ function json(body: unknown, status: number, requestId: string): Response {
   });
 }
 
-async function readJson(req: NextRequest, limit: number): Promise<unknown> {
+/**
+ * The body as text, refusing anything over `limit` bytes. The stream is read chunk by chunk and abandoned at
+ * the limit, so a body without (or with a false) Content-Length cannot make us buffer more than that.
+ */
+export async function readBodyText(req: Request, limit: number): Promise<string> {
   const declared = Number(req.headers.get('content-length') ?? '0');
   if (declared > limit) throw new ApiError('PAYLOAD_TOO_LARGE');
-  const text = await req.text();
-  if (new TextEncoder().encode(text).byteLength > limit) throw new ApiError('PAYLOAD_TOO_LARGE');
+  if (!req.body) return '';
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel();
+      throw new ApiError('PAYLOAD_TOO_LARGE');
+    }
+    chunks.push(value);
+  }
+  return new TextDecoder().decode(Buffer.concat(chunks));
+}
+
+async function readJson(req: NextRequest, limit: number): Promise<unknown> {
+  const text = await readBodyText(req, limit);
   if (text.trim() === '') return {};
   try {
     return JSON.parse(text) as unknown;
@@ -125,7 +155,23 @@ export function withApi<
 >(opts: Options<S, R, P, Q>) {
   const handle = async (req: NextRequest, route?: RouteContext): Promise<Response> => {
     const requestId = crypto.randomUUID();
+    const isPublic = opts.auth === 'public' && !opts.roles;
     try {
+      if (isPublic && req.url.length > PUBLIC_MAX_URL)
+        throw new ApiError('VALIDATION', 'Request URL is too long');
+      const rule = opts.rateLimit ?? (isPublic ? RATE_LIMITS.public : false);
+      if (rule) {
+        const limited = await rateLimit(rule, clientKey(req.headers));
+        if (!limited.ok) {
+          const res = json(
+            new ApiError('RATE_LIMITED', undefined, { status: 429, requestId }).toBody(),
+            429,
+            requestId,
+          );
+          res.headers.set('retry-after', String(limited.retryAfterSec));
+          return res;
+        }
+      }
       const { user, db } = await authenticate(req);
       const mode: AuthMode = opts.roles ? 'member' : opts.auth;
       if (mode !== 'public' && !user) throw new ApiError('UNAUTHENTICATED');
@@ -157,7 +203,9 @@ export function withApi<
 
       let body: unknown = undefined;
       if (opts.body) {
-        const parsed = opts.body.safeParse(await readJson(req, opts.maxBodyBytes ?? DEFAULT_MAX_BODY));
+        const parsed = opts.body.safeParse(
+          await readJson(req, opts.maxBodyBytes ?? (isPublic ? PUBLIC_MAX_BODY : DEFAULT_MAX_BODY)),
+        );
         if (!parsed.success) throw validationError(parsed.error.issues);
         body = parsed.data;
       }
@@ -230,6 +278,7 @@ const PUBLIC_CORS_HEADERS = {
   'access-control-allow-methods': 'GET, POST, OPTIONS',
   'access-control-allow-headers': 'content-type, idempotency-key',
   'access-control-max-age': '600',
+  'access-control-expose-headers': 'retry-after, x-request-id',
 };
 
 /** OPTIONS handler for public widget routes (CORS preflight). */

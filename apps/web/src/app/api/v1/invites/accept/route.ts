@@ -2,6 +2,7 @@ import { acceptInviteSchema, ApiError, staffResponseSchema } from '@appointly/sh
 
 import { acceptInvite } from '@/server/invite-accept';
 import { getStaff } from '@/server/queries/staff';
+import { RATE_LIMITS } from '@/server/rate-limit';
 import { mustUser, withApi } from '@/server/with-api';
 
 export const dynamic = 'force-dynamic';
@@ -12,6 +13,7 @@ export const dynamic = 'force-dynamic';
  */
 export const POST = withApi({
   auth: 'user',
+  rateLimit: RATE_LIMITS.auth,
   body: acceptInviteSchema,
   response: staffResponseSchema,
   status: 201,

@@ -81,8 +81,14 @@ Invite:   Owner POST /invites → Resend email → /join/[token] → Supabase si
 - Pagination: `?limit=50&cursor=<id>` → `{ items, nextCursor }`. Dates ISO-8601 UTC; calendar dates `YYYY-MM-DD`;
   times of day as minutes-from-midnight ints in business tz. Weekday 0 = Monday … 6 = Sunday.
 - Idempotency: `Idempotency-Key` header on `POST /public/bookings` and billing mutations.
-- Rate limits (Upstash Redis in staging/prod; in-memory only in local dev): public endpoints 30/min/IP;
-  auth-adjacent 10/min/IP.
+- Rate limits (`server/rate-limit.ts`, fixed window per IP, checked in `withApi` before auth and body parsing;
+  Upstash Redis REST in staging/prod, in-memory in local dev): public endpoints 30/min/IP; auth-adjacent
+  (`/public/verify/check`, `/invites/lookup`, `/invites/accept`, `/auth/register-business`) 10/min/IP;
+  `/public/verify/start` 5/min/IP (plus 5 codes per email per business per hour in SQL). Over the limit:
+  `429 RATE_LIMITED` with `Retry-After`. Keys hold a hash of the IP, never the IP. Upstash unreachable → allowed and
+  logged (fail open); production without Upstash logs an error (limits are then per instance).
+- Input limits: JSON bodies 64 KB (16 KB on public routes), read as a stream and cut off at the limit (`413`);
+  public URLs ≤ 2048 chars.
 - CORS: `/api/v1/public/*` allows any origin (embeddable widget, no cookies). Everything else: same-origin + mobile
   (bearer token, no cookies).
 - Manage tokens (customer booking links) are sent in the request body or path, never logged; stored hashed;

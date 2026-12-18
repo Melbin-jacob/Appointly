@@ -1,6 +1,7 @@
 import { toBusiness } from '@appointly/db';
 import { registerBusinessResponseSchema, registerBusinessSchema } from '@appointly/shared';
 
+import { RATE_LIMITS } from '@/server/rate-limit';
 import { withApi } from '@/server/with-api';
 
 export const dynamic = 'force-dynamic';
@@ -11,6 +12,7 @@ export const dynamic = 'force-dynamic';
  */
 export const POST = withApi({
   auth: 'user',
+  rateLimit: RATE_LIMITS.auth,
   body: registerBusinessSchema,
   response: registerBusinessResponseSchema,
   status: 201,

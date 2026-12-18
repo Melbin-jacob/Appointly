@@ -1,6 +1,7 @@
 import { inviteLookupResponseSchema, inviteLookupSchema } from '@appointly/shared';
 
 import { lookupInvite } from '@/server/invite-accept';
+import { RATE_LIMITS } from '@/server/rate-limit';
 import { withApi } from '@/server/with-api';
 
 export const dynamic = 'force-dynamic';
@@ -11,6 +12,7 @@ export const dynamic = 'force-dynamic';
  */
 export const POST = withApi({
   auth: 'public',
+  rateLimit: RATE_LIMITS.auth,
   body: inviteLookupSchema,
   response: inviteLookupResponseSchema,
   maxBodyBytes: 1024,

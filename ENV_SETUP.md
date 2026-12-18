@@ -34,7 +34,7 @@ secret in our env.
 | `VERCEL_ENV` | server | set by Vercel; `production` makes Turnstile mandatory |
 | `SENTRY_DSN` | server | optional |
 | `SENTRY_AUTH_TOKEN` | CI | source maps |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | server | **required** in staging/prod (in-memory only in local dev) |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | server | **required** in staging/prod: shared rate-limit counters (REST API, any region close to `yul1`). Blank = in-memory per instance (local dev); production logs an error |
 | `PLATFORM_ADMIN_EMAILS` | server | comma list; role granted only if the email is confirmed |
 | `EXPO_PUBLIC_API_BASE_URL` | mobile | `http://<LAN-IP>:3000/api/v1` on devices |
 | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | mobile | |
