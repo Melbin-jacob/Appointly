@@ -178,7 +178,10 @@ export const clientDetailSchema = clientListItemSchema.extend({
 export type ClientDetail = z.infer<typeof clientDetailSchema>;
 export const clientDetailResponseSchema = z.object({ client: clientDetailSchema });
 
+export type ClientNote = z.infer<typeof clientNoteSchema>;
 export const addClientNoteSchema = z.object({ note: z.string().trim().min(1).max(2000) });
+export const clientNoteResponseSchema = z.object({ note: clientNoteSchema });
 export const clientTagSchema = z.string().trim().min(1).max(40);
 export const setClientTagsSchema = z.object({ tags: z.array(clientTagSchema).max(20) });
+export const clientTagsResponseSchema = z.object({ tags: z.array(z.string()) });
 export const blockClientSchema = z.object({ reason: optionalText(500) });

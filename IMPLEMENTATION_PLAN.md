@@ -45,7 +45,7 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [x] Appointments: list, create (admin), reschedule, decision, cancel, show-up, pending/mine, showup-due +
       state-machine tests
 - [x] Pending holds (D-02): escalation + expiry job + tests
-- [ ] Clients, notes/tags/block, reliability, CSV export
+- [x] Clients, notes/tags/block, reliability, CSV export
 - [ ] Calendar + analytics endpoints
 - [ ] Public endpoints: business profile, availability, booking (idempotent), cancel-by-token, waitlist, review
 - [ ] Concurrency test: parallel requests/accepts of overlapping bookings → exactly one succeeds, other `SLOT_TAKEN`

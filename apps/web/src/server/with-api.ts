@@ -47,6 +47,8 @@ interface Options<
   response: z.ZodType<R>;
   /** 204 sends no body (response must be `null`). */
   status?: number;
+  /** Serve the (string) result as a CSV download instead of JSON. */
+  csv?: { filename: string };
   maxBodyBytes?: number;
   handler: (ctx: ApiContext<Infer<S>, Infer<P>, Infer<Q>>) => Promise<R>;
 }
@@ -178,6 +180,17 @@ export function withApi<
       }
 
       const out = opts.response.safeParse(result);
+      if (out.success && opts.csv && typeof out.data === 'string') {
+        return new Response(out.data, {
+          status: 200,
+          headers: {
+            'content-type': 'text/csv; charset=utf-8',
+            'content-disposition': `attachment; filename="${opts.csv.filename}"`,
+            'x-request-id': requestId,
+            'cache-control': 'no-store',
+          },
+        });
+      }
       if (!out.success) {
         log('error', 'response validation failed', { requestId, path: req.nextUrl.pathname });
         throw new ApiError('INTERNAL');

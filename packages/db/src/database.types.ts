@@ -1487,6 +1487,10 @@ export type Database = {
         Args: { p_business_id: string; p_slot_minutes: number; p_weekdays: Json };
         Returns: undefined;
       };
+      set_client_tags: {
+        Args: { p_business_id: string; p_customer_id: string; p_tags: string[] };
+        Returns: string[];
+      };
       set_staff_hours: { Args: { p_staff_id: string; p_weekdays: Json }; Returns: undefined };
       set_staff_services: { Args: { p_service_ids: string[]; p_staff_id: string }; Returns: undefined };
     };

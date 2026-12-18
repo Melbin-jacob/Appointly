@@ -161,13 +161,16 @@ Callers who are neither the owner nor the assigned staff member get `404`.
 Appointment status: `pending | accepted | declined | cancelled | expired | completed | no_show`.
 
 ### 3.6 Clients
+Staff see only clients they have served (RLS); `isBlocked` / `blockedReason` are owner-only (staff get `false` / `null`).
+
 | Method & path | Auth | Request | Response |
 |---|---|---|---|
-| GET `/clients?q&cursor` | O (S: own clients) | — | `{ items:[{id,name,phone,email,total,noShowRate,lastVisit,tags}] }` |
-| GET `/clients/:id` | S/O | — | detail + recent history + reliability + notes |
-| POST `/clients/:id/notes` · PUT `/clients/:id/tags` | S/O | `{ note }` / `{ tags:[] }` | `{…}` |
-| POST/DELETE `/clients/:id/block` | O | `{ reason? }` | `204` |
-| GET `/export/clients.csv`, `/export/appointments.csv` | O | — | CSV (PIPEDA export) |
+| GET `/clients?q&limit&cursor` | O (S: own clients) | `q` matches name, email or phone (case-insensitive, literal) | `{ items:[{id,name,phone,email,tags,isBlocked,reliability:{total,noShows,lateCancels,noShowRate,lastVisit,badge}}], nextCursor }` ordered by name |
+| GET `/clients/:id` | S/O | — | `{ client }`: list fields + `notes` (newest 50), `recent` (latest 20 visible appointments), `blockedReason` |
+| POST `/clients/:id/notes` | O, S who served the client | `{ note }` | `201 { note:{id,note,createdAt,createdBy} }` (always written as the caller) |
+| PUT `/clients/:id/tags` | O | `{ tags:[] }` (≤20, trimmed, de-duplicated) | `{ tags }` (`set_client_tags` RPC) |
+| POST/DELETE `/clients/:id/block` | O | `{ reason? }` | `204` (re-blocking updates the reason) |
+| GET `/export/clients.csv`, `/export/appointments.csv` | O | — | CSV download (UTF-8 BOM, CRLF; formula-like cells prefixed with `'`). Clients: reliability, tags, blocked, consent timestamps. Appointments: staff, service and client per row. PIPEDA / Law 25 portability |
 
 ### 3.7 Calendar, analytics, notifications
 | Method & path | Auth | Response |

@@ -5,6 +5,8 @@ import {
   type BusinessDayHours,
   type BusinessProfile,
   type CancellationPolicy,
+  type ClientListItem,
+  type ClientNote,
   type CustomerInput,
   type Invite,
   memberRoleSchema,
@@ -324,6 +326,29 @@ export function toAppointment(
     lateCancel: row.late_cancel,
     createdAt: row.created_at,
   };
+}
+
+export function toClientListItem(
+  customer: Pick<Row<'customers'>, 'id' | 'name' | 'phone' | 'email'>,
+  extra: {
+    reliability: Row<'client_reliability'> | null | undefined;
+    tags: readonly string[];
+    isBlocked: boolean;
+  },
+): ClientListItem {
+  return {
+    id: customer.id,
+    name: customer.name,
+    phone: customer.phone,
+    email: customer.email,
+    tags: [...extra.tags].sort(),
+    isBlocked: extra.isBlocked,
+    reliability: toReliability(extra.reliability),
+  };
+}
+
+export function toClientNote(row: Row<'client_notes'>): ClientNote {
+  return { id: row.id, note: row.note, createdAt: row.created_at, createdBy: row.created_by };
 }
 
 /** New client typed in by the owner → `create_appointment` p_customer. */

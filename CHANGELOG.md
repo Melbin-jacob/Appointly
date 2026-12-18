@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- API: clients — searchable list, detail (notes, history, reliability, tags), notes, tags, block/unblock and
+  CSV exports of clients and appointments (formula-injection safe). Staff can only note clients they served.
 - Pending holds (D-02): `escalate_pending_holds` / `expire_pending_holds` RPCs and the `runPendingHolds` job
   (batched, idempotent); `pnpm db:types` no longer truncates the types file when the local stack is down.
 - API: appointments — list (cursor), detail, owner booking, reschedule/reassign, decision, cancel (late-cancel
