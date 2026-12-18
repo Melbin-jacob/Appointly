@@ -1287,6 +1287,26 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      escalate_pending_holds: {
+        Args: { p_limit?: number };
+        Returns: {
+          appointment_id: string;
+          business_id: string;
+          customer_id: string;
+          staff_id: string;
+          starts_at: string;
+        }[];
+      };
+      expire_pending_holds: {
+        Args: { p_limit?: number };
+        Returns: {
+          appointment_id: string;
+          business_id: string;
+          customer_id: string;
+          staff_id: string;
+          starts_at: string;
+        }[];
+      };
       expire_staff_invites: { Args: Record<PropertyKey, never>; Returns: number };
       my_memberships: {
         Args: Record<PropertyKey, never>;

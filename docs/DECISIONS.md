@@ -20,6 +20,9 @@ Each entry: id · date · decision · consequence. Anything still open is listed
 | D-13 | 2026-12-17 | **Data residency:** Canadian region (Supabase `ca-central-1`, Vercel functions `yul1`). Quebec Law 25 in scope. | |
 | D-14 | 2026-12-17 | **Public booking verification:** CAPTCHA (Cloudflare Turnstile) **and a one-time code sent by email** (not SMS) before a booking is submitted. | Phase 5 abuse controls; booking schema reserves `verificationToken`. |
 
+- D-02 implementation note: a hold that has lapsed but not yet been expired by the 5-minute job still blocks
+  its slot for at most ~5 minutes; staff can no longer accept it (`409`).
+
 ## Still open
 - PRD §1.6 #2–#6: first invoice proration, seat-count rule detail, card up front, "listed" = `is_active`.
 - PRD §7.3 #6: late-cancel rule (default: cancel inside `hours_notice` counts as late), deposit rules for flagged clients.

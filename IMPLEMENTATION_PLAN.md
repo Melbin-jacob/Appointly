@@ -44,7 +44,7 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [x] Invites: create (hashed token, TTL), lookup, resend, revoke, accept (secret-key txn) + tests
 - [x] Appointments: list, create (admin), reschedule, decision, cancel, show-up, pending/mine, showup-due +
       state-machine tests
-- [ ] Pending holds (D-02): escalation + expiry job + tests
+- [x] Pending holds (D-02): escalation + expiry job + tests
 - [ ] Clients, notes/tags/block, reliability, CSV export
 - [ ] Calendar + analytics endpoints
 - [ ] Public endpoints: business profile, availability, booking (idempotent), cancel-by-token, waitlist, review

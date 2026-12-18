@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Pending holds (D-02): `escalate_pending_holds` / `expire_pending_holds` RPCs and the `runPendingHolds` job
+  (batched, idempotent); `pnpm db:types` no longer truncates the types file when the local stack is down.
 - API: appointments — list (cursor), detail, owner booking, reschedule/reassign, decision, cancel (late-cancel
   default from the policy), show-up, pending/mine (with availability warnings), showup-due. All writes go through
   state-machine RPCs; availability validated with `packages/availability` in the business time zone.

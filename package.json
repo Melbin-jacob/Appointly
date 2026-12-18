@@ -15,7 +15,7 @@
     "e2e": "pnpm --filter web e2e",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "db:types": "supabase gen types typescript --schema public > packages/db/src/database.types.ts && prettier --write packages/db/src/database.types.ts",
+    "db:types": "bash scripts/db-types.sh",
     "supabase": "supabase",
     "prepare": "husky"
   },

@@ -57,7 +57,9 @@ Booking:  Customer → GET availability → (Turnstile + email OTP, D-14) → PO
 Decision: Staff → POST /appointments/:id/decision {accepted}
           → UPDATE status accepted|declined
           → Realtime → admin UI; email/SMS customer; notification row
-Hold:     Cron pending-holds: 12h unanswered → notify owner; past hold_expires_at → status expired, email customer
+Hold:     Cron pending-holds (server/jobs/pending-holds.ts, secret key): escalate_pending_holds() stamps
+          escalated_at after 12h unanswered → notify owner; expire_pending_holds() sets status expired past
+          hold_expires_at (slot freed) → email customer. Batched, skip-locked, idempotent
 Show-up:  Client prompt at start+5m (app open) · Cron showup-prompts pushes when app closed (showup_prompted_at)
           → POST /appointments/:id/show-up → status completed|no_show → client_reliability updated (trigger)
 Invite:   Owner POST /invites → Resend email → /join/[token] → Supabase signup/login
@@ -190,7 +192,7 @@ Appointment status: `pending | accepted | declined | cancelled | expired | compl
 | GET `/api/cron/reminders` | C | hourly; 24h reminders for accepted, `reminder_sent=false` |
 | GET `/api/cron/trial-expiry` | C | daily; sets `restricted`, emails/pushes |
 | GET `/api/cron/showup-prompts` | C | every 5 min; push to staff for unanswered appointments; sets `showup_prompted_at` |
-| GET `/api/cron/pending-holds` | C | every 5 min; owner escalation at 12 h, expiry at `hold_expires_at` (D-02) |
+| GET `/api/cron/pending-holds` | C | every 5 min; owner escalation at 12 h, expiry at `hold_expires_at` (D-02) — `runPendingHolds()` (≤5 batches × 200 per RPC per run) |
 | GET `/api/cron/expire-invites` | C | daily (`expire_staff_invites()` RPC) |
 
 Cron routes live **outside** `/api/v1`, accept `GET` only, reject any request without
