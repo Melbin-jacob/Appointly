@@ -8,6 +8,8 @@ export interface ActiveBusiness {
   name: string;
   slug: string;
   role: MemberRole;
+  /** The caller's own staff row in this business, if they are also listed as staff. */
+  staffId: string | null;
   timezone: string;
 }
 

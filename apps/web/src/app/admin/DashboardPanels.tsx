@@ -3,7 +3,7 @@
 import { type Appointment, queryKeys } from '@appointly/shared';
 import { en, format } from '@appointly/shared/copy';
 import { useQuery } from '@tanstack/react-query';
-import { type KeyboardEvent, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { ApiErrorNotice } from '@/components/admin/ApiErrorNotice';
 import { AppointmentRow, type RowLookups } from '@/components/admin/AppointmentRow';
@@ -11,6 +11,7 @@ import { StatCard } from '@/components/admin/StatCard';
 import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
 import { api } from '@/lib/api-client';
 import { dashboardWindows } from '@/lib/dashboard';
+import { useRovingTabs } from '@/lib/use-roving-tabs';
 
 const TABS = ['today', 'upcoming', 'pending'] as const;
 type Tab = (typeof TABS)[number];
@@ -80,21 +81,7 @@ export function DashboardPanels() {
   const rating = profile.data?.business.rating;
 
   const [tab, setTab] = useState<Tab>('today');
-  const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
-  const onTabKey = (e: KeyboardEvent) => {
-    const i = TABS.indexOf(tab);
-    // Arrow keys follow reading direction, so they mirror under RTL.
-    const dir = document.documentElement.dir === 'rtl' ? -1 : 1;
-    let target: Tab | undefined;
-    if (e.key === 'ArrowRight') target = TABS[(i + dir + TABS.length) % TABS.length];
-    else if (e.key === 'ArrowLeft') target = TABS[(i - dir + TABS.length) % TABS.length];
-    else if (e.key === 'Home') target = TABS[0];
-    else if (e.key === 'End') target = TABS[TABS.length - 1];
-    if (!target) return;
-    e.preventDefault();
-    setTab(target);
-    tabRefs.current[target]?.focus();
-  };
+  const tabs = useRovingTabs(TABS, tab, setTab);
 
   const panes: Record<Tab, { q: typeof today; empty: string; showDate: boolean }> = {
     today: { q: today, empty: en.dashboard.empty.today, showDate: false },
@@ -158,13 +145,11 @@ export function DashboardPanels() {
           <h2 id="appts-title" className="sr-only">
             {en.dashboard.tabsLabel}
           </h2>
-          <div role="tablist" aria-labelledby="appts-title" className="flex gap-1" onKeyDown={onTabKey}>
+          <div role="tablist" aria-labelledby="appts-title" className="flex gap-1" onKeyDown={tabs.onKeyDown}>
             {TABS.map((t) => (
               <button
                 key={t}
-                ref={(el) => {
-                  tabRefs.current[t] = el;
-                }}
+                ref={tabs.ref(t)}
                 id={`tab-${t}`}
                 role="tab"
                 type="button"

@@ -183,7 +183,7 @@ Callers who are neither the owner nor the assigned staff member get `404`.
 
 | Method & path | Auth | Request | Response |
 |---|---|---|---|
-| GET `/appointments?status&staffId&from&to&limit&cursor` | S (own) / O (all) | query (`status` repeatable) | `{ items:[Appointment], nextCursor }` ordered by start (includes `client:{id,name,phone,email,reliability:{total,noShows,lateCancels,noShowRate,lastVisit,badge}}`) |
+| GET `/appointments?status&staffId&from&to&order&limit&cursor` | S (own) / O (all) | query (`status` repeatable; `order=asc` default or `desc`, newest first; the cursor continues in the same order) | `{ items:[Appointment], nextCursor }` ordered by start (includes `client:{id,name,phone,email,reliability:{total,noShows,lateCancels,noShowRate,lastVisit,badge}}`) |
 | GET `/appointments/:id` | S own / O | — | `{ appointment }` |
 | GET `/appointments/pending/mine` | S | — | `{ items }`: requests addressed to caller, oldest hold first, each with `availabilityWarning` = `SHOP_CLOSED`/`STAFF_OFF`/`OUTSIDE_HOURS`/`SLOT_TAKEN`/`VALIDATION` or `null` |
 | POST `/appointments` | O | `{ customerId? or customer:{name,phone?,email?}, staffId, serviceId, start, status:'pending'\|'accepted' (default accepted), note? }` | `201 { appointment }`; new client re-used if the email is known; `422 SHOP_CLOSED/STAFF_OFF/OUTSIDE_HOURS`, `409 SLOT_TAKEN`, `400` past/inactive staff or service |

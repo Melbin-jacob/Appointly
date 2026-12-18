@@ -11,6 +11,7 @@ import { ThemeToggle } from './ThemeToggle';
 /** Admin sections. Each Phase 3 screen adds its entry when it ships (no links to unbuilt pages). */
 export const ADMIN_NAV: { href: Route; label: string; exact?: boolean }[] = [
   { href: '/admin', label: en.shell.nav.dashboard, exact: true },
+  { href: '/admin/appointments', label: en.shell.nav.appointments },
 ];
 
 function isActive(pathname: string, href: string, exact?: boolean): boolean {

@@ -4,6 +4,11 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Web Appointments screen (`/admin/appointments`): Pending / Confirmed / Done / Declined / Cancelled / Expired
+  tabs with "Load more", the ≥ 2 no-show risk badge, pending routing ("⏳ Waiting for <Name>" + "Decide myself"
+  when the staff member has a login, ✓ Accept / ✕ Decline otherwise, escalation and lapsed-hold notes), and a
+  booking details drawer (client contact and history, notes, hold, show-up answer or correction, cancel with
+  reason). `GET /appointments` takes `order=desc` for newest-first history.
 - Owner dashboard: today's revenue and appointments, 30-day no-show rate and rating (count-up, reduced-motion
   aware), and Today / Upcoming / Pending lists with staff colour chips, status pills and the ≥ 2 no-show risk
   badge, all in the business time zone. Shared `addDaysIso` / `localDayRange` date helpers.

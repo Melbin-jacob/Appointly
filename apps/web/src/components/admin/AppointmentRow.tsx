@@ -1,5 +1,6 @@
 import type { Appointment } from '@appointly/shared';
 import { en, format } from '@appointly/shared/copy';
+import type { ReactNode } from 'react';
 
 import { StatusPill } from './StatusPill';
 
@@ -17,11 +18,17 @@ export function AppointmentRow({
   timeZone,
   lookups,
   showDate = false,
+  onOpen,
+  actions,
 }: {
   appt: Appointment;
   timeZone: string;
   lookups: RowLookups;
   showDate?: boolean;
+  /** Makes the client name a button that opens the booking's details. */
+  onOpen?: () => void;
+  /** Shown under the row (e.g. pending-request decisions). */
+  actions?: ReactNode;
 }) {
   const start = new Date(appt.start);
   const minutes = Math.round((Date.parse(appt.end) - start.getTime()) / 60_000);
@@ -46,7 +53,19 @@ export function AppointmentRow({
       </div>
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-2 font-semibold [overflow-wrap:anywhere]">
-          {appt.client.name}
+          {onOpen ? (
+            <button
+              type="button"
+              onClick={onOpen}
+              aria-haspopup="dialog"
+              aria-label={format(en.appointments.openDetails, { client: appt.client.name })}
+              className="text-start underline-offset-4 hover:underline"
+            >
+              {appt.client.name}
+            </button>
+          ) : (
+            appt.client.name
+          )}
           {badge === 'red' ? (
             <span className="bg-rose-bg text-rose rounded-control px-1.5 text-xs font-semibold">
               ⚠ {format(en.dashboard.riskBadge, { n: noShows })}
@@ -66,6 +85,7 @@ export function AppointmentRow({
         <span className="[overflow-wrap:anywhere]">{staff?.name ?? en.dashboard.unknownStaff}</span>
       </span>
       <StatusPill status={appt.status} />
+      {actions ? <div className="basis-full">{actions}</div> : null}
     </li>
   );
 }

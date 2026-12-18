@@ -90,6 +90,8 @@ export const listAppointmentsQuerySchema = paginationQuerySchema.extend({
   staffId: uuidSchema.optional(),
   from: isoDateTimeSchema.optional(),
   to: isoDateTimeSchema.optional(),
+  /** By start time; `desc` for history lists (newest first). The cursor continues in the same order. */
+  order: z.enum(['asc', 'desc']).default('asc'),
 });
 export type ListAppointmentsQuery = z.infer<typeof listAppointmentsQuerySchema>;
 

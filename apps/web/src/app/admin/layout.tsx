@@ -18,6 +18,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         name: business.name,
         slug: business.slug,
         role: active.role,
+        staffId: active.staffId,
         timezone: business.timezone,
       }}
     >

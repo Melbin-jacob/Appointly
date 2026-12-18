@@ -40,7 +40,7 @@ function decodeCursor(c: string): { at: string; id: string } {
   return { at: new Date(at).toISOString(), id };
 }
 
-/** Owner: every booking; staff: their own (RLS). Ordered by start time. */
+/** Owner: every booking; staff: their own (RLS). Ordered by start time (`order`, default ascending). */
 export async function listAppointments(
   db: Db,
   businessId: string,
@@ -51,13 +51,15 @@ export async function listAppointments(
   if (q.staffId) query = query.eq('staff_id', q.staffId);
   if (q.from) query = query.gte('starts_at', q.from);
   if (q.to) query = query.lt('starts_at', q.to);
+  const ascending = q.order === 'asc';
   if (q.cursor) {
     const c = decodeCursor(q.cursor);
-    query = query.or(`starts_at.gt."${c.at}",and(starts_at.eq."${c.at}",id.gt.${c.id})`);
+    const op = ascending ? 'gt' : 'lt';
+    query = query.or(`starts_at.${op}."${c.at}",and(starts_at.eq."${c.at}",id.${op}.${c.id})`);
   }
   const { data, error } = await query
-    .order('starts_at', { ascending: true })
-    .order('id', { ascending: true })
+    .order('starts_at', { ascending })
+    .order('id', { ascending })
     .limit(q.limit + 1);
   if (error) throw error;
   const pageRows = data.slice(0, q.limit);

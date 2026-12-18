@@ -155,6 +155,22 @@ describe('listing', () => {
     } while (cursor);
     expect(seen).toEqual(mine.body.items.map((a) => a.id));
 
+    // order=desc: newest first, and the cursor keeps walking backwards.
+    const back: string[] = [];
+    cursor = null;
+    do {
+      const qs: string = `?order=desc&limit=1${cursor ? `&cursor=${cursor}` : ''}&staffId=${aisha.staffId}`;
+      const pageRes = await call<{ items: Appointment[]; nextCursor: string | null }>(
+        appointments.GET,
+        'GET',
+        `/api/v1/appointments${qs}`,
+        { as: shop.owner },
+      );
+      back.push(...pageRes.body.items.map((a) => a.id));
+      cursor = pageRes.body.nextCursor;
+    } while (cursor);
+    expect(back).toEqual([...seen].reverse());
+
     const bad = await call(appointments.GET, 'GET', '/api/v1/appointments?cursor=nonsense', {
       as: shop.owner,
     });

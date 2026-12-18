@@ -10,4 +10,6 @@ export const queryKeys = {
   invites: (businessId: string) => ['business', businessId, 'invites'] as const,
   analytics: (businessId: string, from: string, to: string) =>
     ['business', businessId, 'analytics', { from, to }] as const,
+  /** Prefix of every analytics range, for invalidation after a booking changes. */
+  analyticsAll: (businessId: string) => ['business', businessId, 'analytics'] as const,
 } as const;

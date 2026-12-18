@@ -70,8 +70,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
   dashboard card until the shop has a service and a team member)
 - [x] Dashboard (stats, upcoming, pending count): today's revenue / appointments, 30-day no-show rate, rating;
   Today / Upcoming / Pending tabs with risk badge (mini month calendar moves to the Calendar item)
-- [ ] Appointments: tabs (pending, confirmed, done/no-show, declined, expired), detail drawer, risk badge,
-      "⏳ Waiting for X" + "Decide myself"
+- [x] Appointments: tabs (pending, confirmed, done/no-show, declined, expired), detail drawer, risk badge,
+      "⏳ Waiting for X" + "Decide myself" (+ Cancelled tab; drawer records/corrects show-up and cancels)
 - [ ] New/Edit booking modal with availability-aware time picker and server-side error mapping (`SLOT_TAKEN`,
       `SHOP_CLOSED`, `STAFF_OFF`)
 - [ ] Calendar: staff-name chips + colours, same-slot grouping, pending dashed, closed shaded, multi-slot
