@@ -5,6 +5,7 @@ import './globals.css';
 
 import { BRAND } from '@appointly/shared';
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import type { ReactNode } from 'react';
 
 import { Providers } from './providers';
@@ -29,11 +30,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       dir="ltr"
+      // public/theme-init.js may set data-theme before React hydrates.
+      suppressHydrationWarning
       style={{
         ['--font-dm-sans' as string]: "'DM Sans Variable'",
         ['--font-playfair' as string]: "'Playfair Display'",
       }}
     >
+      <head>
+        <Script src="/theme-init.js" strategy="beforeInteractive" />
+      </head>
       <body className="bg-paper text-ink min-h-dvh antialiased">
         <Providers>{children}</Providers>
       </body>

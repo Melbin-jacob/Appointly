@@ -4,6 +4,9 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Web admin shell: dark sidebar with main navigation, top bar (business, sign out), off-canvas drawer at ≤ 680 px
+  (native modal dialog: focus trap, Esc, focus return), System/Light/Dark theme applied before first paint,
+  skip link, logical properties so it mirrors under `dir="rtl"`.
 - Phase 2 gate smoke test (Playwright, HTTP only): public booking with the emailed code → staff accepts →
   show-up cron → no-show recorded → owner sees the client's reliability, plus the customer's emails.
 - Local dev email: with no Resend key and `MAILPIT_URL` set (never in production), app emails go to the Supabase

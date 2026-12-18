@@ -74,6 +74,22 @@ export const en = {
     trialEnds: 'Free trial ends {date}',
     noBusiness: "You're signed in, but you aren't part of a business yet. Ask your admin for an invite.",
   },
+  shell: {
+    skipToContent: 'Skip to content',
+    mainNav: 'Main',
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
+    signedInAs: 'Signed in as {email}',
+    nav: {
+      dashboard: 'Dashboard',
+    },
+    theme: {
+      label: 'Theme',
+      system: 'System',
+      light: 'Light',
+      dark: 'Dark',
+    },
+  },
   common: {
     loading: 'One moment…',
     retry: 'Try again',

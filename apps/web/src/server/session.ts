@@ -2,6 +2,7 @@ import 'server-only';
 
 import { toBusiness } from '@appointly/db';
 import { type Business, type Membership } from '@appointly/shared';
+import { cache } from 'react';
 
 import { listMemberships } from './auth';
 import { createCookieClient } from './supabase';
@@ -14,8 +15,11 @@ export interface SessionContext {
   business: Business | null;
 }
 
-/** For Server Components: the signed-in user's memberships and active business (null when signed out). */
-export async function getSessionContext(): Promise<SessionContext | null> {
+/**
+ * For Server Components: the signed-in user's memberships and active business (null when signed out).
+ * Memoised per request, so a layout and its page share one lookup.
+ */
+export const getSessionContext = cache(async (): Promise<SessionContext | null> => {
   const db = await createCookieClient();
   const { data } = await db.auth.getClaims();
   const sub = data?.claims.sub;
@@ -30,4 +34,4 @@ export async function getSessionContext(): Promise<SessionContext | null> {
   }
   const email = typeof data?.claims.email === 'string' ? data.claims.email : null;
   return { userId: sub, email, memberships, active, business };
-}
+});

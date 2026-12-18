@@ -64,7 +64,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
   (`apps/web/e2e/phase2-booking-loop.spec.ts`, runs in CI's e2e job)
 
 ## Phase 3 — Web MVP
-- [ ] App shell: sidebar/topbar, theme toggle (system + explicit), responsive drawer ≤680px, RTL-ready
+- [x] App shell: sidebar/topbar, theme toggle (system + explicit), responsive drawer ≤680px, RTL-ready
+  (`components/shell/`; nav entries are added as each screen ships)
 - [ ] Onboarding wizard: hours → services → staff → share link/QR
 - [ ] Dashboard (stats, upcoming, pending count)
 - [ ] Appointments: tabs (pending, confirmed, done/no-show, declined, expired), detail drawer, risk badge,
@@ -106,7 +107,7 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [ ] Push: register token (`/devices`), handle taps → deep link, foreground banners; show-up prompt on push + in-app
       modal
 - [ ] Share link + QR screen; booking link copy
-- [ ] Theme (light/dark) from `ui-tokens`; RTL support for Arabic
+- [ ] Theme (light/dark) from `ui-tokens` + explicit System/Light/Dark choice (web parity); RTL support for Arabic
 - [ ] i18n (reuse legacy 9 locale files, re-keyed to shared keys)
 - [ ] In-app account deletion (App Store / Play requirement)
 - [ ] Mobile unit tests for hooks/logic; Maestro flows (login, accept request, show-up)

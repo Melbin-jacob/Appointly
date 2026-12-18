@@ -265,6 +265,11 @@ Internal packages are consumed as TypeScript source (`exports` → `src/*.ts`); 
 Rule: if logic decides *who can book when* or *what a payload looks like*, it lives in `shared`/`availability`,
 never in an app.
 
+Web admin UI: every `/admin` page renders inside `app/admin/layout.tsx` (auth + onboarding redirects, then
+`components/shell/AdminShell`). Client screens get the active business from `useActiveBusiness()` and pass its
+`businessId` to every `api.call` (sent as `X-Business-Id`; D-01: first membership in the MVP). Theme preference is
+UI-only (`localStorage`, applied before paint by `public/theme-init.js`); server data never goes there.
+
 ## 5. Data model (baseline, Phase 1)
 All tables in `public`, RLS enabled on every table. Private helpers in schema `app_private` (not exposed).
 
