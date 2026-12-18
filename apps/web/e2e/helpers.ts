@@ -5,6 +5,11 @@ import { linkFromEmail, uniqueEmail } from './mailpit';
 
 /** Sign up, confirm by email and register a business; ends on the setup wizard. */
 export async function newOwnerWithBusiness(page: Page, businessName: string) {
+  // Each owner signs up from their own address (TEST-NET-3), as real owners do: parallel specs would
+  // otherwise share one per-IP `auth` rate-limit bucket (10/min) and trip it.
+  await page.setExtraHTTPHeaders({
+    'x-forwarded-for': `203.0.113.${String(1 + Math.floor(Math.random() * 254))}`,
+  });
   const email = uniqueEmail('owner');
   const slug = `e2e-${Math.random().toString(36).slice(2, 10)}`;
   await page.goto('/signup');
