@@ -12,27 +12,43 @@ import type { Db } from './supabase';
 
 export type AuthMode = 'public' | 'user' | 'member';
 
-export interface ApiContext<B> {
+export interface ApiContext<B, P = undefined, Q = undefined> {
   req: NextRequest;
   requestId: string;
   user: AuthUser | null;
   db: Db;
   body: B;
+  /** Path params, validated by `params`. */
+  params: P;
+  /** Query string, validated by `query` (repeated keys become arrays). */
+  query: Q;
   /** Active membership (auth: 'member'); null when the caller has none / must choose. */
   membership: Membership | null;
 }
 
-interface Options<S extends z.ZodType | undefined, R> {
+type Infer<T> = T extends z.ZodType ? z.infer<T> : undefined;
+
+interface Options<
+  S extends z.ZodType | undefined,
+  R,
+  P extends z.ZodType | undefined,
+  Q extends z.ZodType | undefined,
+> {
   auth: AuthMode;
   /** Required roles (implies auth 'member'). */
   roles?: MemberRole[];
   /** Request body schema (JSON). Unknown keys are stripped by Zod objects. */
   body?: S;
+  /** Path params schema (dynamic segments). Invalid → 404 NOT_FOUND (an id that cannot exist). */
+  params?: P;
+  /** Query string schema. Invalid → 400 VALIDATION. */
+  query?: Q;
   /** Response schema: output is parsed (and stripped) so internals can never leak. */
   response: z.ZodType<R>;
+  /** 204 sends no body (response must be `null`). */
   status?: number;
   maxBodyBytes?: number;
-  handler: (ctx: ApiContext<S extends z.ZodType ? z.infer<S> : undefined>) => Promise<R>;
+  handler: (ctx: ApiContext<Infer<S>, Infer<P>, Infer<Q>>) => Promise<R>;
 }
 
 const DEFAULT_MAX_BODY = 64 * 1024;
@@ -71,8 +87,39 @@ export function mustUser(user: AuthUser | null): AuthUser {
   return user;
 }
 
-export function withApi<S extends z.ZodType | undefined, R>(opts: Options<S, R>) {
-  return async (req: NextRequest): Promise<Response> => {
+/** Narrow `ctx.membership` in handlers with `roles` (withApi has already enforced it). */
+export function mustMember(membership: Membership | null): Membership {
+  if (!membership) throw new ApiError('FORBIDDEN', 'No business selected');
+  return membership;
+}
+
+/** URLSearchParams → plain object; repeated keys become arrays. */
+function queryObject(sp: URLSearchParams): Record<string, string | string[]> {
+  const out: Record<string, string | string[]> = {};
+  for (const key of new Set(sp.keys())) {
+    const all = sp.getAll(key);
+    out[key] = all.length > 1 ? all : (all[0] ?? '');
+  }
+  return out;
+}
+
+function validationError(issues: z.core.$ZodIssue[]): ApiError {
+  return new ApiError('VALIDATION', undefined, {
+    details: issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
+  });
+}
+
+interface RouteContext {
+  params?: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export function withApi<
+  S extends z.ZodType | undefined,
+  R,
+  P extends z.ZodType | undefined = undefined,
+  Q extends z.ZodType | undefined = undefined,
+>(opts: Options<S, R, P, Q>) {
+  return async (req: NextRequest, route?: RouteContext): Promise<Response> => {
     const requestId = crypto.randomUUID();
     try {
       const { user, db } = await authenticate(req);
@@ -90,14 +137,24 @@ export function withApi<S extends z.ZodType | undefined, R>(opts: Options<S, R>)
         if (opts.roles) requireRole(membership, ...opts.roles);
       }
 
+      let params: unknown = undefined;
+      if (opts.params) {
+        const parsed = opts.params.safeParse((await route?.params) ?? {});
+        if (!parsed.success) throw new ApiError('NOT_FOUND');
+        params = parsed.data;
+      }
+
+      let query: unknown = undefined;
+      if (opts.query) {
+        const parsed = opts.query.safeParse(queryObject(req.nextUrl.searchParams));
+        if (!parsed.success) throw validationError(parsed.error.issues);
+        query = parsed.data;
+      }
+
       let body: unknown = undefined;
       if (opts.body) {
         const parsed = opts.body.safeParse(await readJson(req, opts.maxBodyBytes ?? DEFAULT_MAX_BODY));
-        if (!parsed.success) {
-          throw new ApiError('VALIDATION', undefined, {
-            details: parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
-          });
-        }
+        if (!parsed.success) throw validationError(parsed.error.issues);
         body = parsed.data;
       }
 
@@ -108,8 +165,17 @@ export function withApi<S extends z.ZodType | undefined, R>(opts: Options<S, R>)
         db,
         // Safe: `body` was produced by `opts.body` (or is undefined when no schema is given).
         body: body as never,
+        params: params as never,
+        query: query as never,
         membership,
       });
+
+      if (opts.status === 204) {
+        return new Response(null, {
+          status: 204,
+          headers: { 'x-request-id': requestId, 'cache-control': 'no-store' },
+        });
+      }
 
       const out = opts.response.safeParse(result);
       if (!out.success) {

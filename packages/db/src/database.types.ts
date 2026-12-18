@@ -1154,6 +1154,36 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      save_service: {
+        Args: { p_business_id: string; p_service: Json; p_service_id?: string; p_staff_ids?: string[] };
+        Returns: {
+          buffer_mins: number;
+          business_id: string;
+          category: string | null;
+          created_at: string;
+          currency: string;
+          description: string | null;
+          display_order: number;
+          duration_mins: number;
+          icon: string | null;
+          id: string;
+          is_active: boolean;
+          name: string;
+          price: number | null;
+          staff_mode: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'services';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      set_business_hours: {
+        Args: { p_business_id: string; p_slot_minutes: number; p_weekdays: Json };
+        Returns: undefined;
+      };
     };
     Enums: {
       [_ in never]: never;

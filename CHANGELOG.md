@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- API: business profile, hours, special days, cancellation policy and services endpoints; API integration tests
+  run the real route handlers against local Supabase (`pnpm --filter web test:int`).
 - Zod request/response schemas for every API endpoint (`packages/shared/src/schemas`) and row↔DTO mappers for
   all tables (`packages/db`); generated Supabase types committed, CI fails on drift.
 - Local demo seed "Mike's Luxury" (owner + 3 staff logins, services, hours, special days, bookings incl. a

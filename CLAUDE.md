@@ -43,14 +43,15 @@ pnpm lint                      # eslint, zero warnings
 pnpm test                      # vitest unit (availability, shared, api handlers)
 pnpm test:rls                  # pgTAP RLS tests (supabase test db; falls back to local Postgres + shim without Docker)
 pnpm build                     # turbo build web + packages
+pnpm --filter web test:int     # API route handlers vs local Supabase (real tokens + RLS) — needs `supabase start`
 pnpm e2e                       # playwright (web) — needs `pnpm supabase start`
 pnpm --filter mobile test      # jest-expo for mobile logic
 pnpm --filter mobile exec expo-doctor
 pnpm db:types                  # regenerate packages/db types after migrations
 pnpm supabase db reset         # apply migrations + seed locally
 ```
-Minimum gate for any PR-sized change: `typecheck`, `lint`, `test`, plus `test:rls` if SQL changed and `e2e` if a
-user flow changed.
+Minimum gate for any PR-sized change: `typecheck`, `lint`, `test`, plus `test:rls` if SQL changed, `test:int` if an
+API route changed and `e2e` if a user flow changed.
 
 ## Coding standards
 - **TS**: `strict`, `noUncheckedIndexedAccess`, no `any` (use `unknown` + Zod parse), no `@ts-ignore` (use

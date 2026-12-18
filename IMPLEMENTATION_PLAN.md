@@ -38,8 +38,9 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
       client
 - [x] `pnpm db:types`; `packages/db` mappers (snake↔camel) for all tables
 - [x] Zod schemas for every ARCHITECTURE.md endpoint in `packages/shared`
-- [ ] Business/hours/special-days/services/policy endpoints + tests
-- [ ] Staff endpoints (profile, hours, time off, services, photo signed upload) + tests
+- [x] Business/hours/special-days/services/policy endpoints + tests (logo upload ships with the staff photo upload)
+- [ ] Staff endpoints (profile, hours, time off, services, photo signed upload) + business logo upload + storage
+      buckets + tests
 - [ ] Invites: create (hashed token, TTL), lookup, resend, revoke, accept (secret-key txn) + tests
 - [ ] Appointments: list, create (admin), reschedule, decision, cancel, show-up, pending/mine, showup-due +
       state-machine tests

@@ -101,7 +101,7 @@ jobs:
         run: pnpm exec supabase stop --no-backup
 
   e2e:
-    name: Web e2e (Playwright, local Supabase)
+    name: API integration + web e2e (local Supabase)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -114,6 +114,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Start local Supabase (migrations + demo seed, Mailpit)
         run: pnpm exec supabase start -x studio
+      - name: API integration tests (route handlers against real Auth + RLS)
+        run: pnpm --filter web test:int
       - run: pnpm --filter web exec playwright install --with-deps chromium
       - run: pnpm e2e
       - if: failure()

@@ -115,9 +115,9 @@ Server additions:
 | GET/PATCH `/business` | O (GET: S too) | patch: name, address, phone, description, googleMapsLink, showPricingTab, pricingInfo | `{ business }` |
 | POST `/business/logo-upload` | O | `{ contentType: image/jpeg\|png\|webp, size ≤ 2MB }` | `{ uploadUrl, token, publicUrl }` (Supabase signed upload URL; client calls `uploadToSignedUrl`) |
 | GET/PUT `/business/hours` | O (GET S/O) | `{ slotMinutes:15\|30\|45\|60, weekdays:[{weekday:0-6,isOpen,openMin,closeMin}] }` | same; validates open<close, 0–1440 |
-| GET/POST `/business/special-days`, DELETE `/business/special-days/:day` | O | `{ day, isClosed, openMin?, closeMin?, note? }` (max 60) | `{ items }` |
-| GET/POST `/services`, PATCH/DELETE `/services/:id` | O (GET S/O) | `{ name, description?, durationMins, price, currency, category?, icon?, staffMode:'any'\|'selected', staffIds? }` | `{ service }` |
-| GET/PUT `/business/cancellation-policy` | O | `{ hoursNotice, feeType, feeAmount?, depositRequired, depositAmount?, depositType, policyText? }` | `{ policy }` |
+| GET/POST `/business/special-days`, DELETE `/business/special-days/:day` | O (GET S/O) | `{ day, isClosed, openMin?, closeMin?, note? }` (max 60) | `{ items }` |
+| GET/POST `/services`, PATCH/DELETE `/services/:id` | O (GET S/O; staff see active only; DELETE deactivates) | `{ name, description?, durationMins, price, currency, category?, icon?, staffMode:'any'\|'selected', staffIds? }` | `{ service }` |
+| GET/PUT `/business/cancellation-policy` | O (GET S/O) | `{ hoursNotice, feeType, feeAmount?, depositRequired, depositAmount?, depositType, policyText? }` | `{ policy }` |
 
 ### 3.4 Staff & invites
 | Method & path | Auth | Request | Response |
@@ -237,6 +237,8 @@ Write rules worth knowing:
 - Column-level grants: owners edit business *profile* columns only (billing, SMS, ownership are server-managed);
   staff edit their own profile columns only (`user_id`, `permission_level`, `is_active` via server RPCs).
 - Staff never `UPDATE appointments` directly; decisions and show-up answers go through state-machine RPCs.
+- RPCs in Phase 2 (security invoker, owner-checked, atomic): `set_business_hours(business, slot, weekdays jsonb)`,
+  `save_service(business, service jsonb, id?, staff_ids?)`.
 - RPCs in Phase 1: `register_business(...)` (SECURITY DEFINER, requires confirmed email, one owned business per
   account, default hours + policy) and `my_memberships()` (invoker).
 - Storage buckets (`logos`, `staff-photos`) are added with the upload endpoints in Phase 2.
