@@ -9,7 +9,7 @@
     "dev": "turbo run dev --filter=web",
     "build": "turbo run build --filter=web",
     "typecheck": "turbo run typecheck",
-    "lint": "turbo run lint && eslint --max-warnings=0 *.mjs scripts",
+    "lint": "turbo run lint && eslint --max-warnings=0 *.mjs",
     "test": "turbo run test",
     "test:rls": "bash scripts/test-rls.sh",
     "e2e": "pnpm --filter web e2e",

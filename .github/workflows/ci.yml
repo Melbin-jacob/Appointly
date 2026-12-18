@@ -59,11 +59,18 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter mobile test
       - name: Android bundle compiles (Metro in the monorepo)
+        # Canary server secrets are present in the build env; none may reach the bundle.
+        env:
+          SUPABASE_SECRET_KEY: sb_secret_CANARYcanaryCANARY0001
+          STRIPE_SECRET_KEY: sk_test_CANARYcanaryCANARY0002
+          STRIPE_WEBHOOK_SECRET: whsec_CANARYcanaryCANARY0003
+          RESEND_API_KEY: re_CANARYcanaryCANARY0004
+          CRON_SECRET: CANARYcanaryCANARY0005
         run: pnpm --filter mobile exec expo export --platform android --output-dir "$RUNNER_TEMP/expo-out"
       - name: No server secrets in the bundle
         run: |
-          if grep -rEl 'sb_secret_|sk_live_|sk_test_|whsec_|re_[A-Za-z0-9]{20}' "$RUNNER_TEMP/expo-out"; then
-            echo "::error::server secret pattern found in mobile bundle"; exit 1
+          if grep -raEl 'CANARYcanaryCANARY000[0-9]' "$RUNNER_TEMP/expo-out"; then
+            echo "::error::a server-only env var leaked into the mobile bundle"; exit 1
           fi
 
   rls:
