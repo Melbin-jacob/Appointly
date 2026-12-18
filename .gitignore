@@ -42,3 +42,7 @@ supabase/.temp/
 .vscode/*
 !.vscode/extensions.json
 next-env.d.ts
+
+# playwright
+apps/web/test-results/
+apps/web/playwright-report/

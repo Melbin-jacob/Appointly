@@ -131,5 +131,8 @@ pnpm db:types
 pnpm dev                      # web on :3000
 pnpm --filter mobile start    # Expo
 ```
+E2E: with the stack running, `pnpm e2e` builds and starts the web app on :3000 (it must be 3000 — the stack's auth
+`site_url`) and drives it with Playwright; confirmation emails are read from Mailpit (:54324). If your Playwright
+browser build differs from the pinned `@playwright/test`, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to a Chromium binary.
 Without Docker, `pnpm test:rls` (`scripts/test-rls.sh`) runs the migrations + pgTAP tests against a plain local PostgreSQL with
 a minimal Supabase auth shim (CI still runs the real Supabase stack).

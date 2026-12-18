@@ -26,10 +26,10 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [x] Sentry wired in web, mobile, API (no-op without DSN, PII scrubbing)
 - [x] GitHub Actions CI: install → typecheck → lint → test → build (cached) + pgTAP job
 - [x] Supabase auth email templates (token-hash links) — `supabase/templates/`
-- [ ] Phase 1 gate: CI green; user can sign up, create business, land on empty dashboard (web + mobile)
-      — needs a real Supabase stack (first CI run + a manual pass on web and an Expo dev build)
+- [x] Phase 1 gate (web): CI green; sign up → email confirm → create business → empty dashboard, plus password
+      reset — Playwright e2e against local Supabase + Mailpit, desktop and 400px (`apps/web/e2e`)
+- [ ] Phase 1 gate (mobile): same flow on an Expo dev build (device run; Maestro flow lands in Phase 4)
 - [x] Regenerate `packages/db/src/database.types.ts` with `pnpm db:types` and make the CI types-drift step blocking
-- [ ] Playwright e2e for the Phase 1 flow (signup → Mailpit confirm → onboarding → dashboard) — tracked to Phase 2
 - [ ] Mobile: `expo-doctor` (needs network to the Expo API; not run in the build container)
 
 ## Phase 2 — Core database & API

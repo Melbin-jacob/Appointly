@@ -1,0 +1,50 @@
+import { execSync } from 'node:child_process';
+
+import { defineConfig, devices } from '@playwright/test';
+
+/**
+ * E2E against the local Supabase stack (`pnpm supabase start`). Public config comes from `supabase status`,
+ * so nothing is hard-coded and no secret is needed: the web app runs with the publishable key only.
+ */
+function supabaseEnv(): Record<string, string> {
+  const raw = execSync('pnpm exec supabase status -o json', { cwd: '../..', encoding: 'utf8' });
+  const s = JSON.parse(raw.slice(raw.indexOf('{'))) as Record<string, string | undefined>;
+  if (!s.API_URL || !s.PUBLISHABLE_KEY)
+    throw new Error('Supabase is not running — run `pnpm supabase start`');
+  return {
+    NEXT_PUBLIC_APP_URL: 'http://localhost:3000',
+    NEXT_PUBLIC_SUPABASE_URL: s.API_URL,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: s.PUBLISHABLE_KEY,
+    MAILPIT_URL: s.MAILPIT_URL ?? 'http://127.0.0.1:54324',
+  };
+}
+
+const env = supabaseEnv();
+process.env.MAILPIT_URL = env.MAILPIT_URL;
+
+export default defineConfig({
+  testDir: './e2e',
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [['github'], ['list']] : 'list',
+  use: {
+    // Must match the stack's auth site_url: confirmation links point at http://localhost:3000.
+    baseURL: 'http://localhost:3000',
+    trace: 'off',
+    launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+      ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE }
+      : {},
+  },
+  projects: [
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    { name: 'mobile-400', use: { ...devices['Desktop Chrome'], viewport: { width: 400, height: 860 } } },
+  ],
+  webServer: {
+    command: 'pnpm exec next build && pnpm exec next start -p 3000',
+    url: 'http://localhost:3000',
+    reuseExistingServer: !process.env.CI,
+    timeout: 240_000,
+    env: { ...env, NEXT_TELEMETRY_DISABLED: '1' },
+  },
+});

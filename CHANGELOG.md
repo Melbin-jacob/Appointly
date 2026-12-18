@@ -20,4 +20,5 @@ All notable changes to this project are documented here (Keep a Changelog style,
 - Web (Next.js 16): `withApi` wrapper, `GET /api/v1/me`, `POST /api/v1/auth/register-business`, email sign-up /
   sign-in / reset / confirm, onboarding, empty dashboard, session proxy, security headers, Sentry (no-op without DSN).
 - Mobile (Expo SDK 58): Supabase session in chunked SecureStore, sign-up / sign-in / reset, onboarding, dashboard.
-- Supabase auth email templates with token-hash links; GitHub Actions CI (checks, mobile bundle, pgTAP).
+- Supabase auth email templates with token-hash links; GitHub Actions CI (checks, mobile bundle, pgTAP, web e2e).
+- Playwright e2e for the Phase 1 web flow (sign-up → email confirm → onboarding → dashboard; password reset).
