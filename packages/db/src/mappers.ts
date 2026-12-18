@@ -1,16 +1,54 @@
 import {
+  type Appointment,
+  appointmentStatusSchema,
   type Business,
+  type BusinessDayHours,
+  type BusinessProfile,
+  type CancellationPolicy,
+  type Invite,
   memberRoleSchema,
   type Membership,
+  type Notification,
+  type Reliability,
+  reliabilityBadge,
+  type Service,
+  type SpecialDay,
+  type Staff,
+  type StaffDayHours,
   subscriptionStatusSchema,
+  type TimeOff,
+  type UpdateBusinessInput,
+  type UpdateMyStaffInput,
+  type UpdateStaffInput,
 } from '@appointly/shared';
+import { z } from 'zod';
 
 import type { Database } from './database.types';
 
-export type BusinessRow = Database['public']['Tables']['businesses']['Row'];
+/**
+ * The only place snake_case DB rows become camelCase API DTOs and back (CLAUDE.md "Naming").
+ * Enum-like text columns are parsed, so an unexpected DB value fails loudly instead of leaking to clients.
+ */
+
+type Tables = Database['public']['Tables'];
+export type Row<T extends keyof Tables> = Tables[T]['Row'];
+export type Update<T extends keyof Tables> = Tables[T]['Update'];
+
+export type BusinessRow = Row<'businesses'>;
 export type MembershipRow = Database['public']['Functions']['my_memberships']['Returns'][number];
 
-/** DB row → API DTO. The only place snake_case becomes camelCase (CLAUDE.md). */
+const staffModeSchema = z.enum(['any', 'selected']);
+const sourceSchema = z.enum(['public', 'admin', 'staff']);
+const inviteStatusSchema = z.enum(['pending', 'accepted', 'revoked', 'expired']);
+const feeTypeSchema = z.enum(['none', 'fixed', 'percentage']);
+const depositTypeSchema = z.enum(['fixed', 'percentage']);
+
+/** Drop keys whose value is `undefined` so PATCH only touches fields the caller sent. */
+function defined<T extends Record<string, unknown>>(o: T): Partial<T> {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
+}
+
+// ── Business ───────────────────────────────────────────────────────────────────────────────────────
 export function toBusiness(row: BusinessRow): Business {
   return {
     id: row.id,
@@ -28,6 +66,43 @@ export function toBusiness(row: BusinessRow): Business {
   };
 }
 
+export function toBusinessProfile(row: BusinessRow): BusinessProfile {
+  return {
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    address: row.address,
+    phone: row.phone,
+    email: row.email,
+    logoUrl: row.logo_url,
+    description: row.description,
+    googleMapsLink: row.google_maps_link,
+    showPricingTab: row.show_pricing_tab,
+    pricingInfo: row.pricing_info,
+    timezone: row.timezone,
+    slotMinutes: row.slot_minutes,
+    currency: row.currency,
+    rating: { average: row.avg_rating, count: row.total_reviews },
+    subscriptionStatus: subscriptionStatusSchema.parse(row.subscription_status),
+    trialEndsAt: row.trial_ends_at,
+    smsEnabled: row.sms_enabled,
+  };
+}
+
+/** Owner-editable columns only (matches the column grants in the baseline migration). */
+export function fromUpdateBusiness(input: UpdateBusinessInput): Update<'businesses'> {
+  return defined({
+    name: input.name,
+    address: input.address,
+    phone: input.phone,
+    description: input.description,
+    google_maps_link: input.googleMapsLink,
+    show_pricing_tab: input.showPricingTab,
+    pricing_info: input.pricingInfo,
+    timezone: input.timezone,
+  });
+}
+
 export function toMembership(row: MembershipRow): Membership {
   return {
     businessId: row.business_id,
@@ -35,5 +110,227 @@ export function toMembership(row: MembershipRow): Membership {
     slug: row.slug,
     role: memberRoleSchema.parse(row.role),
     staffId: row.staff_id,
+  };
+}
+
+// ── Hours, special days, policy ────────────────────────────────────────────────────────────────────
+export function toBusinessDayHours(row: Row<'business_hours'>): BusinessDayHours {
+  return { weekday: row.weekday, isOpen: row.is_open, openMin: row.open_min, closeMin: row.close_min };
+}
+export function fromBusinessDayHours(businessId: string, d: BusinessDayHours): Row<'business_hours'> {
+  return {
+    business_id: businessId,
+    weekday: d.weekday,
+    is_open: d.isOpen,
+    open_min: d.openMin,
+    close_min: d.closeMin,
+  };
+}
+
+export function toSpecialDay(row: Row<'special_days'>): SpecialDay {
+  return {
+    day: row.day,
+    isClosed: row.is_closed,
+    openMin: row.open_min,
+    closeMin: row.close_min,
+    note: row.note,
+  };
+}
+export function fromSpecialDay(businessId: string, d: SpecialDay): Row<'special_days'> {
+  return {
+    business_id: businessId,
+    day: d.day,
+    is_closed: d.isClosed,
+    open_min: d.isClosed ? null : d.openMin,
+    close_min: d.isClosed ? null : d.closeMin,
+    note: d.note,
+  };
+}
+
+export function toCancellationPolicy(row: Row<'cancellation_policies'>): CancellationPolicy {
+  return {
+    hoursNotice: row.hours_notice,
+    feeType: feeTypeSchema.parse(row.fee_type),
+    feeAmount: row.fee_amount,
+    depositRequired: row.deposit_required,
+    depositAmount: row.deposit_amount,
+    depositType: depositTypeSchema.parse(row.deposit_type),
+    policyText: row.policy_text,
+  };
+}
+export function fromCancellationPolicy(
+  businessId: string,
+  p: CancellationPolicy,
+): Update<'cancellation_policies'> {
+  return {
+    business_id: businessId,
+    hours_notice: p.hoursNotice,
+    fee_type: p.feeType,
+    fee_amount: p.feeType === 'none' ? null : p.feeAmount,
+    deposit_required: p.depositRequired,
+    deposit_amount: p.depositRequired ? p.depositAmount : null,
+    deposit_type: p.depositType,
+    policy_text: p.policyText,
+  };
+}
+
+// ── Services ───────────────────────────────────────────────────────────────────────────────────────
+export function toService(row: Row<'services'>, staffIds: readonly string[]): Service {
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description,
+    durationMins: row.duration_mins,
+    bufferMins: row.buffer_mins,
+    price: row.price,
+    currency: row.currency,
+    category: row.category,
+    icon: row.icon,
+    staffMode: staffModeSchema.parse(row.staff_mode),
+    staffIds: [...staffIds],
+    isActive: row.is_active,
+    displayOrder: row.display_order,
+  };
+}
+
+/** Service input (create or patch) → row fields. `staffIds` is stored in staff_services, not here. */
+export function fromServiceInput(input: Partial<Omit<Service, 'id' | 'staffIds'>>): Update<'services'> {
+  return defined({
+    name: input.name,
+    description: input.description,
+    duration_mins: input.durationMins,
+    buffer_mins: input.bufferMins,
+    price: input.price,
+    currency: input.currency,
+    category: input.category,
+    icon: input.icon,
+    staff_mode: input.staffMode,
+    is_active: input.isActive,
+    display_order: input.displayOrder,
+  });
+}
+
+// ── Staff ──────────────────────────────────────────────────────────────────────────────────────────
+export function toStaffDayHours(row: Row<'staff_hours'>): StaffDayHours {
+  return { weekday: row.weekday, isWorking: row.is_working, startMin: row.start_min, endMin: row.end_min };
+}
+export function fromStaffDayHours(businessId: string, staffId: string, d: StaffDayHours): Row<'staff_hours'> {
+  return {
+    business_id: businessId,
+    staff_id: staffId,
+    weekday: d.weekday,
+    is_working: d.isWorking,
+    start_min: d.startMin,
+    end_min: d.endMin,
+  };
+}
+
+export function toStaff(
+  row: Row<'staff'>,
+  extra: { serviceIds: readonly string[]; hours: readonly Row<'staff_hours'>[] },
+): Staff {
+  return {
+    id: row.id,
+    displayName: row.display_name,
+    role: row.role_title,
+    bio: row.bio,
+    photoUrl: row.photo_url,
+    email: row.email,
+    phone: row.phone,
+    color: row.color,
+    permissionLevel: row.permission_level,
+    isActive: row.is_active,
+    hasLogin: row.user_id !== null,
+    serviceIds: [...extra.serviceIds],
+    schedule: [...extra.hours].sort((a, b) => a.weekday - b.weekday).map(toStaffDayHours),
+  };
+}
+
+/** Owner patch. `permission_level` is not column-granted: the route applies it through a server RPC. */
+export function fromUpdateStaff(input: UpdateStaffInput | UpdateMyStaffInput): Update<'staff'> {
+  return defined({
+    display_name: input.displayName,
+    role_title: input.role,
+    bio: input.bio,
+    photo_url: input.photoUrl,
+    email: input.email,
+    phone: input.phone,
+    color: 'color' in input ? input.color : undefined,
+  });
+}
+
+export function toTimeOff(row: Row<'staff_time_off'>): TimeOff {
+  return { id: row.id, fromDay: row.from_day, toDay: row.to_day, reason: row.reason };
+}
+
+export function toInvite(row: Row<'staff_invites'>): Invite {
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    role: row.role_title,
+    status: inviteStatusSchema.parse(row.status),
+    expiresAt: row.expires_at,
+    createdAt: row.created_at,
+  };
+}
+
+// ── Clients & appointments ─────────────────────────────────────────────────────────────────────────
+export function toReliability(row: Row<'client_reliability'> | null | undefined): Reliability {
+  const total = row?.total ?? 0;
+  const noShows = row?.no_shows ?? 0;
+  const lateCancels = row?.late_cancels ?? 0;
+  return {
+    total,
+    noShows,
+    lateCancels,
+    noShowRate: total > 0 ? Math.round((noShows / total) * 100) : 0,
+    lastVisit: row?.last_visit ?? null,
+    badge: reliabilityBadge({ noShows, lateCancels }),
+  };
+}
+
+export function toAppointment(
+  row: Row<'appointments'>,
+  customer: Pick<Row<'customers'>, 'id' | 'name' | 'phone' | 'email'>,
+  reliability: Row<'client_reliability'> | null | undefined,
+): Appointment {
+  return {
+    id: row.id,
+    status: appointmentStatusSchema.parse(row.status),
+    source: sourceSchema.parse(row.source),
+    start: row.starts_at,
+    end: row.ends_at,
+    staffId: row.staff_id,
+    serviceId: row.service_id,
+    client: {
+      id: customer.id,
+      name: customer.name,
+      phone: customer.phone,
+      email: customer.email,
+      reliability: toReliability(reliability),
+    },
+    note: row.note,
+    ownerNote: row.owner_note,
+    holdExpiresAt: row.hold_expires_at,
+    escalatedAt: row.escalated_at,
+    decidedAt: row.decided_at,
+    showUpAt: row.show_up_at,
+    cancelledAt: row.cancelled_at,
+    cancelReason: row.cancel_reason,
+    lateCancel: row.late_cancel,
+    createdAt: row.created_at,
+  };
+}
+
+export function toNotification(row: Row<'notifications'>): Notification {
+  return {
+    id: row.id,
+    kind: row.kind,
+    title: row.title,
+    body: row.body,
+    appointmentId: row.appointment_id,
+    isRead: row.is_read,
+    createdAt: row.created_at,
   };
 }

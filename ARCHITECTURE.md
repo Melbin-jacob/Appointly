@@ -113,7 +113,7 @@ Server additions:
 | Method & path | Auth | Request | Response |
 |---|---|---|---|
 | GET/PATCH `/business` | O (GET: S too) | patch: name, address, phone, description, googleMapsLink, showPricingTab, pricingInfo | `{ business }` |
-| POST `/business/logo-upload` | O | `{ contentType, size }` | `{ uploadUrl, publicUrl }` (signed) |
+| POST `/business/logo-upload` | O | `{ contentType: image/jpeg\|png\|webp, size ≤ 2MB }` | `{ uploadUrl, token, publicUrl }` (Supabase signed upload URL; client calls `uploadToSignedUrl`) |
 | GET/PUT `/business/hours` | O (GET S/O) | `{ slotMinutes:15\|30\|45\|60, weekdays:[{weekday:0-6,isOpen,openMin,closeMin}] }` | same; validates open<close, 0–1440 |
 | GET/POST `/business/special-days`, DELETE `/business/special-days/:day` | O | `{ day, isClosed, openMin?, closeMin?, note? }` (max 60) | `{ items }` |
 | GET/POST `/services`, PATCH/DELETE `/services/:id` | O (GET S/O) | `{ name, description?, durationMins, price, currency, category?, icon?, staffMode:'any'\|'selected', staffIds? }` | `{ service }` |
@@ -127,15 +127,15 @@ Server additions:
 | PATCH `/staff/:id` | O | any profile field, `permissionLevel` | `{ staff }` |
 | DELETE `/staff/:id` | O | — | `204` (deactivate; unlink login; keeps history) |
 | GET/PATCH `/staff/me` | S | `{ displayName, role, bio, photoUrl, email, phone }` (not permission/business/user ids) | `{ staff }` |
-| POST `/staff/me/photo-upload` | S | `{ contentType, size≤2MB }` | `{ uploadUrl, publicUrl }` |
+| POST `/staff/me/photo-upload` | S | `{ contentType, size≤2MB }` | `{ uploadUrl, token, publicUrl }` |
 | GET/PUT `/staff/me/hours` | S (O via `/staff/:id/hours`) | `{ weekdays:[{weekday,isWorking,startMin,endMin}] }` | same |
-| POST `/staff/me/time-off`, DELETE `/staff/me/time-off/:id` | S | `{ fromDay, toDay, reason? }` | `{ item }` |
+| GET/POST `/staff/me/time-off`, DELETE `/staff/me/time-off/:id` | S (O via `/staff/:id/time-off`) | `{ fromDay, toDay, reason? }` | `{ items }` / `{ item }` |
 | PUT `/staff/me/services` | S | `{ serviceIds:[uuid] }` | `{ serviceIds }` |
 | POST `/invites` | O | `{ name, email, role? }` | `201 { id, expiresAt, link }` (emails invite via Resend) |
 | GET `/invites` | O | — | `{ items:[{id,name,email,status,expiresAt}] }` |
 | POST `/invites/:id/resend`, DELETE `/invites/:id` | O | — | `204` (revoke) |
 | POST `/invites/lookup` | P | `{ token }` | `{ name, email, role, businessName }` or `404 INVITE_NOT_FOUND` / `410 INVITE_EXPIRED` |
-| POST `/invites/accept` | authed user | `{ token, profile:{displayName,role,email,photoUrl?}, hours:[…] }` | `201 { staff }` (secret-key txn: validate, link `user_id`, create hours, mark accepted) |
+| POST `/invites/accept` | authed user | `{ token, profile:{displayName,role?,photoUrl?}, hours:[7 × {weekday,isWorking,startMin,endMin}] }` (staff email = the signed-in account's email) | `201 { staff }` (secret-key txn: validate, link `user_id`, create hours, mark accepted) |
 
 ### 3.5 Appointments
 | Method & path | Auth | Request | Response |
@@ -193,6 +193,11 @@ Cron routes live **outside** `/api/v1`, accept `GET` only, reject any request wi
 ### 3.10 Realtime channels (Supabase)
 `appointments` filtered by `business_id` (owner) or `staff_id` (staff) → clients invalidate queries;
 `notifications` by user.
+
+Request/response schemas for every endpoint above live in `packages/shared/src/schemas/` (`business`, `staff`,
+`appointments`, `public`, `ops`); DB ↔ DTO mapping in `packages/db/src/mappers.ts`. The schemas are the contract —
+where a cell above is abbreviated, the schema wins. Reliability badge: `red` at ≥ 2 no-shows, `warn` for any other
+no-show or late cancel (`reliabilityBadge()`).
 
 ## 4. Shared logic strategy
 | Package | Contents | Used by |

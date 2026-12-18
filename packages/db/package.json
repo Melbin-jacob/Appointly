@@ -14,7 +14,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@appointly/shared": "workspace:*"
+    "@appointly/shared": "workspace:*",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@appointly/config": "workspace:*",

@@ -36,8 +36,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [x] Triggers: rating refresh, reliability counters on `no_show`/late cancel
 - [x] Seed "Mike's Luxury" (Devon K., Marcus B., Aisha M.), services, hours, sample bookings incl. a repeat no-show
       client
-- [ ] `pnpm db:types`; `packages/db` mappers (snake↔camel) for all tables
-- [ ] Zod schemas for every ARCHITECTURE.md endpoint in `packages/shared`
+- [x] `pnpm db:types`; `packages/db` mappers (snake↔camel) for all tables
+- [x] Zod schemas for every ARCHITECTURE.md endpoint in `packages/shared`
 - [ ] Business/hours/special-days/services/policy endpoints + tests
 - [ ] Staff endpoints (profile, hours, time off, services, photo signed upload) + tests
 - [ ] Invites: create (hashed token, TTL), lookup, resend, revoke, accept (secret-key txn) + tests

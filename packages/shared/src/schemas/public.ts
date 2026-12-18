@@ -1,0 +1,176 @@
+import { z } from 'zod';
+
+import { customerInputSchema } from './appointments';
+import { cancellationPolicySchema } from './business';
+import {
+  calendarDateSchema,
+  emailSchema,
+  isoDateTimeSchema,
+  optionalText,
+  usernameSchema,
+  uuidSchema,
+} from './common';
+
+/** Public payloads never include staff email/phone, customers or other bookings (ARCHITECTURE §5). */
+
+// ── GET /public/businesses/:slug ───────────────────────────────────────────────────────────────────
+export const publicBusinessSchema = z.object({
+  business: z.object({
+    id: uuidSchema,
+    name: z.string(),
+    slug: z.string(),
+    logoUrl: z.string().nullable(),
+    address: z.string(),
+    phone: z.string().nullable(),
+    timezone: z.string(),
+    slotMinutes: z.number().int(),
+    description: z.string().nullable(),
+    googleMapsLink: z.string().nullable(),
+    showPricingTab: z.boolean(),
+    pricingInfo: z.string().nullable(),
+    rating: z.object({ average: z.number(), count: z.number().int() }),
+    acceptingBookings: z.boolean(),
+  }),
+  services: z.array(
+    z.object({
+      id: uuidSchema,
+      name: z.string(),
+      description: z.string().nullable(),
+      durationMins: z.number().int(),
+      price: z.number().nullable(),
+      currency: z.string(),
+      category: z.string().nullable(),
+      icon: z.string().nullable(),
+    }),
+  ),
+  staff: z.array(
+    z.object({
+      id: uuidSchema,
+      displayName: z.string(),
+      role: z.string().nullable(),
+      bio: z.string().nullable(),
+      photoUrl: z.string().nullable(),
+      serviceIds: z.array(uuidSchema),
+    }),
+  ),
+  hours: z.object({
+    weekdays: z.array(
+      z.object({
+        weekday: z.number().int(),
+        isOpen: z.boolean(),
+        openMin: z.number().int(),
+        closeMin: z.number().int(),
+      }),
+    ),
+    specialDays: z.array(
+      z.object({
+        day: z.string(),
+        isClosed: z.boolean(),
+        openMin: z.number().int().nullable(),
+        closeMin: z.number().int().nullable(),
+        note: z.string().nullable(),
+      }),
+    ),
+  }),
+  policy: cancellationPolicySchema.pick({
+    hoursNotice: true,
+    feeType: true,
+    feeAmount: true,
+    policyText: true,
+  }),
+});
+export type PublicBusiness = z.infer<typeof publicBusinessSchema>;
+
+// ── GET /public/businesses/:slug/availability ──────────────────────────────────────────────────────
+export const availabilityQuerySchema = z.object({
+  serviceId: uuidSchema,
+  staffId: uuidSchema.optional(),
+  date: calendarDateSchema,
+});
+export type AvailabilityQuery = z.infer<typeof availabilityQuerySchema>;
+
+export const availabilityResponseSchema = z.object({
+  date: z.string(),
+  status: z.enum(['ok', 'closed', 'staff_off']),
+  note: z.string().nullable(),
+  slots: z.array(z.object({ start: z.string(), staffId: uuidSchema, afterBooking: z.boolean() })),
+});
+export type AvailabilityResponse = z.infer<typeof availabilityResponseSchema>;
+
+// ── Email verification (D-14) ──────────────────────────────────────────────────────────────────────
+export const verifyStartSchema = z.object({
+  businessSlug: usernameSchema,
+  email: emailSchema,
+  turnstileToken: z.string().min(1).max(2048),
+});
+export const verifyCheckSchema = z.object({
+  email: emailSchema,
+  code: z.string().regex(/^\d{6}$/, { error: 'Enter the 6-digit code' }),
+});
+export const verifyCheckResponseSchema = z.object({ verificationToken: z.string() });
+
+// ── POST /public/bookings ──────────────────────────────────────────────────────────────────────────
+export const publicBookingSchema = z.object({
+  businessSlug: usernameSchema,
+  serviceId: uuidSchema,
+  staffId: uuidSchema,
+  start: isoDateTimeSchema,
+  customer: customerInputSchema.extend({ email: emailSchema }),
+  note: optionalText(1000),
+  consent: z.object({ email: z.literal(true), sms: z.boolean().optional() }),
+  verificationToken: z.string().min(1).max(2048),
+});
+export type PublicBookingInput = z.infer<typeof publicBookingSchema>;
+export const publicBookingResponseSchema = z.object({
+  appointmentId: uuidSchema,
+  status: z.literal('pending'),
+  manageToken: z.string(),
+});
+
+/** Manage tokens: 32 random bytes, base64url. Sent in the body, never the URL query (not logged). */
+export const manageTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/, { error: 'Invalid link' });
+
+export const bookingViewSchema = z.object({ token: manageTokenSchema });
+export const bookingSummarySchema = z.object({
+  id: uuidSchema,
+  status: z.string(),
+  start: z.string(),
+  end: z.string(),
+  businessName: z.string(),
+  businessSlug: z.string(),
+  timezone: z.string(),
+  serviceName: z.string(),
+  staffName: z.string(),
+  canCancel: z.boolean(),
+  canReview: z.boolean(),
+});
+export type BookingSummary = z.infer<typeof bookingSummarySchema>;
+
+export const publicCancelSchema = z.object({ token: manageTokenSchema, reason: optionalText(500) });
+export const publicCancelResponseSchema = z.object({
+  status: z.literal('cancelled'),
+  lateCancel: z.boolean(),
+});
+
+export const publicWaitlistSchema = z
+  .object({
+    businessSlug: usernameSchema,
+    serviceId: uuidSchema,
+    staffId: uuidSchema.optional(),
+    dateFrom: calendarDateSchema,
+    dateTo: calendarDateSchema.optional(),
+    preferredTime: optionalText(40),
+    customer: customerInputSchema.extend({ email: emailSchema }),
+  })
+  .refine((v) => v.dateTo === undefined || v.dateTo >= v.dateFrom, {
+    error: 'Check the dates',
+    path: ['dateTo'],
+  });
+export const createdIdSchema = z.object({ id: uuidSchema });
+
+export const publicReviewSchema = z.object({
+  appointmentId: uuidSchema,
+  token: manageTokenSchema,
+  rating: z.number().int().min(1).max(5),
+  comment: optionalText(2000),
+});

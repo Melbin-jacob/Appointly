@@ -61,3 +61,223 @@ describe('toMembership', () => {
     expect(membershipSchema.parse(m).role).toBe('staff');
   });
 });
+
+// ── Phase 2 mappers: every DTO must satisfy the shared response schema ────────────────────────────────
+import {
+  appointmentSchema,
+  businessProfileSchema,
+  cancellationPolicySchema,
+  inviteSchema,
+  notificationSchema,
+  serviceSchema,
+  specialDaySchema,
+  staffSchema,
+} from '@appointly/shared';
+
+import {
+  fromCancellationPolicy,
+  fromServiceInput,
+  fromSpecialDay,
+  fromUpdateBusiness,
+  fromUpdateStaff,
+  type Row,
+  toAppointment,
+  toBusinessProfile,
+  toCancellationPolicy,
+  toInvite,
+  toNotification,
+  toReliability,
+  toService,
+  toSpecialDay,
+  toStaff,
+} from './mappers';
+
+const ID = '10000000-0000-4000-8000-000000000001';
+const ID2 = '10000000-0000-4000-8000-000000000002';
+const TS = '2026-12-21T15:00:00+00:00';
+
+describe('phase 2 mappers', () => {
+  it('business profile exposes rating and never billing ids', () => {
+    const dto = toBusinessProfile({ ...row, avg_rating: 4.7, total_reviews: 3 });
+    expect(businessProfileSchema.parse(dto).rating).toEqual({ average: 4.7, count: 3 });
+    expect(JSON.stringify(dto)).not.toContain('cus_secret');
+    expect(dto).not.toHaveProperty('ownerId');
+  });
+
+  it('patches only carry fields the caller sent, in snake_case', () => {
+    expect(fromUpdateBusiness({ name: 'New', description: null })).toEqual({
+      name: 'New',
+      description: null,
+    });
+    expect(fromUpdateStaff({ displayName: 'Devon K.' })).toEqual({ display_name: 'Devon K.' });
+    expect(fromServiceInput({ durationMins: 45, price: null })).toEqual({ duration_mins: 45, price: null });
+  });
+
+  it('closed special days drop times; policy clears unused amounts', () => {
+    const closed = fromSpecialDay(ID, {
+      day: '2026-12-25',
+      isClosed: true,
+      openMin: 600,
+      closeMin: 900,
+      note: null,
+    });
+    expect([closed.open_min, closed.close_min]).toEqual([null, null]);
+    const sd: Row<'special_days'> = {
+      business_id: ID,
+      day: '2026-12-26',
+      is_closed: false,
+      open_min: 720,
+      close_min: 1200,
+      note: 'x',
+    };
+    expect(specialDaySchema.parse(toSpecialDay(sd))).toEqual({
+      day: '2026-12-26',
+      isClosed: false,
+      openMin: 720,
+      closeMin: 1200,
+      note: 'x',
+    });
+
+    const policyRow: Row<'cancellation_policies'> = {
+      business_id: ID,
+      hours_notice: 24,
+      fee_type: 'none',
+      fee_amount: 15,
+      deposit_required: false,
+      deposit_amount: 10,
+      deposit_type: 'fixed',
+      policy_text: null,
+      updated_at: TS,
+    };
+    const policy = cancellationPolicySchema.parse(toCancellationPolicy(policyRow));
+    expect(fromCancellationPolicy(ID, policy)).toMatchObject({ fee_amount: null, deposit_amount: null });
+  });
+
+  it('service and staff DTOs parse; staff hides the auth user id but reports hasLogin', () => {
+    const svc: Row<'services'> = {
+      id: ID,
+      business_id: ID2,
+      name: 'Cut',
+      description: null,
+      duration_mins: 30,
+      buffer_mins: 0,
+      price: 35,
+      currency: 'CAD',
+      category: null,
+      icon: null,
+      staff_mode: 'selected',
+      is_active: true,
+      display_order: 1,
+      created_at: TS,
+      updated_at: TS,
+    };
+    expect(serviceSchema.parse(toService(svc, [ID2])).staffIds).toEqual([ID2]);
+    expect(() => toService({ ...svc, staff_mode: 'everyone' }, [])).toThrow();
+
+    const staffRow: Row<'staff'> = {
+      id: ID,
+      business_id: ID2,
+      user_id: ID2,
+      display_name: 'Devon K.',
+      role_title: 'Senior Barber',
+      bio: null,
+      photo_url: null,
+      email: null,
+      phone: null,
+      color: '#B8862B',
+      permission_level: 1,
+      is_active: true,
+      joined_at: TS,
+      created_at: TS,
+      updated_at: TS,
+    };
+    const hours = [3, 0].map((weekday) => ({
+      business_id: ID2,
+      staff_id: ID,
+      weekday,
+      is_working: true,
+      start_min: 540,
+      end_min: 1080,
+    }));
+    const dto = staffSchema.parse(toStaff(staffRow, { serviceIds: [], hours }));
+    expect(dto.hasLogin).toBe(true);
+    expect(dto.schedule.map((d) => d.weekday)).toEqual([0, 3]);
+    expect(JSON.stringify(dto)).not.toContain(ID2);
+  });
+
+  it('appointments carry the client reliability badge', () => {
+    const appt: Row<'appointments'> = {
+      id: ID,
+      business_id: ID2,
+      customer_id: ID2,
+      staff_id: ID,
+      service_id: ID,
+      starts_at: TS,
+      ends_at: TS,
+      status: 'pending',
+      source: 'public',
+      note: null,
+      owner_note: null,
+      hold_expires_at: TS,
+      escalated_at: null,
+      decided_by: null,
+      decided_at: null,
+      show_up_by: null,
+      show_up_at: null,
+      showup_prompted_at: null,
+      reminder_sent: false,
+      cancelled_at: null,
+      cancel_reason: null,
+      late_cancel: false,
+      manage_token_hash: 'a'.repeat(64),
+      idempotency_key: 'k',
+      created_at: TS,
+      updated_at: TS,
+    };
+    const rel: Row<'client_reliability'> = {
+      business_id: ID2,
+      customer_id: ID2,
+      total: 3,
+      no_shows: 2,
+      late_cancels: 0,
+      last_visit: null,
+      note: null,
+    };
+    const dto = appointmentSchema.parse(
+      toAppointment(appt, { id: ID2, name: 'Jordan P.', phone: null, email: null }, rel),
+    );
+    expect(dto.client.reliability).toMatchObject({ badge: 'red', noShowRate: 67 });
+    expect(JSON.stringify(dto)).not.toContain('a'.repeat(64));
+    expect(toReliability(null)).toMatchObject({ total: 0, noShowRate: 0, badge: 'none' });
+  });
+
+  it('invites and notifications parse', () => {
+    const inv: Row<'staff_invites'> = {
+      id: ID,
+      business_id: ID2,
+      token_hash: 'b'.repeat(64),
+      name: 'Aisha M.',
+      email: 'a@example.com',
+      role_title: null,
+      status: 'pending',
+      expires_at: TS,
+      accepted_by: null,
+      accepted_at: null,
+      created_by: null,
+      created_at: TS,
+    };
+    expect(JSON.stringify(inviteSchema.parse(toInvite(inv)))).not.toContain('b'.repeat(64));
+    const n: Row<'notifications'> = {
+      id: ID,
+      business_id: ID2,
+      recipient_user_id: ID2,
+      appointment_id: null,
+      kind: 'request',
+      title: 't',
+      body: 'b',
+      is_read: false,
+      created_at: TS,
+    };
+    expect(notificationSchema.parse(toNotification(n)).isRead).toBe(false);
+  });
+});
