@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Local demo seed "Mike's Luxury" (owner + 3 staff logins, services, hours, special days, bookings incl. a
+  repeat no-show client); the pgTAP suite now runs against the seeded database.
 - Phase 2: triggers keep client reliability (per business, by customer id) and business rating in sync.
 - Phase 1: docs converted to Markdown, decisions log (`docs/DECISIONS.md`), legacy prototype and v1 backend moved
   under `legacy/` as read-only reference.

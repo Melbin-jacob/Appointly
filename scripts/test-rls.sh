@@ -20,4 +20,6 @@ createdb "$DB"
 for f in supabase/migrations/*.sql; do
   "${PSQL[@]}" -d "$DB" -f "$f"
 done
+# Like `supabase db reset`: seed after migrations, so tests also run against a populated database.
+"${PSQL[@]}" -d "$DB" -f supabase/seed.sql
 pg_prove -d "$DB" --ext .sql -r supabase/tests/database

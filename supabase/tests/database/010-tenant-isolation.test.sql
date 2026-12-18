@@ -12,7 +12,7 @@ insert into auth.users (id, email, email_confirmed_at) values
   ('cccccccc-0000-4000-8000-000000000001', 'stranger@test.dev', now());
 
 insert into public.businesses (id, owner_id, name, slug, address) values
-  ('aaaaaaaa-1111-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'Mike''s Luxury', 'mikes-luxury', '1 King St'),
+  ('aaaaaaaa-1111-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'Mike''s Luxury', 'iso-shop-a', '1 King St'),
   ('bbbbbbbb-1111-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000001', 'Other Shop', 'other-shop', '2 Queen St');
 
 insert into public.staff (id, business_id, user_id, display_name) values

@@ -35,7 +35,7 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 
 ## Phase 2 — Core database & API
 - [x] Triggers: rating refresh, reliability counters on `no_show`/late cancel
-- [ ] Seed "Mike's Luxury" (Devon K., Marcus B., Aisha M.), services, hours, sample bookings incl. a repeat no-show
+- [x] Seed "Mike's Luxury" (Devon K., Marcus B., Aisha M.), services, hours, sample bookings incl. a repeat no-show
       client
 - [ ] `pnpm db:types`; `packages/db` mappers (snake↔camel) for all tables
 - [ ] Zod schemas for every ARCHITECTURE.md endpoint in `packages/shared`

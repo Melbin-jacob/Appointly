@@ -126,7 +126,7 @@ corepack enable               # pnpm from package.json "packageManager"
 pnpm install
 cp .env.example apps/web/.env.local   # then fill from `pnpm supabase status`
 pnpm supabase start           # needs Docker
-pnpm supabase db reset        # migrations + seed
+pnpm supabase db reset        # migrations + demo seed (sign in as mike@example.com / demo-pass-2026)
 pnpm db:types
 pnpm dev                      # web on :3000
 pnpm --filter mobile start    # Expo
