@@ -97,6 +97,7 @@ export function fromUpdateBusiness(input: UpdateBusinessInput): Update<'business
     phone: input.phone,
     description: input.description,
     google_maps_link: input.googleMapsLink,
+    logo_url: input.logoUrl,
     show_pricing_tab: input.showPricingTab,
     pricing_info: input.pricingInfo,
     timezone: input.timezone,

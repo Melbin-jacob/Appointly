@@ -1107,6 +1107,33 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      create_staff: {
+        Args: { p_business_id: string; p_color?: string; p_display_name: string; p_role_title?: string };
+        Returns: {
+          bio: string | null;
+          business_id: string;
+          color: string | null;
+          created_at: string;
+          display_name: string;
+          email: string | null;
+          id: string;
+          is_active: boolean;
+          joined_at: string | null;
+          permission_level: number;
+          phone: string | null;
+          photo_url: string | null;
+          role_title: string | null;
+          updated_at: string;
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'staff';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      deactivate_staff: { Args: { p_staff_id: string }; Returns: undefined };
       my_memberships: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1116,6 +1143,32 @@ export type Database = {
           slug: string;
           staff_id: string;
         }[];
+      };
+      owner_update_staff: {
+        Args: { p_patch: Json; p_staff_id: string };
+        Returns: {
+          bio: string | null;
+          business_id: string;
+          color: string | null;
+          created_at: string;
+          display_name: string;
+          email: string | null;
+          id: string;
+          is_active: boolean;
+          joined_at: string | null;
+          permission_level: number;
+          phone: string | null;
+          photo_url: string | null;
+          role_title: string | null;
+          updated_at: string;
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'staff';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       register_business: {
         Args: { p_address: string; p_name: string; p_phone: string; p_slug: string; p_timezone: string };
@@ -1184,6 +1237,8 @@ export type Database = {
         Args: { p_business_id: string; p_slot_minutes: number; p_weekdays: Json };
         Returns: undefined;
       };
+      set_staff_hours: { Args: { p_staff_id: string; p_weekdays: Json }; Returns: undefined };
+      set_staff_services: { Args: { p_service_ids: string[]; p_staff_id: string }; Returns: undefined };
     };
     Enums: {
       [_ in never]: never;

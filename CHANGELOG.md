@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- API: staff directory and self-service (`/staff`, `/staff/me`: profile, hours, time off, services), photo and logo
+  uploads to Supabase Storage with per-business folders.
 - API: business profile, hours, special days, cancellation policy and services endpoints; API integration tests
   run the real route handlers against local Supabase (`pnpm --filter web test:int`).
 - Zod request/response schemas for every API endpoint (`packages/shared/src/schemas`) and row↔DTO mappers for

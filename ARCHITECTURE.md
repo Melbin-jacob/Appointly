@@ -122,13 +122,13 @@ Server additions:
 ### 3.4 Staff & invites
 | Method & path | Auth | Request | Response |
 |---|---|---|---|
-| GET `/staff` | S/O | — | `{ items:[{id,displayName,role,photoUrl,color,hasLogin,schedule,serviceIds}] }` |
-| POST `/staff` | O | `{ displayName, role?, color? }` (staff without login) | `201` |
+| GET `/staff` | S/O | — | `{ items:[{id,displayName,role,photoUrl,color,hasLogin,schedule,serviceIds,…}] }` (owner: incl. removed; staff: active only, colleagues' email/phone hidden) |
+| POST `/staff` | O | `{ displayName, role?, color? }` (staff without login; default week = business hours) | `201 { staff }` |
 | PATCH `/staff/:id` | O | any profile field, `permissionLevel` | `{ staff }` |
 | DELETE `/staff/:id` | O | — | `204` (deactivate; unlink login; keeps history) |
 | GET/PATCH `/staff/me` | S | `{ displayName, role, bio, photoUrl, email, phone }` (not permission/business/user ids) | `{ staff }` |
 | POST `/staff/me/photo-upload` | S | `{ contentType, size≤2MB }` | `{ uploadUrl, token, publicUrl }` |
-| GET/PUT `/staff/me/hours` | S (O via `/staff/:id/hours`) | `{ weekdays:[{weekday,isWorking,startMin,endMin}] }` | same |
+| GET/PUT `/staff/me/hours` | S (O via `/staff/:id/hours`; GET any member) | `{ weekdays:[{weekday,isWorking,startMin,endMin}] }` | same |
 | GET/POST `/staff/me/time-off`, DELETE `/staff/me/time-off/:id` | S (O via `/staff/:id/time-off`) | `{ fromDay, toDay, reason? }` | `{ items }` / `{ item }` |
 | PUT `/staff/me/services` | S | `{ serviceIds:[uuid] }` | `{ serviceIds }` |
 | POST `/invites` | O | `{ name, email, role? }` | `201 { id, expiresAt, link }` (emails invite via Resend) |
@@ -241,7 +241,12 @@ Write rules worth knowing:
   `save_service(business, service jsonb, id?, staff_ids?)`.
 - RPCs in Phase 1: `register_business(...)` (SECURITY DEFINER, requires confirmed email, one owned business per
   account, default hours + policy) and `my_memberships()` (invoker).
-- Storage buckets (`logos`, `staff-photos`) are added with the upload endpoints in Phase 2.
+- Storage (Phase 2): public-read buckets `logos/<businessId>/…` (owner writes) and
+  `staff-photos/<businessId>/<staffId>/…` (owner or that staff member writes), 2 MB, jpeg/png/webp. Upload flow:
+  `POST …-upload` → signed URL (signed as the caller, so storage RLS applies) → upload → save `publicUrl` with
+  PATCH. The server only accepts `logoUrl`/`photoUrl` values inside that business's/staff member's own folder.
+- Staff RPCs (Phase 2): `create_staff` (+ default hours), `owner_update_staff` (incl. `permission_level`),
+  `deactivate_staff` (unlink login, keep history), `set_staff_hours`, `set_staff_services` (owner or self).
 - Derived counters (Phase 2, `20261218000100_derived_counters.sql`): `client_reliability` and
   `businesses.avg_rating/total_reviews` are **recomputed** from source rows by SECURITY DEFINER triggers (never
   incremented, so retries cannot double count). Reliability: `total` = completed + no-show, `no_shows`,

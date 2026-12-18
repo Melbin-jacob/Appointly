@@ -49,6 +49,8 @@ export const updateBusinessSchema = z
     phone: phoneSchema.nullable(),
     description: optionalText(2000),
     googleMapsLink: httpsUrlSchema.nullable(),
+    /** Must be a URL returned by POST /business/logo-upload (checked server-side). */
+    logoUrl: z.url().max(500).nullable(),
     showPricingTab: z.boolean(),
     pricingInfo: optionalText(4000),
     timezone: timezoneSchema,

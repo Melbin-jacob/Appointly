@@ -2,6 +2,7 @@ import { fromUpdateBusiness } from '@appointly/db';
 import { businessResponseSchema, updateBusinessSchema } from '@appointly/shared';
 
 import { getBusinessProfile } from '@/server/queries/business';
+import { assertOwnImage } from '@/server/queries/staff';
 import { mustMember, withApi } from '@/server/with-api';
 
 export const dynamic = 'force-dynamic';
@@ -25,6 +26,7 @@ export const PATCH = withApi({
   maxBodyBytes: 16 * 1024,
   handler: async ({ db, membership, body }) => {
     const { businessId } = mustMember(membership);
+    assertOwnImage(body.logoUrl, 'logos', businessId);
     const { error } = await db.from('businesses').update(fromUpdateBusiness(body)).eq('id', businessId);
     if (error) throw error;
     return { business: await getBusinessProfile(db, businessId) };

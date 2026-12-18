@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Runs the pgTAP RLS suite.
 #  * If a local Supabase stack is running (`pnpm supabase start`), uses `supabase test db` (CI path).
-#  * Otherwise falls back to a throwaway database on a plain local PostgreSQL (needs pgTAP + pg_prove),
+#  * Otherwise (or with RLS_USE_SHIM=1) falls back to a throwaway database on a plain local PostgreSQL (needs pgTAP + pg_prove),
 #    with scripts/supabase-shim/shim.sql standing in for Supabase's auth schema and roles.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-if pnpm exec supabase status >/dev/null 2>&1; then
+if [ -z "${RLS_USE_SHIM:-}" ] && pnpm exec supabase status >/dev/null 2>&1; then
   exec pnpm exec supabase test db
 fi
 
