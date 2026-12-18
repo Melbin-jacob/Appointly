@@ -95,17 +95,27 @@ DEFINER, the only functions `anon` may execute — enforced by pgTAP 001): publi
 without client data. Free slots are computed in `server/public-availability.ts` with `packages/availability`.
 All `/public/*` routes send `Access-Control-Allow-Origin: *` (no credentials) and answer `OPTIONS`.
 
+Public **writes** (verify, booking, manage link, waitlist, review) go through `server/public-booking.ts` with the
+secret key, calling SECURITY DEFINER functions only `service_role` may execute (`start_email_verification`,
+`check_email_verification`, `public_create_booking`, `public_booking_view`, `public_cancel_booking`,
+`public_join_waitlist`, `public_submit_review`). Each call is gated first: Turnstile on code requests (skipped
+without `TURNSTILE_SECRET_KEY` outside production, `503` in production), a signed verification token bound to one
+email + business (30 min), and the slot re-validated with `packages/availability` (EXCLUDE settles races).
+Codes and link tokens reach the DB only as HMAC hashes (`INVITE_TOKEN_PEPPER`, domain-separated). The manage token
+is derived from the booking id, so an idempotent replay returns the same link. Codes: 10 min, 5 tries, 5 per email
+per business per hour (`RATE_LIMITED`).
+
 | Method & path | Auth | Request | Response |
 |---|---|---|---|
 | GET `/public/businesses/:slug` | P | — | `{ business:{id,name,slug,logoUrl,address,phone,timezone,slotMinutes,description,googleMapsLink,showPricingTab,pricingInfo,rating:{average,count},acceptingBookings}, services:[{id,name,description,durationMins,price,currency,category,icon}], staff:[{id,displayName,role,bio,photoUrl,serviceIds}], hours:{weekdays:[7],specialDays:[next 120 days]}, policy:{hoursNotice,feeType,feeAmount,policyText} }` · `404 BUSINESS_NOT_FOUND` (unknown or inactive). `acceptingBookings` = active/past-due subscription or live trial |
 | GET `/public/businesses/:slug/availability?serviceId&staffId?&date` | P | query (`date` = business-local) | `{ date, status:'ok'\|'closed'\|'staff_off', note, slots:[{start:ISO, staffId, afterBooking:boolean}] }` (staffId omitted = any eligible staff, merged one per start, least-busy first; past starts dropped; blocked time = duration + buffer) |
 | POST `/public/verify/start` | P + Turnstile | `{ businessSlug, email, turnstileToken }` | `204` (emails a 6-digit code, 10-min TTL) |
-| POST `/public/verify/check` | P | `{ email, code }` | `{ verificationToken }` (short-lived) |
-| POST `/public/bookings` | P + Idempotency-Key | `{ businessSlug, serviceId, staffId, start:ISO, customer:{name,phone,email}, note?, consent:{email:true, sms?:bool}, verificationToken }` | `201 { appointmentId, status:'pending', manageToken }` · errors `SLOT_TAKEN`, `SHOP_CLOSED`, `STAFF_OFF`, `CLIENT_BLOCKED`, `SUBSCRIPTION_INACTIVE`, `VERIFICATION_REQUIRED` |
-| POST `/public/bookings/:id/view` | P(token) | `{ token }` | booking summary |
-| POST `/public/bookings/:id/cancel` | P(token) | `{ token, reason? }` | `{ status:'cancelled', lateCancel:boolean }` (late if inside `hoursNotice`) |
-| POST `/public/waitlist` | P | `{ businessSlug, serviceId, staffId?, dateFrom, dateTo?, preferredTime?, customer }` | `201 { id }` |
-| POST `/public/reviews` | P(token) | `{ appointmentId, token, rating:1-5, comment? }` | `201` |
+| POST `/public/verify/check` | P | `{ email, code }` | `{ verificationToken }` (30 min, this email + business) · `422 VERIFICATION_REQUIRED` (wrong/expired/used code) |
+| POST `/public/bookings` | P + Idempotency-Key | `{ businessSlug, serviceId, staffId, start:ISO, customer:{name,phone,email}, note?, consent:{email:true, sms?:bool}, verificationToken }` | `201 { appointmentId, status:'pending', manageToken }` · errors `SLOT_TAKEN`, `SHOP_CLOSED`, `STAFF_OFF`, `OUTSIDE_HOURS`, `CLIENT_BLOCKED`, `SUBSCRIPTION_INACTIVE`, `VERIFICATION_REQUIRED`, `IDEMPOTENCY_CONFLICT` (same key, different request). Existing customer (same email) is reused; consent timestamps set |
+| POST `/public/bookings/:id/view` | P(token) | `{ token }` | `{ id, status, start, end, businessName, businessSlug, timezone, serviceName, staffName, canCancel, canReview }` · `404` wrong token |
+| POST `/public/bookings/:id/cancel` | P(token) | `{ token, reason? }` | `{ status:'cancelled', lateCancel:boolean }` (late if accepted and inside `hoursNotice`; repeat = no-op) · `409` started/settled |
+| POST `/public/waitlist` | P | `{ businessSlug, serviceId, staffId?, dateFrom, dateTo?, preferredTime?, customer, verificationToken }` | `201 { id }` (same request again → same id; ≤5 waiting per client) |
+| POST `/public/reviews` | P(token) | `{ appointmentId, token, rating:1-5, comment? }` | `201 { id }` · `409` not completed / already reviewed |
 
 ### 3.2 Auth & onboarding
 Sign-up/sign-in/reset use the Supabase Auth SDK directly (email + password, confirmation required, D-10).

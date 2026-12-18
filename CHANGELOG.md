@@ -4,6 +4,9 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Public booking API (write side): email one-time codes with Turnstile (D-14), verified pending bookings with
+  Idempotency-Key replay, manage link (view / cancel, late-cancel rule), waitlist and reviews. Writes run through
+  `service_role`-only SECURITY DEFINER functions; codes and link tokens are stored as HMAC hashes.
 - Public booking page API (read side): business page and availability (anonymous, CORS-enabled, through two
   allowlisted SECURITY DEFINER read functions; slots computed with `packages/availability`).
 - API: week calendar (business-local days, hours incl. special days, staff see their own) and owner analytics

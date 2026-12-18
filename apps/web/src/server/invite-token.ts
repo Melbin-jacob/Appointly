@@ -14,12 +14,17 @@ export function generateInviteToken(): string {
 
 /** HMAC-SHA256(token, INVITE_TOKEN_PEPPER) as hex: the only form stored (`staff_invites.token_hash`). */
 export function hashInviteToken(token: string): string {
+  return createHmac('sha256', tokenPepper()).update(token).digest('hex');
+}
+
+/** The server-side HMAC key for every link token (invites, manage links, verification). 503 without it. */
+export function tokenPepper(): string {
   const pepper = serverEnv().INVITE_TOKEN_PEPPER;
   if (!pepper) {
     log('error', 'INVITE_TOKEN_PEPPER is not configured');
     throw new ApiError('SERVICE_UNAVAILABLE');
   }
-  return createHmac('sha256', pepper).update(token).digest('hex');
+  return pepper;
 }
 
 export function inviteLink(token: string): string {

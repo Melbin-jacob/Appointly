@@ -50,6 +50,7 @@ export interface CallOptions {
   body?: unknown;
   params?: Record<string, string>;
   businessId?: string;
+  headers?: Record<string, string>;
 }
 
 export interface CallResult<T = unknown> {
@@ -67,6 +68,7 @@ export async function call<T = unknown>(
   const headers: Record<string, string> = { 'content-type': 'application/json' };
   if (o.as) headers.authorization = `Bearer ${o.as.token}`;
   if (o.businessId) headers['x-business-id'] = o.businessId;
+  Object.assign(headers, o.headers);
   const req = new NextRequest(`http://localhost:3000${path}`, {
     method,
     headers,

@@ -3,6 +3,7 @@ import {
   type Appointment,
   APPOINTMENT_STATUSES,
   appointmentStatusSchema,
+  type BookingSummary,
   type Business,
   type BusinessDayHours,
   type BusinessProfile,
@@ -624,6 +625,38 @@ export function toAvailabilityInputs(json: unknown): AvailabilityInputs {
       off: s.off,
       busy: s.busy.map((b) => ({ start: b.starts_at, end: b.ends_at })),
     })),
+  };
+}
+
+const bookingViewRowSchema = z.object({
+  id: z.string(),
+  status: z.string(),
+  starts_at: z.string(),
+  ends_at: z.string(),
+  business_name: z.string(),
+  business_slug: z.string(),
+  timezone: z.string(),
+  service_name: z.string(),
+  staff_name: z.string(),
+  can_cancel: z.boolean(),
+  can_review: z.boolean(),
+});
+
+/** `public_booking_view` jsonb → the manage-link summary. */
+export function toBookingSummary(json: unknown): BookingSummary {
+  const r = bookingViewRowSchema.parse(json);
+  return {
+    id: r.id,
+    status: r.status,
+    start: new Date(r.starts_at).toISOString(),
+    end: new Date(r.ends_at).toISOString(),
+    businessName: r.business_name,
+    businessSlug: r.business_slug,
+    timezone: r.timezone,
+    serviceName: r.service_name,
+    staffName: r.staff_name,
+    canCancel: r.can_cancel,
+    canReview: r.can_review,
   };
 }
 

@@ -18,9 +18,9 @@ secret in our env.
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | web | `sb_publishable_…` (local CLI prints it) |
 | `NEXT_PUBLIC_SENTRY_DSN` | web | optional; Sentry off when empty |
 | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | web | Phase 3 |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | web | Phase 5 |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | web | Phase 5 (booking widget UI) |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | web | Phase 5 |
-| `SUPABASE_SECRET_KEY` | server | `sb_secret_…`; register-business, invites, webhooks, cron |
+| `SUPABASE_SECRET_KEY` | server | `sb_secret_…`; register-business, invites, public booking writes, webhooks, cron |
 | `DATABASE_URL` | CI/migrations only | |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID_OWNER`, `STRIPE_PRICE_ID_STAFF_SEAT` | server | Phase 5 |
 | `TRIAL_DAYS` | server | `14` (D-12). Display/Stripe only: the trial actually granted at signup comes from SQL `app_private.trial_days()` — change both together |
@@ -28,9 +28,10 @@ secret in our env.
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | server | optional; blank disables SMS globally |
 | `EXPO_ACCESS_TOKEN` | server | Expo push (enhanced security) |
 | `CRON_SECRET` | server | random ≥32 bytes; Vercel Cron sends it as `Authorization: Bearer` |
-| `INVITE_TOKEN_PEPPER` | server | HMAC key for hashing invite / manage tokens (`openssl rand -hex 32`). **Required** for invite endpoints (`503` without it). Rotating it invalidates every outstanding link |
+| `INVITE_TOKEN_PEPPER` | server | HMAC key for invite tokens, booking manage links, email codes and verification tokens (`openssl rand -hex 32`). **Required** for invite and public booking endpoints (`503` without it). Rotating it invalidates every outstanding link |
 | `INVITE_TTL_DAYS` | server | `14` |
-| `TURNSTILE_SECRET_KEY` | server | Phase 5 |
+| `TURNSTILE_SECRET_KEY` | server | Cloudflare Turnstile secret for `POST /public/verify/start`. Blank = check skipped, except when `VERCEL_ENV=production` (then `503`) |
+| `VERCEL_ENV` | server | set by Vercel; `production` makes Turnstile mandatory |
 | `SENTRY_DSN` | server | optional |
 | `SENTRY_AUTH_TOKEN` | CI | source maps |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | server | **required** in staging/prod (in-memory only in local dev) |

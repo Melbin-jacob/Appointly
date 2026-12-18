@@ -49,6 +49,10 @@ export const serverEnvSchema = webPublicEnvSchema.extend({
   UPSTASH_REDIS_REST_TOKEN: optionalString,
   RESEND_API_KEY: optionalString,
   EMAIL_FROM: optionalString,
+  /** Cloudflare Turnstile secret (public booking). Required when VERCEL_ENV=production. */
+  TURNSTILE_SECRET_KEY: optionalString,
+  /** Set by Vercel: production | preview | development. */
+  VERCEL_ENV: z.enum(['production', 'preview', 'development']).optional(),
 });
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 

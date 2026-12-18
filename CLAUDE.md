@@ -77,7 +77,7 @@ API route changed and `e2e` if a user flow changed.
 - **Auth/authz**: RLS is the security boundary; route handlers additionally check role via `requireRole()`. The
   active business comes from the `X-Business-Id` header and is checked against the caller's memberships — never
   trusted from the body. Service-role (secret key) client only in `server-only` modules (webhooks, cron, invite
-  acceptance). Multi-row writes that must be atomic go through SQL RPCs (e.g. `register_business`).
+  acceptance, public booking writes in `server/public-booking.ts`). Multi-row writes that must be atomic go through SQL RPCs (e.g. `register_business`).
 - **UI**: use tokens from `packages/ui-tokens`; support light + dark; ≥16px gutters; works at 400px; RTL-safe
   (logical CSS properties: `ms-`/`me-`/`ps-`/`pe-`, `start`/`end`); ✓/✕ icon buttons need `aria-label`; all user text
   escaped (React default; never `dangerouslySetInnerHTML`).

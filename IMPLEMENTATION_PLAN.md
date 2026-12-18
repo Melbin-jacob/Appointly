@@ -47,7 +47,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [x] Pending holds (D-02): escalation + expiry job + tests
 - [x] Clients, notes/tags/block, reliability, CSV export
 - [x] Calendar + analytics endpoints
-- [ ] Public endpoints: business profile, availability, booking (idempotent), cancel-by-token, waitlist, review
+- [x] Public endpoints: business profile, availability, booking (idempotent), cancel-by-token, waitlist, review
+      (+ D-14 email code verification; booking notifications land with the notifications service)
 - [ ] Concurrency test: parallel requests/accepts of overlapping bookings → exactly one succeeds, other `SLOT_TAKEN`
 - [ ] Notifications service: email (Resend templates), push (Expo, receipts + dead-token pruning), SMS gate
       (`sms_enabled`) + `notifications` rows

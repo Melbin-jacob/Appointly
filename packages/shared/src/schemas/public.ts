@@ -161,11 +161,13 @@ export const publicWaitlistSchema = z
     dateTo: calendarDateSchema.optional(),
     preferredTime: optionalText(40),
     customer: customerInputSchema.extend({ email: emailSchema }),
+    verificationToken: z.string().min(1).max(2048),
   })
   .refine((v) => v.dateTo === undefined || v.dateTo >= v.dateFrom, {
     error: 'Check the dates',
     path: ['dateTo'],
   });
+export type PublicWaitlistInput = z.infer<typeof publicWaitlistSchema>;
 export const createdIdSchema = z.object({ id: uuidSchema });
 
 export const publicReviewSchema = z.object({
@@ -174,3 +176,9 @@ export const publicReviewSchema = z.object({
   rating: z.number().int().min(1).max(5),
   comment: optionalText(2000),
 });
+export type PublicReviewInput = z.infer<typeof publicReviewSchema>;
+
+/** `Idempotency-Key` request header (POST /public/bookings). */
+export const idempotencyKeySchema = z
+  .string()
+  .regex(/^[\w.:-]{8,100}$/, { error: 'Invalid Idempotency-Key' });

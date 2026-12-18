@@ -472,6 +472,48 @@ export type Database = {
           },
         ];
       };
+      email_verifications: {
+        Row: {
+          attempts: number;
+          business_id: string;
+          code_hash: string;
+          consumed_at: string | null;
+          created_at: string;
+          email: string;
+          expires_at: string;
+          id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          business_id: string;
+          code_hash: string;
+          consumed_at?: string | null;
+          created_at?: string;
+          email: string;
+          expires_at: string;
+          id?: string;
+        };
+        Update: {
+          attempts?: number;
+          business_id?: string;
+          code_hash?: string;
+          consumed_at?: string | null;
+          created_at?: string;
+          email?: string;
+          expires_at?: string;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'email_verifications_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       notifications: {
         Row: {
           appointment_id: string | null;
@@ -1179,6 +1221,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      check_email_verification: { Args: { p_code_hash: string; p_email: string }; Returns: Json };
       create_appointment: {
         Args: {
           p_business_id: string;
@@ -1355,7 +1398,43 @@ export type Database = {
         Args: { p_date: string; p_service_id: string; p_slug: string; p_staff_id?: string };
         Returns: Json;
       };
+      public_booking_view: { Args: { p_id: string; p_token_hash: string }; Returns: Json };
       public_business: { Args: { p_slug: string }; Returns: Json };
+      public_cancel_booking: {
+        Args: { p_id: string; p_reason?: string; p_token_hash: string };
+        Returns: Json;
+      };
+      public_create_booking: {
+        Args: {
+          p_customer: Json;
+          p_id: string;
+          p_idempotency_key: string;
+          p_manage_token_hash: string;
+          p_note?: string;
+          p_service_id: string;
+          p_slug: string;
+          p_sms_consent: boolean;
+          p_staff_id: string;
+          p_starts_at: string;
+        };
+        Returns: Json;
+      };
+      public_join_waitlist: {
+        Args: {
+          p_customer: Json;
+          p_date_from: string;
+          p_date_to?: string;
+          p_preferred_time?: string;
+          p_service_id: string;
+          p_slug: string;
+          p_staff_id?: string;
+        };
+        Returns: string;
+      };
+      public_submit_review: {
+        Args: { p_comment?: string; p_id: string; p_rating: number; p_token_hash: string };
+        Returns: string;
+      };
       record_show_up: {
         Args: { p_id: string; p_showed: boolean };
         Returns: {
@@ -1507,6 +1586,10 @@ export type Database = {
       };
       set_staff_hours: { Args: { p_staff_id: string; p_weekdays: Json }; Returns: undefined };
       set_staff_services: { Args: { p_service_ids: string[]; p_staff_id: string }; Returns: undefined };
+      start_email_verification: {
+        Args: { p_code_hash: string; p_email: string; p_slug: string };
+        Returns: Json;
+      };
     };
     Enums: {
       [_ in never]: never;

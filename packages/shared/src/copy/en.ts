@@ -84,6 +84,10 @@ export const en = {
     staffInviteSubject: "You're invited to join {business}",
     staffInviteBody:
       "Hi {name},\n\nYou've been invited to join {business} on {product}. Open this link while signed in, then create your profile and set your hours and availability:\n\n{link}\n\nThis link is personal to you.",
+    // D-14: one-time code for public bookings.
+    verifyCodeSubject: '{code} is your {business} booking code',
+    verifyCodeBody:
+      "Your code to confirm a booking with {business} is:\n\n{code}\n\nIt expires in 10 minutes. If you didn't ask for it, you can ignore this email.",
   },
 } as const;
 
