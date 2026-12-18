@@ -4,6 +4,7 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Phase 2: triggers keep client reliability (per business, by customer id) and business rating in sync.
 - Phase 1: docs converted to Markdown, decisions log (`docs/DECISIONS.md`), legacy prototype and v1 backend moved
   under `legacy/` as read-only reference.
 - Phase 1: pnpm/Turborepo monorepo (Node 24, TS 6 strict, ESLint 10, Prettier, Husky + commitlint).

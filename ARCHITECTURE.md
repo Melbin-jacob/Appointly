@@ -235,3 +235,7 @@ Write rules worth knowing:
 - RPCs in Phase 1: `register_business(...)` (SECURITY DEFINER, requires confirmed email, one owned business per
   account, default hours + policy) and `my_memberships()` (invoker).
 - Storage buckets (`logos`, `staff-photos`) are added with the upload endpoints in Phase 2.
+- Derived counters (Phase 2, `20261218000100_derived_counters.sql`): `client_reliability` and
+  `businesses.avg_rating/total_reviews` are **recomputed** from source rows by SECURITY DEFINER triggers (never
+  incremented, so retries cannot double count). Reliability: `total` = completed + no-show, `no_shows`,
+  `late_cancels` = cancelled with `late_cancel`, `last_visit` = latest completed start.
