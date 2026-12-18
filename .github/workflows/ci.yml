@@ -89,15 +89,13 @@ jobs:
         run: pnpm exec supabase start
       - run: pnpm test:rls
       - name: Generated DB types are up to date
-        # packages/db types are hand-written until first regenerated against a real stack (IMPLEMENTATION_PLAN);
-        # flip to blocking once `pnpm db:types` output is committed.
-        continue-on-error: true
         run: |
           pnpm db:types
-          echo "::group::Generated packages/db/src/database.types.ts"
-          echo "-----BEGIN DATABASE TYPES-----"; cat packages/db/src/database.types.ts; echo "-----END DATABASE TYPES-----"
-          echo "::endgroup::"
-          git diff --exit-code -- packages/db/src/database.types.ts || {
-            echo "::error::packages/db types are stale — run pnpm db:types and commit"; exit 1; }
+          if ! git diff --exit-code -- packages/db/src/database.types.ts; then
+            echo "::group::Generated packages/db/src/database.types.ts"
+            echo "-----BEGIN DATABASE TYPES-----"; cat packages/db/src/database.types.ts; echo "-----END DATABASE TYPES-----"
+            echo "::endgroup::"
+            echo "::error::packages/db types are stale — run pnpm db:types and commit"; exit 1
+          fi
       - if: always()
         run: pnpm exec supabase stop --no-backup

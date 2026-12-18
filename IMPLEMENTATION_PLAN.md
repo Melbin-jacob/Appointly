@@ -28,8 +28,7 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [x] Supabase auth email templates (token-hash links) — `supabase/templates/`
 - [ ] Phase 1 gate: CI green; user can sign up, create business, land on empty dashboard (web + mobile)
       — needs a real Supabase stack (first CI run + a manual pass on web and an Expo dev build)
-- [ ] Regenerate `packages/db/src/database.types.ts` with `pnpm db:types` (currently hand-written for Phase 1
-      tables/RPCs) and make the CI types-drift step blocking
+- [x] Regenerate `packages/db/src/database.types.ts` with `pnpm db:types` and make the CI types-drift step blocking
 - [ ] Playwright e2e for the Phase 1 flow (signup → Mailpit confirm → onboarding → dashboard) — tracked to Phase 2
 - [ ] Mobile: `expo-doctor` (needs network to the Expo API; not run in the build container)
 

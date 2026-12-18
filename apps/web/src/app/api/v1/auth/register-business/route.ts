@@ -20,7 +20,7 @@ export const POST = withApi({
       p_name: body.businessName,
       p_slug: body.username,
       p_address: body.address,
-      p_phone: body.phone ?? null,
+      p_phone: body.phone ?? '', // SQL maps '' to null (generated types make RPC args non-null)
       p_timezone: body.timezone,
     });
     if (error) throw error;

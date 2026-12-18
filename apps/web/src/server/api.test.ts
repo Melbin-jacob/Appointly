@@ -116,7 +116,7 @@ describe('POST /auth/register-business', () => {
       p_name: "Mike's Luxury",
       p_slug: 'mikes-luxury',
       p_address: '1 King St W',
-      p_phone: null,
+      p_phone: '',
       p_timezone: 'America/Toronto',
     });
   });
