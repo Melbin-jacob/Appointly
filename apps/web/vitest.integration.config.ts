@@ -17,6 +17,9 @@ export default defineConfig({
     include: ['src/**/*.int.test.ts'],
     environment: 'node',
     globalSetup: ['./src/test/integration/global-setup.ts'],
+    // One file at a time: cron jobs (pending holds, reminders, trials) act on the whole database, so a job run
+    // by one file would otherwise claim rows another file is asserting on.
+    fileParallelism: false,
     testTimeout: 20_000,
     hookTimeout: 30_000,
   },
