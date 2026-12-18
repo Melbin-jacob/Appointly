@@ -85,7 +85,7 @@ Example monthly price (30-day month): owner only $30 · owner + 1 staff $45 · o
 **Admin dashboard (owner)**
 - Panels: Dashboard, Calendar, Appointments, Clients, Staff, Services, Reviews, Billing, Settings.
 - Dashboard stat count-up animations; mini month calendar.
-- **Appointments**: tabs incl. Pending Approval, Confirmed, Done/No-show, Declined (web also: Cancelled, Expired; history tabs newest first; booking details in a side drawer with show-up and cancel); New/Edit booking modal with service, staff, date, time picker, notes.
+- **Appointments**: tabs incl. Pending Approval, Confirmed, Done/No-show, Declined (web also: Cancelled, Expired; history tabs newest first; booking details in a side drawer with show-up and cancel); New/Edit booking modal with service, staff, date, time picker, notes (client: search existing or add new; owner bookings are confirmed at once; times = free starts from the availability engine, "· right after a booking" labelled; a time taken meanwhile shows "That time was just taken. Pick another time." and the list reloads).
 - **Pending approval** rows: ✓ accept / ✕ decline; expandable client detail; reliability badge; routing to staff (see 2.3).
 - **Calendar** (Mon–Sat week view): rows per booking slot from the week's widest open-day envelope; each booking shows the **staff member's name chip** (not client name) in that staff member's colour; **two staff in the same slot are shown together**; dashed outline = pending; shaded = shop closed; continuation "↳ Name" cells across a booking's duration.
 - **Staff management**: add/edit/remove staff, **photo upload** (replaces initials circle; resized to 256 px JPEG client-side), role, colour.

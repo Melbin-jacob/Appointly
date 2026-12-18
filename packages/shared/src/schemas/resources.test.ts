@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
   acceptInviteSchema,
+  type BookingForm,
+  bookingFormSchema,
   businessHoursSchema,
   createAppointmentSchema,
   createServiceSchema,
@@ -10,6 +12,8 @@ import {
   publicBookingSchema,
   reliabilityBadge,
   specialDaySchema,
+  toCreateAppointment,
+  toUpdateAppointment,
   updateBusinessSchema,
   updateMyStaffSchema,
   uploadRequestSchema,
@@ -162,5 +166,55 @@ describe('appointments', () => {
     expect(publicBookingSchema.safeParse({ ...booking, consent: { email: false } }).success).toBe(false);
     expect(publicBookingSchema.safeParse({ ...booking, customer: { name: 'Sam L.' } }).success).toBe(false);
     expect(publicBookingSchema.safeParse({ ...booking, verificationToken: '' }).success).toBe(false);
+  });
+});
+
+describe('booking form', () => {
+  const svc = '00000000-0000-4000-8000-0000000000a1';
+  const st = '00000000-0000-4000-8000-0000000000b2';
+  const cust = '00000000-0000-4000-8000-0000000000c3';
+  const base: BookingForm = {
+    clientMode: 'existing',
+    customerId: cust,
+    name: '',
+    phone: '',
+    email: '',
+    serviceId: svc,
+    staffId: st,
+    date: '2026-12-21',
+    start: '2026-12-21T15:00:00.000Z',
+    note: '',
+  };
+
+  it('needs a client, a valid new-client contact and a picked time', () => {
+    expect(bookingFormSchema.safeParse(base).success).toBe(true);
+    const paths = (v: BookingForm) =>
+      (bookingFormSchema.safeParse(v).error?.issues ?? []).map((i) => i.path.join('.'));
+    expect(paths({ ...base, customerId: '' })).toEqual(['customerId']);
+    expect(paths({ ...base, clientMode: 'new' })).toEqual(['name']);
+    expect(paths({ ...base, clientMode: 'new', name: 'Kim', phone: 'abc', email: 'nope' })).toEqual([
+      'phone',
+      'email',
+    ]);
+    expect(paths({ ...base, start: '' })).toEqual(['start']);
+  });
+
+  it('converts to a confirmed create body the API accepts', () => {
+    const existing = toCreateAppointment({ ...base, note: 'Fringe' });
+    expect(createAppointmentSchema.parse(existing)).toMatchObject({
+      customerId: cust,
+      status: 'accepted',
+      note: 'Fringe',
+    });
+    const fresh = toCreateAppointment({ ...base, clientMode: 'new', name: 'Kim', email: 'kim@example.com' });
+    expect(createAppointmentSchema.parse(fresh).customer).toEqual({ name: 'Kim', email: 'kim@example.com' });
+  });
+
+  it('patches only what changed', () => {
+    const current = { start: base.start, staffId: st, serviceId: svc, note: 'Old' };
+    expect(toUpdateAppointment({ ...base, note: 'Old' }, current)).toBeNull();
+    expect(toUpdateAppointment({ ...base, note: '' }, current)).toEqual({ note: null });
+    const later = '2026-12-21T16:00:00.000Z';
+    expect(toUpdateAppointment({ ...base, start: later, note: 'Old' }, current)).toEqual({ start: later });
   });
 });

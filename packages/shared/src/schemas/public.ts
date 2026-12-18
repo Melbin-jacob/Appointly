@@ -89,6 +89,12 @@ export const availabilityQuerySchema = z.object({
 });
 export type AvailabilityQuery = z.infer<typeof availabilityQuerySchema>;
 
+/** GET /availability (members): as the public query, plus the booking being edited, whose own time is free. */
+export const memberAvailabilityQuerySchema = availabilityQuerySchema.extend({
+  ignoreId: uuidSchema.optional(),
+});
+export type MemberAvailabilityQuery = z.infer<typeof memberAvailabilityQuerySchema>;
+
 export const availabilityResponseSchema = z.object({
   date: z.string(),
   status: z.enum(['ok', 'closed', 'staff_off']),

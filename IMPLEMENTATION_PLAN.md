@@ -72,8 +72,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
   Today / Upcoming / Pending tabs with risk badge (mini month calendar moves to the Calendar item)
 - [x] Appointments: tabs (pending, confirmed, done/no-show, declined, expired), detail drawer, risk badge,
       "⏳ Waiting for X" + "Decide myself" (+ Cancelled tab; drawer records/corrects show-up and cancels)
-- [ ] New/Edit booking modal with availability-aware time picker and server-side error mapping (`SLOT_TAKEN`,
-      `SHOP_CLOSED`, `STAFF_OFF`)
+- [x] New/Edit booking modal with availability-aware time picker and server-side error mapping (`SLOT_TAKEN`,
+      `SHOP_CLOSED`, `STAFF_OFF`) (+ `GET /availability` for members; shared `bookingFormSchema`)
 - [ ] Calendar: staff-name chips + colours, same-slot grouping, pending dashed, closed shaded, multi-slot
       continuation, week nav, Sunday/any open day; mini month calendar (PRD §2.1 dashboard)
 - [ ] Clients list/detail (history, reliability, notes, tags, block)
@@ -101,8 +101,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [ ] Navigation (expo-router): role-based tabs (owner vs staff)
 - [ ] Shared API client + query hooks from `packages/shared`; offline-tolerant caching (persisted queries; never
       silently queue decision/show-up mutations offline)
-- [ ] Owner screens: Dashboard, Appointments, Calendar, Clients, Staff (+invite), Services, Settings/hours, Billing
-      status, Notifications
+- [ ] Owner screens: Dashboard, Appointments (+ New/Edit booking with `bookingFormSchema` and `GET /availability`),
+      Calendar, Clients, Staff (+invite), Services, Settings/hours, Billing status, Notifications
 - [ ] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile +
       photo picker/resize
 - [ ] Join flow via deep link `<scheme>://join/<token>` / universal link

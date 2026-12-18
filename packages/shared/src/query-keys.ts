@@ -4,6 +4,11 @@ export const queryKeys = {
   business: (businessId: string) => ['business', businessId] as const,
   appointments: (businessId: string, filters?: Record<string, unknown>) =>
     ['business', businessId, 'appointments', filters ?? {}] as const,
+  /** Free times for the booking form; under `appointments`, so booking changes refresh them. */
+  freeTimes: (businessId: string, q: Record<string, unknown>) =>
+    ['business', businessId, 'appointments', { freeTimes: q }] as const,
+  clients: (businessId: string, filters?: Record<string, unknown>) =>
+    ['business', businessId, 'clients', filters ?? {}] as const,
   staff: (businessId: string) => ['business', businessId, 'staff'] as const,
   services: (businessId: string) => ['business', businessId, 'services'] as const,
   businessHours: (businessId: string) => ['business', businessId, 'hours'] as const,

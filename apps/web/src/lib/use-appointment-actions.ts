@@ -1,12 +1,17 @@
 'use client';
 
-import { type Appointment, queryKeys } from '@appointly/shared';
+import {
+  type Appointment,
+  type CreateAppointmentInput,
+  queryKeys,
+  type UpdateAppointmentInput,
+} from '@appointly/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { api } from './api-client';
 
 /**
- * Decision / cancel / show-up mutations for one booking. Not optimistic (the server can refuse with
+ * Create / edit / decision / cancel / show-up mutations for one booking. Not optimistic (the server can refuse with
  * CONFLICT, e.g. a lapsed hold), so there is nothing to roll back; on success every appointment list and
  * analytics range of the business is refetched and `onDone` gets the updated booking.
  */
@@ -17,6 +22,7 @@ export function useAppointmentActions(businessId: string, onDone?: (appt: Appoin
     await Promise.all([
       qc.invalidateQueries({ queryKey: queryKeys.appointments(businessId) }),
       qc.invalidateQueries({ queryKey: queryKeys.analyticsAll(businessId) }),
+      qc.invalidateQueries({ queryKey: queryKeys.clients(businessId) }),
     ]);
   };
 
@@ -43,5 +49,14 @@ export function useAppointmentActions(businessId: string, onDone?: (appt: Appoin
       api.call('appointments.showUp', { params: { id }, body: { showed }, businessId }),
     onSuccess: settle,
   });
-  return { decide, cancel, showUp };
+  const create = useMutation({
+    mutationFn: (body: CreateAppointmentInput) => api.call('appointments.create', { body, businessId }),
+    onSuccess: settle,
+  });
+  const update = useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: UpdateAppointmentInput }) =>
+      api.call('appointments.update', { params: { id }, body: patch, businessId }),
+    onSuccess: settle,
+  });
+  return { decide, cancel, showUp, create, update };
 }

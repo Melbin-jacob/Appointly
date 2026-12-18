@@ -39,6 +39,7 @@ import {
   invitesResponseSchema,
   listAppointmentsQuerySchema,
   listClientsQuerySchema,
+  memberAvailabilityQuerySchema,
   meResponseSchema,
   notificationsPageSchema,
   notificationsQuerySchema,
@@ -447,6 +448,14 @@ export const ENDPOINTS = defineEndpoints({
     params: idParams,
     response: noContent,
     status: 204,
+  },
+  'availability.get': {
+    method: 'GET',
+    path: '/availability',
+    auth: 'member',
+    roles: ['owner', 'staff'],
+    query: memberAvailabilityQuerySchema,
+    response: availabilityResponseSchema,
   },
   'public.availability': {
     method: 'GET',

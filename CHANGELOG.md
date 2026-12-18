@@ -4,6 +4,12 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- New / Edit booking modal (web): find an existing client or add a new one, service, team member (only those
+  offering it), date and a free time from the availability engine ("· right after a booking" labelled; closed
+  day, day off and no-free-times messages). Taken / closed / off / outside-hours answers from the server land
+  on the time field and the times reload. Edit from the booking drawer; the booking's own time stays offered.
+  New `GET /availability` (members) and shared `bookingFormSchema` + `toCreateAppointment` /
+  `toUpdateAppointment` for web and mobile.
 - Web Appointments screen (`/admin/appointments`): Pending / Confirmed / Done / Declined / Cancelled / Expired
   tabs with "Load more", the ≥ 2 no-show risk badge, pending routing ("⏳ Waiting for <Name>" + "Decide myself"
   when the staff member has a login, ✓ Accept / ✕ Decline otherwise, escalation and lapsed-hold notes), and a

@@ -10,6 +10,7 @@ const cancel = await import('@/app/api/v1/appointments/[id]/cancel/route');
 const showUp = await import('@/app/api/v1/appointments/[id]/show-up/route');
 const pendingMine = await import('@/app/api/v1/appointments/pending/mine/route');
 const showUpDue = await import('@/app/api/v1/appointments/showup-due/route');
+const availability = await import('@/app/api/v1/availability/route');
 
 const TZ = 'America/Toronto';
 
@@ -46,6 +47,7 @@ let customerId: string;
 const MON = nextDate(0);
 const TUE = nextDate(1);
 const SUN = nextDate(6);
+const THU = nextDate(3);
 
 beforeAll(async () => {
   shop = await createShop(); // default hours Mon–Sat 9:00–18:00, Sun closed
@@ -344,5 +346,42 @@ describe('show-up', () => {
 
     const after = await call<{ items: { id: string }[] }>(showUpDue.GET, 'GET', '', { as: devon.user });
     expect(after.body.items.map((i) => i.id)).not.toContain(id);
+  });
+});
+
+describe('member availability', () => {
+  type Slots = { status: string; slots: { start: string; staffId: string }[] } & ErrorBody;
+  const free = (as: TestUser, qs: string) =>
+    call<Slots>(availability.GET, 'GET', `/api/v1/availability?serviceId=${serviceId}&date=${THU}${qs}`, {
+      as,
+    });
+
+  it('lists free times, frees the edited booking’s own slot, and keeps staff to their own column', async () => {
+    const b = await book(devon.staffId, at(THU, 600));
+    expect(b.status).toBe(201);
+    const ten = Date.parse(at(THU, 600));
+    const has10 = (r: Slots) => r.slots.some((x) => Date.parse(x.start) === ten);
+
+    const owner = await free(shop.owner, `&staffId=${devon.staffId}`);
+    expect(owner.status).toBe(200);
+    expect(owner.body.status).toBe('ok');
+    expect(has10(owner.body)).toBe(false);
+    expect(owner.body.slots.length).toBeGreaterThan(0);
+
+    const editing = await free(shop.owner, `&staffId=${devon.staffId}&ignoreId=${b.body.appointment.id}`);
+    expect(has10(editing.body)).toBe(true);
+
+    const sunday = await call<Slots>(
+      availability.GET,
+      'GET',
+      `/api/v1/availability?serviceId=${serviceId}&date=${SUN}&staffId=${devon.staffId}`,
+      { as: shop.owner },
+    );
+    expect(sunday.body.status).toBe('closed');
+
+    const mine = await free(aisha.user, '');
+    expect(mine.status).toBe(200);
+    expect(mine.body.slots.every((x) => x.staffId === aisha.staffId)).toBe(true);
+    expect((await free(aisha.user, `&staffId=${devon.staffId}`)).status).toBe(403);
   });
 });

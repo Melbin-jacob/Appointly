@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import {
+  calendarDateSchema,
   emailSchema,
   isoDateTimeSchema,
   optionalText,
@@ -125,6 +126,76 @@ export const updateAppointmentSchema = z
   .partial()
   .refine((v) => Object.keys(v).length > 0, { error: 'Nothing to update' });
 export type UpdateAppointmentInput = z.infer<typeof updateAppointmentSchema>;
+
+/**
+ * The New / Edit booking form (web modal, mobile screen). Plain strings so inputs bind directly; `start` is an
+ * ISO instant picked from the availability list. Convert with `toCreateAppointment` / `toUpdateAppointment`;
+ * the API re-validates with its own schemas.
+ */
+export const bookingFormSchema = z
+  .object({
+    clientMode: z.enum(['existing', 'new']),
+    customerId: z.string(),
+    name: z.string().trim().max(100),
+    phone: z.string().trim(),
+    email: z.string().trim(),
+    serviceId: uuidSchema,
+    staffId: uuidSchema,
+    date: calendarDateSchema,
+    start: z.string(),
+    note: z.string().trim().max(1000),
+  })
+  .superRefine((v, ctx) => {
+    if (v.clientMode === 'existing' && !uuidSchema.safeParse(v.customerId).success) {
+      ctx.addIssue({ code: 'custom', path: ['customerId'], message: 'Choose a client' });
+    }
+    if (v.clientMode === 'new') {
+      if (!v.name) ctx.addIssue({ code: 'custom', path: ['name'], message: "Enter the client's name" });
+      if (v.phone && !phoneSchema.safeParse(v.phone).success) {
+        ctx.addIssue({ code: 'custom', path: ['phone'], message: 'Enter a valid phone number' });
+      }
+      if (v.email && !emailSchema.safeParse(v.email).success) {
+        ctx.addIssue({ code: 'custom', path: ['email'], message: 'Enter a valid email address' });
+      }
+    }
+    if (!isoDateTimeSchema.safeParse(v.start).success) {
+      ctx.addIssue({ code: 'custom', path: ['start'], message: 'Pick a time' });
+    }
+  });
+export type BookingForm = z.infer<typeof bookingFormSchema>;
+
+/** New booking by the owner: confirmed straight away (the owner is the one deciding). */
+export function toCreateAppointment(v: BookingForm): CreateAppointmentInput {
+  return {
+    ...(v.clientMode === 'existing'
+      ? { customerId: v.customerId }
+      : {
+          customer: {
+            name: v.name,
+            ...(v.phone ? { phone: v.phone } : {}),
+            ...(v.email ? { email: v.email } : {}),
+          },
+        }),
+    staffId: v.staffId,
+    serviceId: v.serviceId,
+    start: v.start,
+    status: 'accepted',
+    ...(v.note ? { note: v.note } : {}),
+  };
+}
+
+/** Only what changed (null clears the note); `null` when nothing did. */
+export function toUpdateAppointment(
+  v: BookingForm,
+  current: Pick<Appointment, 'start' | 'staffId' | 'serviceId' | 'note'>,
+): UpdateAppointmentInput | null {
+  const patch: { start?: string; staffId?: string; serviceId?: string; note?: string | null } = {};
+  if (Date.parse(v.start) !== Date.parse(current.start)) patch.start = v.start;
+  if (v.staffId !== current.staffId) patch.staffId = v.staffId;
+  if (v.serviceId !== current.serviceId) patch.serviceId = v.serviceId;
+  if (v.note !== (current.note ?? '')) patch.note = v.note || null;
+  return Object.keys(patch).length ? patch : null;
+}
 
 export const decisionSchema = z.object({ accepted: z.boolean(), note: optionalText(500) });
 export type DecisionInput = z.infer<typeof decisionSchema>;
