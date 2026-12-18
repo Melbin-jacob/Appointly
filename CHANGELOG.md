@@ -4,6 +4,9 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Concurrency tests (parallel public/owner bookings, idempotent retries, reschedules, decisions). Fixes found:
+  per-staff advisory lock so racing writes get `SLOT_TAKEN` instead of a deadlock 500; parallel retries with
+  one Idempotency-Key now replay instead of returning `SLOT_TAKEN`; deadlock/serialization errors map to 409.
 - Public booking API (write side): email one-time codes with Turnstile (D-14), verified pending bookings with
   Idempotency-Key replay, manage link (view / cancel, late-cancel rule), waitlist and reviews. Writes run through
   `service_role`-only SECURITY DEFINER functions; codes and link tokens are stored as HMAC hashes.

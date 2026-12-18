@@ -254,7 +254,10 @@ All tables in `public`, RLS enabled on every table. Private helpers in schema `a
 - `staff_invites` (token_hash, business_id, name, email, status, expires_at, …)
 - `customers` (business_id, name, email, phone; unique (business_id, lower(email)))
 - `appointments` (business_id, customer_id, staff_id, service_id, starts_at, ends_at, status, hold_expires_at,
-  decided_by/at, decision_note, price (snapshot), show_up_*, showup_prompted_at, reminder_sent, manage_token_hash, …) + `EXCLUDE no_double_booking`
+  decided_by/at, decision_note, price (snapshot), show_up_*, showup_prompted_at, reminder_sent, manage_token_hash, …) + `EXCLUDE no_double_booking`.
+  Trigger `appointments_lock_schedule` takes a per-staff advisory lock before any write that claims time, so
+  racing writers queue and the loser fails the EXCLUDE check (`SLOT_TAKEN`) instead of deadlocking. Parallel
+  retries with one `Idempotency-Key` replay the winner's booking. Covered by `concurrency.int.test.ts`
 - `client_reliability`, `client_notes`, `client_tags`, `blocked_clients`, `reviews`, `waitlist`
 - `cancellation_policies`, `subscriptions`, `stripe_events`, `notifications`, `push_tokens`, `sms_audit`
 

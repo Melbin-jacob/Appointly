@@ -49,7 +49,7 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [x] Calendar + analytics endpoints
 - [x] Public endpoints: business profile, availability, booking (idempotent), cancel-by-token, waitlist, review
       (+ D-14 email code verification; booking notifications land with the notifications service)
-- [ ] Concurrency test: parallel requests/accepts of overlapping bookings → exactly one succeeds, other `SLOT_TAKEN`
+- [x] Concurrency test: parallel requests/accepts of overlapping bookings → exactly one succeeds, other `SLOT_TAKEN`
 - [ ] Notifications service: email (Resend templates), push (Expo, receipts + dead-token pruning), SMS gate
       (`sms_enabled`) + `notifications` rows
 - [ ] Cron routes (`GET /api/cron/*`: reminders, showup-prompts, pending-holds, trial-expiry, expire-invites)

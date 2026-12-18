@@ -1,6 +1,6 @@
 -- Double-booking guard (EXCLUDE no_double_booking) and D-02 pending holds.
 begin;
-select plan(8);
+select plan(9);
 
 insert into auth.users (id, email, email_confirmed_at) values ('eeeeeeee-0000-4000-8000-000000000001', 'o@test.dev', now());
 insert into public.businesses (id, owner_id, name, slug, address)
@@ -61,5 +61,7 @@ select throws_ok($$ insert into public.appointments (business_id, customer_id, s
           'eeeeeeee-3333-4000-8000-000000000001', now() + interval '1 day', now() + interval '1 day') $$,
   '23514', null, 'zero-length bookings are rejected');
 
+select has_trigger('public', 'appointments', 'appointments_lock_schedule',
+  'writes that claim staff time are serialised per staff member (no EXCLUDE deadlocks)');
 select * from finish();
 rollback;

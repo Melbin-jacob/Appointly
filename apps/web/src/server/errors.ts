@@ -29,6 +29,8 @@ export function fromDbError(e: unknown): ApiError {
     case '23P01':
       return new ApiError('SLOT_TAKEN');
     case '23505':
+    case '40P01': // deadlock: a concurrent write won; the client may retry (not a server fault)
+    case '40001': // serialization failure: same
       return new ApiError('CONFLICT');
     case '23503':
     case '23514':
