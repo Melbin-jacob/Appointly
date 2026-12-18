@@ -36,7 +36,7 @@ export function OnboardingForm() {
   const mutation = useMutation({
     mutationFn: (values: RegisterBusinessInput) => api.call('auth.registerBusiness', { body: values }),
     onSuccess: () => {
-      router.replace('/admin');
+      router.replace('/admin/setup');
       router.refresh();
     },
     onError: (e) => {

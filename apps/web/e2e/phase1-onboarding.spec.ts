@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import { linkFromEmail, uniqueEmail } from './mailpit';
 
 /** Phase 1 gate: a new owner signs up, confirms by email, creates a business and lands on the dashboard. */
-test('owner signs up, confirms email, creates a business and sees the empty dashboard', async ({ page }) => {
+test('owner signs up, confirms email, creates a business and reaches the dashboard', async ({ page }) => {
   const email = uniqueEmail('owner');
   const slug = `e2e-${Math.random().toString(36).slice(2, 10)}`;
 
@@ -28,10 +28,13 @@ test('owner signs up, confirms email, creates a business and sees the empty dash
   await page.getByLabel(en.onboarding.address).fill('1 Test St, Toronto');
   await page.getByRole('button', { name: en.onboarding.cta }).click();
 
-  await expect(page).toHaveURL(/\/admin/);
+  // New businesses land on the setup wizard; it can be left for later.
+  await expect(page).toHaveURL(/\/admin\/setup\/hours/);
+  await page.getByRole('link', { name: en.setup.skipAll }).click();
   await expect(page.getByRole('heading', { name: en.dashboard.title, exact: true })).toBeVisible();
   await expect(page.getByText('E2E Barbers')).toBeVisible();
   await expect(page.getByText(/Free trial ends/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: en.setup.dashboardCard.title })).toBeVisible();
 
   // Signing out ends the session.
   await page.getByRole('button', { name: en.auth.signOut }).click();

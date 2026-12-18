@@ -6,4 +6,6 @@ export const queryKeys = {
     ['business', businessId, 'appointments', filters ?? {}] as const,
   staff: (businessId: string) => ['business', businessId, 'staff'] as const,
   services: (businessId: string) => ['business', businessId, 'services'] as const,
+  businessHours: (businessId: string) => ['business', businessId, 'hours'] as const,
+  invites: (businessId: string) => ['business', businessId, 'invites'] as const,
 } as const;

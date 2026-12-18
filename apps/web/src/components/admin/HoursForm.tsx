@@ -1,0 +1,112 @@
+'use client';
+
+import { type BusinessHours, businessHoursSchema, SLOT_MINUTES } from '@appointly/shared';
+import { en, format } from '@appointly/shared/copy';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+
+import { Button } from '@/components/ui/button';
+import { SelectField } from '@/components/ui/SelectField';
+import { minToTimeInput, timeInputToMin } from '@/lib/time-input';
+
+/**
+ * Weekly opening hours + slot length (PUT /business/hours). Used by setup and, later, Settings.
+ * Weekday 0 = Monday … 6 = Sunday.
+ */
+export function HoursForm({
+  initial,
+  submitLabel,
+  pending,
+  onSubmit,
+}: {
+  initial: BusinessHours;
+  submitLabel: string;
+  pending: boolean;
+  onSubmit: (v: BusinessHours) => void;
+}) {
+  const { control, register, handleSubmit, formState } = useForm<BusinessHours>({
+    resolver: zodResolver(businessHoursSchema),
+    defaultValues: { ...initial, weekdays: [...initial.weekdays].sort((a, b) => a.weekday - b.weekday) },
+  });
+  const days = useWatch({ control, name: 'weekdays' });
+  const slot = useWatch({ control, name: 'slotMinutes' });
+
+  return (
+    <form
+      noValidate
+      className="flex flex-col gap-6"
+      onSubmit={(e) => {
+        void handleSubmit(onSubmit)(e);
+      }}
+    >
+      <ul className="flex flex-col gap-2">
+        {days.map((d, i) => {
+          const dayName = en.weekdayNames[d.weekday] ?? '';
+          const err = formState.errors.weekdays?.[i];
+          const msg = err?.message ?? err?.closeMin?.message ?? err?.openMin?.message ?? err?.root?.message;
+          return (
+            <li
+              key={d.weekday}
+              className="rounded-control border-border bg-card flex flex-wrap items-center gap-x-4 gap-y-2 border p-3"
+            >
+              <label className="flex min-h-11 min-w-36 flex-1 cursor-pointer items-center gap-3 font-medium">
+                <input
+                  type="checkbox"
+                  className="accent-gold size-5"
+                  aria-label={format(en.setup.hours.openOn, { day: dayName })}
+                  {...register(`weekdays.${i}.isOpen`)}
+                />
+                <span>{dayName}</span>
+              </label>
+              {d.isOpen ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  {(['openMin', 'closeMin'] as const).map((field) => (
+                    <Controller
+                      key={field}
+                      control={control}
+                      name={`weekdays.${i}.${field}`}
+                      render={({ field: f }) => (
+                        <input
+                          type="time"
+                          step={300}
+                          aria-label={`${dayName} ${field === 'openMin' ? en.setup.hours.opens : en.setup.hours.closes}`}
+                          value={Number.isNaN(f.value) ? '' : minToTimeInput(f.value)}
+                          onChange={(e) => {
+                            f.onChange(timeInputToMin(e.target.value));
+                          }}
+                          onBlur={f.onBlur}
+                          aria-invalid={msg ? true : undefined}
+                          className="rounded-control border-border bg-paper text-ink aria-invalid:border-rose min-h-11 border px-2"
+                        />
+                      )}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <span className="text-ink-3">{en.setup.hours.closed}</span>
+              )}
+              {msg ? (
+                <p role="alert" className="text-rose w-full text-sm">
+                  {msg}
+                </p>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+      <div className="max-w-xs">
+        <SelectField
+          label={en.setup.hours.slotLength}
+          hint={format(en.setup.hours.slotHint, { n: slot })}
+          options={SLOT_MINUTES.map((n) => ({ value: n, label: format(en.setup.hours.slotOption, { n }) }))}
+          {...register('slotMinutes', { valueAsNumber: true })}
+        />
+      </div>
+      <div>
+        <Button type="submit" disabled={pending}>
+          {pending ? en.common.loading : submitLabel}
+        </Button>
+      </div>
+    </form>
+  );
+}

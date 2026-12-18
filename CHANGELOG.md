@@ -4,6 +4,9 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Web onboarding wizard (`/admin/setup`): opening hours + slot length, services, team (listed members or email
+  invite with a copyable link), booking link + QR code (on screen and as a printable SVG). New businesses start
+  there; the dashboard shows "Finish setting up" until the shop has a service and a team member.
 - Web admin shell: dark sidebar with main navigation, top bar (business, sign out), off-canvas drawer at ≤ 680 px
   (native modal dialog: focus trap, Esc, focus return), System/Light/Dark theme applied before first paint,
   skip link, logical properties so it mirrors under `dir="rtl"`.

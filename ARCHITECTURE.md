@@ -269,6 +269,9 @@ Web admin UI: every `/admin` page renders inside `app/admin/layout.tsx` (auth + 
 `components/shell/AdminShell`). Client screens get the active business from `useActiveBusiness()` and pass its
 `businessId` to every `api.call` (sent as `X-Business-Id`; D-01: first membership in the MVP). Theme preference is
 UI-only (`localStorage`, applied before paint by `public/theme-init.js`); server data never goes there.
+Setup wizard: `/admin/setup/{hours,services,team,share}` reuse the same API calls as the later Settings / Services /
+Staff pages. The booking-link QR is rendered server-side from a module matrix (`lib/qr.ts`, `uqr`, no innerHTML) and
+offered as a download at `GET /admin/setup/qr` (session cookie, SVG).
 
 ## 5. Data model (baseline, Phase 1)
 All tables in `public`, RLS enabled on every table. Private helpers in schema `app_private` (not exposed).
