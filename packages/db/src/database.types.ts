@@ -1268,6 +1268,18 @@ export type Database = {
         };
       };
       check_email_verification: { Args: { p_code_hash: string; p_email: string }; Returns: Json };
+      claim_due_reminders: {
+        Args: { p_limit?: number };
+        Returns: {
+          appointment_id: string;
+        }[];
+      };
+      claim_showup_prompts: {
+        Args: { p_limit?: number };
+        Returns: {
+          appointment_id: string;
+        }[];
+      };
       create_appointment: {
         Args: {
           p_business_id: string;
@@ -1404,6 +1416,15 @@ export type Database = {
         }[];
       };
       expire_staff_invites: { Args: Record<PropertyKey, never>; Returns: number };
+      expire_trials: {
+        Args: { p_limit?: number };
+        Returns: {
+          business_id: string;
+          name: string;
+          owner_email: string;
+          owner_id: string;
+        }[];
+      };
       my_memberships: {
         Args: Record<PropertyKey, never>;
         Returns: {

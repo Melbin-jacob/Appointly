@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { en, format } from '@appointly/shared';
+import { BRAND, en, format } from '@appointly/shared';
 import { after } from 'next/server';
 
 import { sendEmail } from '../email';
@@ -24,6 +24,7 @@ import { formatWhen, renderEmail } from './templates';
  * | cancelled_by_customer | —                   | assigned staff (owner if no account)                |
  * | expired               | email               | assigned staff (owner if no account)                |
  * | escalated             | —                   | owner                                               |
+ * | showup_prompt         | —                   | assigned staff (owner if no account)                |
  * | reminder              | email + SMS*        | —                                                   |
  *
  * *SMS only when the business has the add-on, the customer consented and the number is E.164.
@@ -38,6 +39,7 @@ export type AppointmentEvent =
   | 'cancelled_by_customer'
   | 'expired'
   | 'escalated'
+  | 'showup_prompt'
   | 'reminder';
 
 const SELECT =
@@ -158,11 +160,54 @@ export async function notifyAppointment(
     case 'escalated':
       inbox([b.owner_id], s.escalatedTitle, s.escalatedBody);
       break;
+    case 'showup_prompt':
+      inbox([assignee], s.showupTitle, s.showupBody);
+      break;
     case 'reminder':
       email(c.reminderSubject, c.reminderBody);
       sms(en.notify.sms.reminder);
       break;
   }
+  await Promise.allSettled(tasks);
+}
+
+/** Trial ended (cron `trial-expiry`): owner email + in-app row + push, once per business. */
+export async function notifyTrialEnded(
+  t: { businessId: string; name: string; ownerId: string; ownerEmail: string | null },
+  db: Db = createAdminClient(),
+): Promise<void> {
+  if (!(await claim(db, `trial_ended:${t.businessId}`, t.businessId))) return;
+  const o = en.notify.owner;
+  const values = {
+    business: t.name,
+    product: BRAND.name,
+    link: new URL('/admin/billing', serverEnv().NEXT_PUBLIC_APP_URL).toString(),
+  };
+  const title = format(o.trialEndedTitle, values);
+  const body = format(o.trialEndedBody, values);
+  const tasks: Promise<unknown>[] = [];
+  if (t.ownerEmail) {
+    tasks.push(
+      sendEmail({
+        to: t.ownerEmail,
+        ...renderEmail(o.trialEndedSubject, o.trialEndedEmail, values),
+        kind: 'trial-ended',
+      }),
+    );
+  }
+  tasks.push(
+    (async () => {
+      const { error } = await db.from('notifications').insert({
+        business_id: t.businessId,
+        recipient_user_id: t.ownerId,
+        kind: 'trial_ended',
+        title,
+        body,
+      });
+      if (error) log('error', 'notification row insert failed', { kind: 'trial_ended', code: error.code });
+      await sendPush([t.ownerId], { title, body, data: { kind: 'trial_ended' } }, db);
+    })(),
+  );
   await Promise.allSettled(tasks);
 }
 

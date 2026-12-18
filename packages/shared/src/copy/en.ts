@@ -107,10 +107,17 @@ export const en = {
       expiredSubject: 'Your request to {business} has expired',
       expiredBody:
         "Hi {name},\n\n{business} didn't answer your request for {service} on {when} in time, so the time has been released. Sorry about that.\n\nYou can pick another time: {bookLink}",
-      reminderSubject: 'Reminder: {service} at {business} tomorrow',
+      reminderSubject: 'Reminder: {service} at {business}, {when}',
       reminderBody:
         'Hi {name},\n\nSee you soon: {service} with {staff} on {when} at {business}, {address}.\n\nView or cancel: {link}',
       noteLine: '\n\nNote from {business}: {note}',
+    },
+    owner: {
+      trialEndedTitle: 'Your free trial has ended',
+      trialEndedBody: 'Online booking for {business} is paused. Choose a plan to turn it back on.',
+      trialEndedSubject: 'Your {product} trial for {business} has ended',
+      trialEndedEmail:
+        'Hi,\n\nThe free trial for {business} has ended, so your booking page is no longer taking new requests. Your data is safe.\n\nChoose a plan to turn bookings back on: {link}',
     },
     sms: {
       accepted: '{business}: confirmed {service} {when}. Manage: {link}',
@@ -127,6 +134,8 @@ export const en = {
       expiredBody: 'No answer in time: {customer} · {service} · {when}',
       escalatedTitle: 'Request waiting 12 h',
       escalatedBody: '{staff} has not answered {customer} · {service} · {when}',
+      showupTitle: 'Did {customer} show up?',
+      showupBody: '{service} · {when}. Tap to answer.',
     },
   },
 } as const;

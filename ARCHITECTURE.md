@@ -210,15 +210,19 @@ Staff see only clients they have served (RLS); `isBlocked` / `blockedReason` are
 | Method & path | Auth | Notes |
 |---|---|---|
 | GET `/platform/businesses` · PATCH `/platform/businesses/:id/sms` `{enabled,note}` | A | writes `sms_audit` |
-| GET `/api/cron/reminders` | C | hourly; 24h reminders for accepted, `reminder_sent=false` |
-| GET `/api/cron/trial-expiry` | C | daily; sets `restricted`, emails/pushes |
-| GET `/api/cron/showup-prompts` | C | every 5 min; push to staff for unanswered appointments; sets `showup_prompted_at` |
+| GET `/api/cron/reminders` | C | hourly (`:07`); accepted bookings starting in 1–24 h, `reminder_sent=false` → customer email (+ SMS gate). `claim_due_reminders()`; rescheduling clears the flag |
+| GET `/api/cron/trial-expiry` | C | daily (09:17 UTC); `expire_trials()`: ended `trialing` → `restricted` (no online bookings) → owner email + in-app row + push, once |
+| GET `/api/cron/showup-prompts` | C | every 5 min; `claim_showup_prompts()`: accepted, started ≥ 5 min and < 24 h ago, unanswered → sets `showup_prompted_at` → assigned staff (owner if no account) row + push |
 | GET `/api/cron/pending-holds` | C | every 5 min; owner escalation at 12 h, expiry at `hold_expires_at` (D-02) — `runPendingHolds()` (≤5 batches × 200 per RPC per run) |
-| GET `/api/cron/expire-invites` | C | daily (`expire_staff_invites()` RPC) |
+| GET `/api/cron/expire-invites` | C | daily (09:27 UTC; `expire_staff_invites()` RPC) |
+| GET `/api/cron/push-receipts` | C | hourly (`:37`); Expo receipts for tickets ≥ 15 min old (≤ 5 × 1000), prunes `DeviceNotRegistered` tokens |
 
 Cron routes live **outside** `/api/v1`, accept `GET` only, reject any request without
-`Authorization: Bearer $CRON_SECRET` (constant-time compare), are idempotent (safe to run twice), set a short
-`maxDuration`, and process in batches.
+`Authorization: Bearer $CRON_SECRET` (constant-time compare; `401`, or `503` when the secret is not configured),
+are idempotent (safe to run twice), set `maxDuration = 60`, and process in batches. Each job claims rows in SQL
+(flag set in the same statement, `skip locked`) before notifying, so overlapping runs never double-send.
+Wrapper: `server/cron.ts` (`withCron`); jobs: `server/jobs/`. Schedules: `apps/web/vercel.json` (functions in
+`yul1`, D-13). Response: `{ job, ms, …counts, more }` (`more` = batch cap hit, next run continues).
 
 ### 3.10 Realtime channels (Supabase)
 `appointments` filtered by `business_id` (owner) or `staff_id` (staff) → clients invalidate queries;

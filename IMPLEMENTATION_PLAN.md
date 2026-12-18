@@ -53,7 +53,7 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [x] Notifications service: email (Resend templates), push (Expo, receipts + dead-token pruning), SMS gate
       (`sms_enabled`) + `notifications` rows. Tracked gaps: customer messages localised with the i18n item;
       reschedule notice to the customer; `checkPushReceipts` runs from the cron item
-- [ ] Cron routes (`GET /api/cron/*`: reminders, showup-prompts, pending-holds, trial-expiry, expire-invites,
+- [x] Cron routes (`GET /api/cron/*`: reminders, showup-prompts, pending-holds, trial-expiry, expire-invites,
       push-receipts)
       secured by `CRON_SECRET`, idempotent, batched
 - [ ] Rate limiting (Upstash) + input size limits on public routes

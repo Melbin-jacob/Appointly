@@ -27,7 +27,7 @@ secret in our env.
 | `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO` | server | Phase 2. Blank = emails are skipped and logged (local dev/tests); invites still return a copyable link |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | server | optional; blank disables SMS globally. Even when set, a text goes out only if the platform admin enabled SMS for the business, the customer consented and the number is E.164 |
 | `EXPO_ACCESS_TOKEN` | server | Expo push (enhanced security); optional — push works without it unless enhanced security is on in Expo |
-| `CRON_SECRET` | server | random ≥32 bytes; Vercel Cron sends it as `Authorization: Bearer` |
+| `CRON_SECRET` | server | random ≥32 bytes (`openssl rand -hex 32`); Vercel Cron sends it as `Authorization: Bearer`. Cron routes answer `503` without it |
 | `INVITE_TOKEN_PEPPER` | server | HMAC key for invite tokens, booking manage links, email codes and verification tokens (`openssl rand -hex 32`). **Required** for invite and public booking endpoints (`503` without it). Rotating it invalidates every outstanding link |
 | `INVITE_TTL_DAYS` | server | `14` |
 | `TURNSTILE_SECRET_KEY` | server | Cloudflare Turnstile secret for `POST /public/verify/start`. Blank = check skipped, except when `VERCEL_ENV=production` (then `503`) |
@@ -72,10 +72,11 @@ Brand values (product name, domain, bundle id, scheme, support emails) are **not
 - [ ] Import repo; root `apps/web`; framework Next.js; Node 24; function region `yul1` (Montréal).
 - [ ] Add env (web + server rows above) to Preview and Production separately.
 - [ ] Domains: apex, `www`.
-- [ ] `apps/web/vercel.json` crons (all `GET`, Vercel adds `Authorization: Bearer $CRON_SECRET`):
-      `/api/cron/reminders` hourly · `/api/cron/showup-prompts` `*/5 * * * *` · `/api/cron/pending-holds`
-      `*/5 * * * *` · `/api/cron/trial-expiry` daily · `/api/cron/expire-invites` daily. Check Vercel's current
-      plan limits before relying on sub-daily crons.
+- [ ] Set `CRON_SECRET` in Production (cron routes answer `503` without it). Schedules are committed in
+      `apps/web/vercel.json` (all `GET`, Vercel adds `Authorization: Bearer $CRON_SECRET`; crons run on
+      Production deployments only): `pending-holds` and `showup-prompts` every 5 min · `reminders` and
+      `push-receipts` hourly · `trial-expiry` and `expire-invites` daily. Check Vercel's current plan limits
+      before relying on sub-daily crons. Manual run: `curl -H "Authorization: Bearer $CRON_SECRET" https://<domain>/api/cron/<job>`.
 
 ### 2.3 Stripe (payments)
 - [ ] Account: Canada, CAD; enable Stripe Tax.
@@ -87,7 +88,7 @@ Brand values (product name, domain, bundle id, scheme, support emails) are **not
 - [ ] Live keys only after legal text matches pricing.
 
 ### 2.4 Resend (email)
-- [ ] Add domain, SPF/DKIM/DMARC, verify. API key. Templates in `apps/web/emails` (react-email).
+- [ ] Add domain, SPF/DKIM/DMARC, verify. API key. Templates: copy in `packages/shared/src/copy`, rendered by `apps/web/src/server/notify/templates.ts`.
 - [ ] Deliverability (mail-tester ≥ 9/10): invite, booking received, accepted, declined, 24h reminder, trial expiry,
       booking verification code.
 

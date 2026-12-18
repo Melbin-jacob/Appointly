@@ -4,6 +4,9 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Cron routes (`GET /api/cron/*`, `CRON_SECRET` bearer): pending-holds, show-up prompts, 24 h reminders,
+  trial expiry (owner told), invite expiry, push receipts; claimed in SQL so reruns never double-send.
+  Schedules in `apps/web/vercel.json`.
 - Notifications service: branded HTML + text emails to customers (request received, confirmed, declined,
   cancelled, expired, reminder), in-app rows + Expo push to the assigned staff member (owner if no account;
   escalations to the owner), opt-in SMS gate, once-per-event dedupe, push receipt checks with dead-token pruning.

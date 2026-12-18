@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["yul1"],
+  "crons": [
+    { "path": "/api/cron/pending-holds", "schedule": "*/5 * * * *" },
+    { "path": "/api/cron/showup-prompts", "schedule": "*/5 * * * *" },
+    { "path": "/api/cron/reminders", "schedule": "7 * * * *" },
+    { "path": "/api/cron/push-receipts", "schedule": "37 * * * *" },
+    { "path": "/api/cron/trial-expiry", "schedule": "17 9 * * *" },
+    { "path": "/api/cron/expire-invites", "schedule": "27 9 * * *" }
+  ]
+}
