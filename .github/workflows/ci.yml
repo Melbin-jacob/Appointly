@@ -94,6 +94,9 @@ jobs:
         continue-on-error: true
         run: |
           pnpm db:types
+          echo "::group::Generated packages/db/src/database.types.ts"
+          echo "-----BEGIN DATABASE TYPES-----"; cat packages/db/src/database.types.ts; echo "-----END DATABASE TYPES-----"
+          echo "::endgroup::"
           git diff --exit-code -- packages/db/src/database.types.ts || {
             echo "::error::packages/db types are stale — run pnpm db:types and commit"; exit 1; }
       - if: always()
