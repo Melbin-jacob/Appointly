@@ -38,7 +38,7 @@ const csvEmails = z
   .pipe(z.array(z.email()));
 
 export const serverEnvSchema = webPublicEnvSchema.extend({
-  SUPABASE_SECRET_KEY: z.string().min(1),
+  SUPABASE_SECRET_KEY: optionalString,
   TRIAL_DAYS: z.coerce.number().int().min(0).max(90).default(14),
   CRON_SECRET: z.string().min(32).optional(),
   INVITE_TOKEN_PEPPER: z.string().min(32).optional(),

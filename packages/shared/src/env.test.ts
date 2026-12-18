@@ -21,7 +21,7 @@ describe('env', () => {
     } catch (e) {
       expect(e).toBeInstanceOf(EnvError);
       const msg = (e as Error).message;
-      expect(msg).toContain('SUPABASE_SECRET_KEY');
+      expect(msg).toContain('NEXT_PUBLIC_APP_URL');
       expect(msg).toContain('TRIAL_DAYS');
       expect(msg).not.toContain('abc');
     }

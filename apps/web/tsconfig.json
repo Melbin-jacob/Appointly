@@ -1,0 +1,8 @@
+{
+  "extends": "@appointly/config/tsconfig/nextjs.json",
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["next-env.d.ts", ".next/types/**/*.ts", "src", "e2e", "*.ts", "*.mjs"],
+  "exclude": ["node_modules"]
+}
