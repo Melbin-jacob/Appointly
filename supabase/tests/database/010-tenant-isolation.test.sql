@@ -1,6 +1,6 @@
 -- Owner / staff / stranger / anon / cross-tenant access (CLAUDE.md workflow rule 3).
 begin;
-select plan(30);
+select plan(31);
 
 -- ── Fixtures (superuser; deterministic ids) ─────────────────────────────────────────────────────────
 -- Business A "Mike's Luxury": owner A, staff Devon (has login) and Marcus (has login). Business B: owner B.
@@ -60,10 +60,10 @@ select throws_ok($$ insert into public.appointments (business_id, customer_id, s
   values ('bbbbbbbb-1111-4000-8000-000000000001', 'bbbbbbbb-4444-4000-8000-000000000001', 'bbbbbbbb-2222-4000-8000-000000000001',
           'bbbbbbbb-3333-4000-8000-000000000001', '2027-02-01 15:00Z', '2027-02-01 15:30Z') $$,
   '42501', null, 'owner cannot create bookings in another tenant');
-select throws_ok($$ insert into public.appointments (business_id, customer_id, staff_id, service_id, starts_at, ends_at)
-  values ('aaaaaaaa-1111-4000-8000-000000000001', 'aaaaaaaa-4444-4000-8000-000000000001', 'bbbbbbbb-2222-4000-8000-000000000001',
-          'aaaaaaaa-3333-4000-8000-000000000001', '2027-02-01 15:00Z', '2027-02-01 15:30Z') $$,
-  '23503', null, 'a booking cannot reference another tenant''s staff member');
+select throws_ok($$ select public.create_appointment('aaaaaaaa-1111-4000-8000-000000000001',
+          'bbbbbbbb-2222-4000-8000-000000000001', 'aaaaaaaa-3333-4000-8000-000000000001', now() + interval '1 day',
+          now() + interval '1 day 30 minutes', 'accepted', 'aaaaaaaa-4444-4000-8000-000000000001') $$,
+  'P0001', 'VALIDATION', 'a booking cannot reference another tenant''s staff member');
 select tests.clear_authentication();
 
 -- ── Staff Devon (business A) ────────────────────────────────────────────────────────────────────────
@@ -95,7 +95,8 @@ select throws_ok($$ insert into public.appointments (business_id, customer_id, s
   values ('aaaaaaaa-1111-4000-8000-000000000001', 'aaaaaaaa-4444-4000-8000-000000000001', 'aaaaaaaa-2222-4000-8000-0000000000d1',
           'aaaaaaaa-3333-4000-8000-000000000001', '2027-02-01 15:00Z', '2027-02-01 15:30Z') $$,
   '42501', null, 'staff cannot create bookings directly');
-update public.appointments set status = 'accepted';
+select throws_ok($$ update public.appointments set status = 'accepted' $$, '42501', null,
+  'staff have no direct UPDATE on appointments');
 select is((select status from public.appointments where id = 'aaaaaaaa-5555-4000-8000-000000000001'), 'pending',
   'staff cannot change booking status directly (state-machine RPC only)');
 select is((select count(*) from public.staff_invites)::int, 0, 'staff cannot read invites');

@@ -12,6 +12,7 @@ export type Database = {
           customer_id: string;
           decided_at: string | null;
           decided_by: string | null;
+          decision_note: string | null;
           ends_at: string;
           escalated_at: string | null;
           hold_expires_at: string | null;
@@ -41,6 +42,7 @@ export type Database = {
           customer_id: string;
           decided_at?: string | null;
           decided_by?: string | null;
+          decision_note?: string | null;
           ends_at: string;
           escalated_at?: string | null;
           hold_expires_at?: string | null;
@@ -69,6 +71,7 @@ export type Database = {
           customer_id?: string;
           decided_at?: string | null;
           decided_by?: string | null;
+          decision_note?: string | null;
           ends_at?: string;
           escalated_at?: string | null;
           hold_expires_at?: string | null;
@@ -1133,6 +1136,92 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      cancel_appointment: {
+        Args: { p_id: string; p_late_cancel?: boolean; p_reason?: string };
+        Returns: {
+          business_id: string;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          created_at: string;
+          customer_id: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_note: string | null;
+          ends_at: string;
+          escalated_at: string | null;
+          hold_expires_at: string | null;
+          id: string;
+          idempotency_key: string | null;
+          late_cancel: boolean;
+          manage_token_hash: string | null;
+          note: string | null;
+          owner_note: string | null;
+          reminder_sent: boolean;
+          service_id: string;
+          show_up_at: string | null;
+          show_up_by: string | null;
+          showup_prompted_at: string | null;
+          source: string;
+          staff_id: string;
+          starts_at: string;
+          status: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'appointments';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      create_appointment: {
+        Args: {
+          p_business_id: string;
+          p_customer?: Json;
+          p_customer_id?: string;
+          p_ends_at: string;
+          p_note?: string;
+          p_service_id: string;
+          p_staff_id: string;
+          p_starts_at: string;
+          p_status: string;
+        };
+        Returns: {
+          business_id: string;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          created_at: string;
+          customer_id: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_note: string | null;
+          ends_at: string;
+          escalated_at: string | null;
+          hold_expires_at: string | null;
+          id: string;
+          idempotency_key: string | null;
+          late_cancel: boolean;
+          manage_token_hash: string | null;
+          note: string | null;
+          owner_note: string | null;
+          reminder_sent: boolean;
+          service_id: string;
+          show_up_at: string | null;
+          show_up_by: string | null;
+          showup_prompted_at: string | null;
+          source: string;
+          staff_id: string;
+          starts_at: string;
+          status: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'appointments';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       create_staff: {
         Args: { p_business_id: string; p_color?: string; p_display_name: string; p_role_title?: string };
         Returns: {
@@ -1160,6 +1249,44 @@ export type Database = {
         };
       };
       deactivate_staff: { Args: { p_staff_id: string }; Returns: undefined };
+      decide_appointment: {
+        Args: { p_accepted: boolean; p_id: string; p_note?: string };
+        Returns: {
+          business_id: string;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          created_at: string;
+          customer_id: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_note: string | null;
+          ends_at: string;
+          escalated_at: string | null;
+          hold_expires_at: string | null;
+          id: string;
+          idempotency_key: string | null;
+          late_cancel: boolean;
+          manage_token_hash: string | null;
+          note: string | null;
+          owner_note: string | null;
+          reminder_sent: boolean;
+          service_id: string;
+          show_up_at: string | null;
+          show_up_by: string | null;
+          showup_prompted_at: string | null;
+          source: string;
+          staff_id: string;
+          starts_at: string;
+          status: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'appointments';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       expire_staff_invites: { Args: Record<PropertyKey, never>; Returns: number };
       my_memberships: {
         Args: Record<PropertyKey, never>;
@@ -1197,6 +1324,44 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      record_show_up: {
+        Args: { p_id: string; p_showed: boolean };
+        Returns: {
+          business_id: string;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          created_at: string;
+          customer_id: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_note: string | null;
+          ends_at: string;
+          escalated_at: string | null;
+          hold_expires_at: string | null;
+          id: string;
+          idempotency_key: string | null;
+          late_cancel: boolean;
+          manage_token_hash: string | null;
+          note: string | null;
+          owner_note: string | null;
+          reminder_sent: boolean;
+          service_id: string;
+          show_up_at: string | null;
+          show_up_by: string | null;
+          showup_prompted_at: string | null;
+          source: string;
+          staff_id: string;
+          starts_at: string;
+          status: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'appointments';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       register_business: {
         Args: { p_address: string; p_name: string; p_phone: string; p_slug: string; p_timezone: string };
         Returns: {
@@ -1230,6 +1395,44 @@ export type Database = {
         SetofOptions: {
           from: '*';
           to: 'businesses';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      reschedule_appointment: {
+        Args: { p_id: string; p_patch: Json };
+        Returns: {
+          business_id: string;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          created_at: string;
+          customer_id: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_note: string | null;
+          ends_at: string;
+          escalated_at: string | null;
+          hold_expires_at: string | null;
+          id: string;
+          idempotency_key: string | null;
+          late_cancel: boolean;
+          manage_token_hash: string | null;
+          note: string | null;
+          owner_note: string | null;
+          reminder_sent: boolean;
+          service_id: string;
+          show_up_at: string | null;
+          show_up_by: string | null;
+          showup_prompted_at: string | null;
+          source: string;
+          staff_id: string;
+          starts_at: string;
+          status: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'appointments';
           isOneToOne: true;
           isSetofReturn: false;
         };

@@ -1,7 +1,7 @@
 -- Staff invites: owner-only table access; acceptance only via the secret-key RPC, validating status,
 -- expiry and existing membership; acceptance creates a linked staff row + hours atomically.
 begin;
-select plan(17);
+select plan(19);
 
 insert into auth.users (id, email, email_confirmed_at) values
   ('a7000000-0000-4000-8000-000000000001', 'owner@inv.dev', now()),
@@ -84,7 +84,10 @@ select is((public.accept_staff_invite(repeat('1', 64), 'a7000000-0000-4000-8000-
 select throws_ok($$ select public.accept_staff_invite(repeat('1', 64), 'a7000000-0000-4000-8000-000000000004',
                      'other@inv.dev', '{"display_name":"Other"}', (select w from t_week)) $$,
   'P0001', 'INVITE_NOT_FOUND', 'an accepted invite cannot be reused by someone else');
-select is(public.expire_staff_invites(), 1, 'expiry job marks lapsed pending invites expired (once)');
+select ok(public.expire_staff_invites() >= 1, 'expiry job reports how many invites it expired');
+select is((select status from public.staff_invites where id = 'a7000000-4444-4000-8000-000000000002'), 'expired',
+  'lapsed pending invites become expired');
+select is(public.expire_staff_invites(), 0, 'running the expiry job again changes nothing');
 reset role;
 
 select * from finish();

@@ -222,6 +222,7 @@ describe('phase 2 mappers', () => {
       escalated_at: null,
       decided_by: null,
       decided_at: null,
+      decision_note: null,
       show_up_by: null,
       show_up_at: null,
       showup_prompted_at: null,

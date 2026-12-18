@@ -23,5 +23,9 @@ Each entry: id · date · decision · consequence. Anything still open is listed
 ## Still open
 - PRD §1.6 #2–#6: first invoice proration, seat-count rule detail, card up front, "listed" = `is_active`.
 - PRD §7.3 #6: late-cancel rule (default: cancel inside `hours_notice` counts as late), deposit rules for flagged clients.
+  Implemented default: `cancel_appointment` flags an **accepted** booking cancelled inside `hours_notice` as late;
+  owner/staff can pass `lateCancel:false` (shop-initiated cancel) or `true`. Cancelling a pending request is never late.
+- Service `buffer_mins` (implemented default): the staff member is busy for duration + buffer, and the stored
+  `ends_at` includes the buffer. Confirm, or split into a separate "busy until" if the UI should show the bare duration.
 - PRD §7.3 #13: legal entity, lawyer review, security claims in privacy text.
-- HANDOFF §7.3 #14: staff see own bookings only (prototype) — assumed, confirm.
+- HANDOFF §7.3 #14: staff see own bookings only (prototype) — assumed and enforced by RLS; confirm.

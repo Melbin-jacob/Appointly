@@ -71,6 +71,7 @@ export const appointmentSchema = z.object({
   holdExpiresAt: z.string().nullable(),
   escalatedAt: z.string().nullable(),
   decidedAt: z.string().nullable(),
+  decisionNote: z.string().nullable(),
   showUpAt: z.string().nullable(),
   cancelledAt: z.string().nullable(),
   cancelReason: z.string().nullable(),

@@ -62,9 +62,9 @@ select results_eq(
   $$ select total, no_shows from public.client_reliability where customer_id = 'f0000000-4444-4000-8000-000000000001' $$,
   $$ values (3, 1) $$, 'a corrected answer is reflected (recomputed, not incremented)');
 
--- The owner changing a booking through RLS still maintains the counters (definer trigger) …
+-- The owner answering through the show-up RPC (as authenticated) still maintains the counters …
 select tests.authenticate_as('f0000000-0000-4000-8000-000000000001');
-update public.appointments set status = 'no_show' where id = 'f0000000-5555-4000-8000-000000000005';
+select public.record_show_up('f0000000-5555-4000-8000-000000000005', false);
 select tests.clear_authentication();
 select is((select no_shows from public.client_reliability where customer_id = 'f0000000-4444-4000-8000-000000000002'), 1,
   'owner updates (as authenticated) maintain counters');

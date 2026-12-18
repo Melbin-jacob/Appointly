@@ -139,16 +139,22 @@ Server additions:
 | POST `/invites/accept` | authed user | `{ token, profile:{displayName,role?,photoUrl?}, hours:[7 × {weekday,isWorking,startMin,endMin}] }` (staff email = the signed-in account's email) | `201 { staff }` — secret-key RPC `accept_staff_invite` in one txn: lock invite, validate status/expiry, refuse owner/existing staff (`409`), create linked staff row + hours + unused calendar colour, mark accepted. Same user retrying gets the same staff row; anyone else `404` |
 
 ### 3.5 Appointments
+All writes go through state-machine RPCs (signed-in users have no direct INSERT/UPDATE on `appointments`).
+Time, staff and service changes are validated with `packages/availability` in `server/booking-rules.ts` (business
+time zone; blocked time = service duration + buffer); the `EXCLUDE` constraint settles races (`409 SLOT_TAKEN`).
+Callers who are neither the owner nor the assigned staff member get `404`.
+
 | Method & path | Auth | Request | Response |
 |---|---|---|---|
-| GET `/appointments?status&staffId&from&to&cursor` | S (own) / O (all) | query | `{ items:[Appointment], nextCursor }` (includes `client:{id,name,reliability:{noShows,lateCancels,badge}}`) |
-| GET `/appointments/pending/mine` | S | — | requests addressed to caller, each with `availabilityWarning?` |
-| POST `/appointments` | O | `{ customerId? or customer:{…}, staffId, serviceId, start, status:'pending'\|'accepted', note? }` | `201`; validates hours/staff window/overlap → 422 codes |
-| PATCH `/appointments/:id` | O (S own pending) | `{ start?, staffId?, serviceId?, note? }` (reschedule) | `{ appointment }` re-validated |
-| POST `/appointments/:id/decision` | S assigned / O | `{ accepted:boolean, note? }` | `{ appointment }`; `409 SLOT_TAKEN`; notifies customer + (if owner decided) staff notice |
-| POST `/appointments/:id/cancel` | S/O | `{ reason?, lateCancel? }` | `{ appointment }` |
-| GET `/appointments/showup-due` | S | — | `[{id,clientName,startsAt}]` (accepted, start+5m passed, unanswered, own) |
-| POST `/appointments/:id/show-up` | S assigned (O override) | `{ showed:boolean }` | `{ appointment, reliability }`; only after `starts_at+5min`; idempotent |
+| GET `/appointments?status&staffId&from&to&limit&cursor` | S (own) / O (all) | query (`status` repeatable) | `{ items:[Appointment], nextCursor }` ordered by start (includes `client:{id,name,phone,email,reliability:{total,noShows,lateCancels,noShowRate,lastVisit,badge}}`) |
+| GET `/appointments/:id` | S own / O | — | `{ appointment }` |
+| GET `/appointments/pending/mine` | S | — | `{ items }`: requests addressed to caller, oldest hold first, each with `availabilityWarning` = `SHOP_CLOSED`/`STAFF_OFF`/`OUTSIDE_HOURS`/`SLOT_TAKEN`/`VALIDATION` or `null` |
+| POST `/appointments` | O | `{ customerId? or customer:{name,phone?,email?}, staffId, serviceId, start, status:'pending'\|'accepted' (default accepted), note? }` | `201 { appointment }`; new client re-used if the email is known; `422 SHOP_CLOSED/STAFF_OFF/OUTSIDE_HOURS`, `409 SLOT_TAKEN`, `400` past/inactive staff or service |
+| PATCH `/appointments/:id` | O (S own pending, no reassign) | `{ start?, staffId?, serviceId?, note? }` | `{ appointment }` re-validated; pending hold recomputed (D-02); `409` if not pending/accepted |
+| POST `/appointments/:id/decision` | S assigned / O | `{ accepted:boolean, note? }` | `{ appointment }` (`decisionNote`); repeat = no-op; flip or lapsed hold = `409`. Notifications: Phase 2 notifications item |
+| POST `/appointments/:id/cancel` | S assigned / O | `{ reason?, lateCancel? }` | `{ appointment }`; before start only; `lateCancel` defaults to accepted-and-inside-`hours_notice` (DECISIONS) |
+| GET `/appointments/showup-due` | S | — | `{ items:[{id,clientName,startsAt}] }` (accepted, start+5m passed, unanswered, own, last 14 days) |
+| POST `/appointments/:id/show-up` | S assigned (O may correct) | `{ showed:boolean }` | `{ appointment, reliability }`; only after `starts_at+5min` (`409` before); staff repeat = no-op, change = `409` |
 
 Appointment status: `pending | accepted | declined | cancelled | expired | completed | no_show`.
 

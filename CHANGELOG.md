@@ -4,6 +4,9 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- API: appointments — list (cursor), detail, owner booking, reschedule/reassign, decision, cancel (late-cancel
+  default from the policy), show-up, pending/mine (with availability warnings), showup-due. All writes go through
+  state-machine RPCs; availability validated with `packages/availability` in the business time zone.
 - API: staff invites — create (hashed token, 14-day TTL, emailed + copyable link), list, resend (rotates the
   link), revoke, public lookup and atomic accept (`accept_staff_invite`); `expire_staff_invites()` for the daily cron.
 - API: staff directory and self-service (`/staff`, `/staff/me`: profile, hours, time off, services), photo and logo

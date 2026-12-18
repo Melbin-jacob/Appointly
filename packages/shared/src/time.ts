@@ -37,3 +37,31 @@ export function isValidTimeZone(tz: string): boolean {
     return false;
   }
 }
+
+const zonedFormatters = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * An instant's calendar date (`YYYY-MM-DD`) and minutes after midnight in an IANA time zone — the inputs
+ * `packages/availability` works with. Uses the runtime's tz database (Intl), so DST is handled.
+ */
+export function zonedParts(instant: Date, timeZone: string): { date: string; minute: number } {
+  let f = zonedFormatters.get(timeZone);
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    });
+    zonedFormatters.set(timeZone, f);
+  }
+  const p: Record<string, string> = {};
+  for (const part of f.formatToParts(instant)) p[part.type] = part.value;
+  return {
+    date: `${p.year ?? ''}-${p.month ?? ''}-${p.day ?? ''}`,
+    minute: Number(p.hour) * 60 + Number(p.minute),
+  };
+}

@@ -5,6 +5,7 @@ import {
   type BusinessDayHours,
   type BusinessProfile,
   type CancellationPolicy,
+  type CustomerInput,
   type Invite,
   memberRoleSchema,
   type Membership,
@@ -316,12 +317,35 @@ export function toAppointment(
     holdExpiresAt: row.hold_expires_at,
     escalatedAt: row.escalated_at,
     decidedAt: row.decided_at,
+    decisionNote: row.decision_note,
     showUpAt: row.show_up_at,
     cancelledAt: row.cancelled_at,
     cancelReason: row.cancel_reason,
     lateCancel: row.late_cancel,
     createdAt: row.created_at,
   };
+}
+
+/** New client typed in by the owner → `create_appointment` p_customer. */
+export function fromCustomerInput(c: CustomerInput): Pick<Row<'customers'>, 'name' | 'email' | 'phone'> {
+  return { name: c.name, email: c.email ?? null, phone: c.phone ?? null };
+}
+
+/** Reschedule payload for `reschedule_appointment` (only the keys given are changed). */
+export function fromAppointmentPatch(p: {
+  startsAt?: string;
+  endsAt?: string;
+  staffId?: string;
+  serviceId?: string;
+  note?: string | null;
+}): Update<'appointments'> {
+  return defined({
+    starts_at: p.startsAt,
+    ends_at: p.endsAt,
+    staff_id: p.staffId,
+    service_id: p.serviceId,
+    note: p.note,
+  });
 }
 
 export function toNotification(row: Row<'notifications'>): Notification {

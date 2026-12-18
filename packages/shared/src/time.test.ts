@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fmtMin, isValidTimeZone, parseMin } from './time';
+import { fmtMin, isValidTimeZone, parseMin, zonedParts } from './time';
 
 describe('fmtMin', () => {
   it.each([
@@ -45,5 +45,31 @@ describe('isValidTimeZone', () => {
   it('rejects unknown zones and offsets', () => {
     expect(isValidTimeZone('Mars/Olympus')).toBe(false);
     expect(isValidTimeZone('EST')).toBe(false);
+  });
+});
+
+describe('zonedParts', () => {
+  it('converts an instant to the business-local date and minute', () => {
+    // 2027-01-04 14:30 UTC = 09:30 in Toronto (EST, UTC-5).
+    expect(zonedParts(new Date(Date.UTC(2027, 0, 4, 14, 30)), 'America/Toronto')).toEqual({
+      date: '2027-01-04',
+      minute: 570,
+    });
+  });
+
+  it('crosses midnight and follows DST', () => {
+    // 2027-07-05 02:15 UTC = 22:15 on the 4th in Toronto (EDT, UTC-4).
+    expect(zonedParts(new Date(Date.UTC(2027, 6, 5, 2, 15)), 'America/Toronto')).toEqual({
+      date: '2027-07-04',
+      minute: 1335,
+    });
+    expect(zonedParts(new Date(Date.UTC(2027, 0, 4, 0, 0)), 'Asia/Kolkata')).toEqual({
+      date: '2027-01-04',
+      minute: 330,
+    });
+  });
+
+  it('reports midnight as minute 0', () => {
+    expect(zonedParts(new Date(Date.UTC(2027, 0, 4, 5, 0)), 'America/Toronto').minute).toBe(0);
   });
 });
