@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fmtMin, isValidTimeZone, parseMin, zonedParts } from './time';
+import { fmtMin, isValidTimeZone, parseMin, zonedParts, zonedToUtc } from './time';
 
 describe('fmtMin', () => {
   it.each([
@@ -71,5 +71,28 @@ describe('zonedParts', () => {
 
   it('reports midnight as minute 0', () => {
     expect(zonedParts(new Date(Date.UTC(2027, 0, 4, 5, 0)), 'America/Toronto').minute).toBe(0);
+  });
+});
+
+describe('zonedToUtc', () => {
+  it('inverts zonedParts in winter and summer', () => {
+    expect(zonedToUtc('2027-01-04', 570, 'America/Toronto').toISOString()).toBe('2027-01-04T14:30:00.000Z');
+    expect(zonedToUtc('2027-07-04', 1335, 'America/Toronto').toISOString()).toBe('2027-07-05T02:15:00.000Z');
+    expect(zonedToUtc('2027-01-04', 330, 'Asia/Kolkata').toISOString()).toBe('2027-01-04T00:00:00.000Z');
+  });
+
+  it('round-trips every 15 minutes across a DST change day', () => {
+    // 2027-11-07: Toronto falls back at 02:00.
+    for (let m = 0; m < 1440; m += 15) {
+      const instant = zonedToUtc('2027-11-07', m, 'America/Toronto');
+      expect(zonedParts(instant, 'America/Toronto')).toEqual({ date: '2027-11-07', minute: m });
+    }
+  });
+
+  it('maps a spring-forward gap to a real instant', () => {
+    // 2027-03-14 02:30 does not exist in Toronto.
+    const p = zonedParts(zonedToUtc('2027-03-14', 150, 'America/Toronto'), 'America/Toronto');
+    expect(p.date).toBe('2027-03-14');
+    expect([150, 210]).toContain(p.minute);
   });
 });

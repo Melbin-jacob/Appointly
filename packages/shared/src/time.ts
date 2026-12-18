@@ -65,3 +65,22 @@ export function zonedParts(instant: Date, timeZone: string): { date: string; min
     minute: Number(p.hour) * 60 + Number(p.minute),
   };
 }
+
+/**
+ * Business-local calendar date + minutes after midnight → UTC instant (inverse of `zonedParts`). Converges in
+ * two steps across DST changes; a wall time skipped by a spring-forward gap maps to the instant just after it.
+ */
+export function zonedToUtc(date: string, minute: number, timeZone: string): Date {
+  const [y, m, d] = date.split('-').map(Number);
+  const wall = Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1, 0, minute);
+  let guess = wall;
+  for (let i = 0; i < 3; i++) {
+    const p = zonedParts(new Date(guess), timeZone);
+    const [py, pm, pd] = p.date.split('-').map(Number);
+    const seen = Date.UTC(py ?? 0, (pm ?? 1) - 1, pd ?? 1, 0, p.minute);
+    const diff = wall - seen;
+    if (diff === 0) break;
+    guess += diff;
+  }
+  return new Date(guess);
+}

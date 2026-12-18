@@ -1351,6 +1351,11 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      public_availability_inputs: {
+        Args: { p_date: string; p_service_id: string; p_slug: string; p_staff_id?: string };
+        Returns: Json;
+      };
+      public_business: { Args: { p_slug: string }; Returns: Json };
       record_show_up: {
         Args: { p_id: string; p_showed: boolean };
         Returns: {

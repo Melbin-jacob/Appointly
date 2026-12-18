@@ -15,6 +15,7 @@ import {
   memberRoleSchema,
   type Membership,
   type Notification,
+  type PublicBusiness,
   type Reliability,
   reliabilityBadge,
   type Service,
@@ -402,6 +403,227 @@ export function toAnalyticsSummary(json: unknown): AnalyticsSummary {
     noShowRate: r.no_show_rate,
     busiest: r.busiest,
     byStaff: r.by_staff.map((b) => ({ staffId: b.staff_id, completed: b.completed, noShows: b.no_shows })),
+  };
+}
+
+// ── Public booking page ────────────────────────────────────────────────────────────────────────────
+const num = z.coerce.number();
+const publicBusinessRowSchema = z.object({
+  business: z.object({
+    id: z.string(),
+    name: z.string(),
+    slug: z.string(),
+    logo_url: z.string().nullable(),
+    address: z.string(),
+    phone: z.string().nullable(),
+    timezone: z.string(),
+    slot_minutes: z.number().int(),
+    description: z.string().nullable(),
+    google_maps_link: z.string().nullable(),
+    show_pricing_tab: z.boolean(),
+    pricing_info: z.string().nullable(),
+    avg_rating: num,
+    total_reviews: z.number().int(),
+    accepting_bookings: z.boolean(),
+  }),
+  services: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      description: z.string().nullable(),
+      duration_mins: z.number().int(),
+      price: num.nullable(),
+      currency: z.string(),
+      category: z.string().nullable(),
+      icon: z.string().nullable(),
+    }),
+  ),
+  staff: z.array(
+    z.object({
+      id: z.string(),
+      display_name: z.string(),
+      role_title: z.string().nullable(),
+      bio: z.string().nullable(),
+      photo_url: z.string().nullable(),
+      service_ids: z.array(z.string()),
+    }),
+  ),
+  weekdays: z.array(
+    z.object({
+      weekday: z.number().int(),
+      is_open: z.boolean(),
+      open_min: z.number().int(),
+      close_min: z.number().int(),
+    }),
+  ),
+  special_days: z.array(
+    z.object({
+      day: z.string(),
+      is_closed: z.boolean(),
+      open_min: z.number().int().nullable(),
+      close_min: z.number().int().nullable(),
+      note: z.string().nullable(),
+    }),
+  ),
+  policy: z
+    .object({
+      hours_notice: z.number().int(),
+      fee_type: z.enum(['none', 'fixed', 'percentage']),
+      fee_amount: num.nullable(),
+      policy_text: z.string().nullable(),
+    })
+    .nullable(),
+});
+
+/** `public_business` RPC jsonb → booking-page DTO. */
+export function toPublicBusiness(json: unknown): PublicBusiness {
+  const r = publicBusinessRowSchema.parse(json);
+  const b = r.business;
+  return {
+    business: {
+      id: b.id,
+      name: b.name,
+      slug: b.slug,
+      logoUrl: b.logo_url,
+      address: b.address,
+      phone: b.phone,
+      timezone: b.timezone,
+      slotMinutes: b.slot_minutes,
+      description: b.description,
+      googleMapsLink: b.google_maps_link,
+      showPricingTab: b.show_pricing_tab,
+      pricingInfo: b.pricing_info,
+      rating: { average: b.avg_rating, count: b.total_reviews },
+      acceptingBookings: b.accepting_bookings,
+    },
+    services: r.services.map((s) => ({
+      id: s.id,
+      name: s.name,
+      description: s.description,
+      durationMins: s.duration_mins,
+      price: s.price,
+      currency: s.currency,
+      category: s.category,
+      icon: s.icon,
+    })),
+    staff: r.staff.map((s) => ({
+      id: s.id,
+      displayName: s.display_name,
+      role: s.role_title,
+      bio: s.bio,
+      photoUrl: s.photo_url,
+      serviceIds: s.service_ids,
+    })),
+    hours: {
+      weekdays: r.weekdays.map((w) => ({
+        weekday: w.weekday,
+        isOpen: w.is_open,
+        openMin: w.open_min,
+        closeMin: w.close_min,
+      })),
+      specialDays: r.special_days.map((d) => ({
+        day: d.day,
+        isClosed: d.is_closed,
+        openMin: d.open_min,
+        closeMin: d.close_min,
+        note: d.note,
+      })),
+    },
+    policy: r.policy
+      ? {
+          hoursNotice: r.policy.hours_notice,
+          feeType: r.policy.fee_type,
+          feeAmount: r.policy.fee_amount,
+          policyText: r.policy.policy_text,
+        }
+      : { hoursNotice: 24, feeType: 'none', feeAmount: null, policyText: null },
+  };
+}
+
+const availabilityInputsRowSchema = z.object({
+  business_id: z.string(),
+  timezone: z.string(),
+  slot_minutes: z.union([z.literal(15), z.literal(30), z.literal(45), z.literal(60)]),
+  accepting_bookings: z.boolean(),
+  duration_mins: z.number().int(),
+  weekdays: publicBusinessRowSchema.shape.weekdays,
+  special_day: publicBusinessRowSchema.shape.special_days.element.nullable(),
+  staff: z.array(
+    z.object({
+      id: z.string(),
+      week: z
+        .array(
+          z.object({
+            weekday: z.number().int(),
+            is_working: z.boolean(),
+            start_min: z.number().int(),
+            end_min: z.number().int(),
+          }),
+        )
+        .nullable(),
+      off: z.boolean(),
+      busy: z.array(z.object({ starts_at: z.string(), ends_at: z.string() })),
+    }),
+  ),
+});
+
+/** Inputs for the free-time engine, gathered by `public_availability_inputs`. */
+export interface AvailabilityInputs {
+  businessId: string;
+  timezone: string;
+  slotMinutes: 15 | 30 | 45 | 60;
+  acceptingBookings: boolean;
+  /** Service duration + buffer. */
+  durationMins: number;
+  weekdays: { isOpen: boolean; openMin: number; closeMin: number }[];
+  specialDay: {
+    day: string;
+    isClosed: boolean;
+    openMin: number | null;
+    closeMin: number | null;
+    note: string | null;
+  } | null;
+  staff: {
+    id: string;
+    /** 7 entries ordered by weekday, or null when the staff member has no personal hours. */
+    week: { isWorking: boolean; startMin: number; endMin: number }[] | null;
+    off: boolean;
+    busy: { start: string; end: string }[];
+  }[];
+}
+
+export function toAvailabilityInputs(json: unknown): AvailabilityInputs {
+  const r = availabilityInputsRowSchema.parse(json);
+  return {
+    businessId: r.business_id,
+    timezone: r.timezone,
+    slotMinutes: r.slot_minutes,
+    acceptingBookings: r.accepting_bookings,
+    durationMins: r.duration_mins,
+    weekdays: Array.from({ length: 7 }, (_, d) => {
+      const w = r.weekdays.find((x) => x.weekday === d);
+      return w
+        ? { isOpen: w.is_open, openMin: w.open_min, closeMin: w.close_min }
+        : { isOpen: false, openMin: 0, closeMin: 0 };
+    }),
+    specialDay: r.special_day
+      ? {
+          day: r.special_day.day,
+          isClosed: r.special_day.is_closed,
+          openMin: r.special_day.open_min,
+          closeMin: r.special_day.close_min,
+          note: r.special_day.note,
+        }
+      : null,
+    staff: r.staff.map((s) => ({
+      id: s.id,
+      week:
+        s.week?.length === 7
+          ? s.week.map((w) => ({ isWorking: w.is_working, startMin: w.start_min, endMin: w.end_min }))
+          : null,
+      off: s.off,
+      busy: s.busy.map((b) => ({ start: b.starts_at, end: b.ends_at })),
+    })),
   };
 }
 

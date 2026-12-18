@@ -49,6 +49,8 @@ interface Options<
   status?: number;
   /** Serve the (string) result as a CSV download instead of JSON. */
   csv?: { filename: string };
+  /** Public widget endpoints (`/public/*`): any origin may call, without credentials (ARCHITECTURE §2). */
+  cors?: boolean;
   maxBodyBytes?: number;
   handler: (ctx: ApiContext<Infer<S>, Infer<P>, Infer<Q>>) => Promise<R>;
 }
@@ -121,7 +123,7 @@ export function withApi<
   P extends z.ZodType | undefined = undefined,
   Q extends z.ZodType | undefined = undefined,
 >(opts: Options<S, R, P, Q>) {
-  return async (req: NextRequest, route?: RouteContext): Promise<Response> => {
+  const handle = async (req: NextRequest, route?: RouteContext): Promise<Response> => {
     const requestId = crypto.randomUUID();
     try {
       const { user, db } = await authenticate(req);
@@ -215,4 +217,22 @@ export function withApi<
       return json(body, err.status, requestId);
     }
   };
+  if (!opts.cors) return handle;
+  return async (req: NextRequest, route?: RouteContext): Promise<Response> => {
+    const res = await handle(req, route);
+    for (const [k, v] of Object.entries(PUBLIC_CORS_HEADERS)) res.headers.set(k, v);
+    return res;
+  };
+}
+
+const PUBLIC_CORS_HEADERS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-methods': 'GET, POST, OPTIONS',
+  'access-control-allow-headers': 'content-type, idempotency-key',
+  'access-control-max-age': '600',
+};
+
+/** OPTIONS handler for public widget routes (CORS preflight). */
+export function corsPreflight(): Response {
+  return new Response(null, { status: 204, headers: PUBLIC_CORS_HEADERS });
 }

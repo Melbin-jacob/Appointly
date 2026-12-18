@@ -23,8 +23,9 @@ select is(
      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.prosecdef
       and has_function_privilege('anon', p.oid, 'execute')),
-  null,
-  'anon cannot execute any SECURITY DEFINER function in public'
+  -- Allowlist: read-only booking-page functions returning public data only (120-public-read).
+  array['public_availability_inputs', 'public_business'],
+  'anon can execute only the allowlisted public read functions'
 );
 
 select * from finish();

@@ -90,10 +90,15 @@ Invite:   Owner POST /invites → Resend email → /join/[token] → Supabase si
 Legend — **Auth**: P public · S staff · O owner · S/O either · A platform admin · C cron secret · W webhook signature.
 
 ### 3.1 Public (customer booking / widget)
+Visitors have no table grants. Reads go through `public_business` / `public_availability_inputs` (SECURITY
+DEFINER, the only functions `anon` may execute — enforced by pgTAP 001): public fields only, busy time ranges
+without client data. Free slots are computed in `server/public-availability.ts` with `packages/availability`.
+All `/public/*` routes send `Access-Control-Allow-Origin: *` (no credentials) and answer `OPTIONS`.
+
 | Method & path | Auth | Request | Response |
 |---|---|---|---|
-| GET `/public/businesses/:slug` | P | — | `{ business:{id,name,slug,logoUrl,address,phone,timezone,slotMinutes,description,rating}, services:[{id,name,durationMins,price,currency,category}], staff:[{id,displayName,role,photoUrl,serviceIds}], hours:{weekdays:[…],specialDays:[…]}, policy }` |
-| GET `/public/businesses/:slug/availability?serviceId&staffId?&date` | P | query | `{ date, status:'ok'\|'closed'\|'staff_off', note?, slots:[{start:ISO, staffId, afterBooking:boolean}] }` (staffId omitted = any staff, merged) |
+| GET `/public/businesses/:slug` | P | — | `{ business:{id,name,slug,logoUrl,address,phone,timezone,slotMinutes,description,googleMapsLink,showPricingTab,pricingInfo,rating:{average,count},acceptingBookings}, services:[{id,name,description,durationMins,price,currency,category,icon}], staff:[{id,displayName,role,bio,photoUrl,serviceIds}], hours:{weekdays:[7],specialDays:[next 120 days]}, policy:{hoursNotice,feeType,feeAmount,policyText} }` · `404 BUSINESS_NOT_FOUND` (unknown or inactive). `acceptingBookings` = active/past-due subscription or live trial |
+| GET `/public/businesses/:slug/availability?serviceId&staffId?&date` | P | query (`date` = business-local) | `{ date, status:'ok'\|'closed'\|'staff_off', note, slots:[{start:ISO, staffId, afterBooking:boolean}] }` (staffId omitted = any eligible staff, merged one per start, least-busy first; past starts dropped; blocked time = duration + buffer) |
 | POST `/public/verify/start` | P + Turnstile | `{ businessSlug, email, turnstileToken }` | `204` (emails a 6-digit code, 10-min TTL) |
 | POST `/public/verify/check` | P | `{ email, code }` | `{ verificationToken }` (short-lived) |
 | POST `/public/bookings` | P + Idempotency-Key | `{ businessSlug, serviceId, staffId, start:ISO, customer:{name,phone,email}, note?, consent:{email:true, sms?:bool}, verificationToken }` | `201 { appointmentId, status:'pending', manageToken }` · errors `SLOT_TAKEN`, `SHOP_CLOSED`, `STAFF_OFF`, `CLIENT_BLOCKED`, `SUBSCRIPTION_INACTIVE`, `VERIFICATION_REQUIRED` |

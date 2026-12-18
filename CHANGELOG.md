@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Public booking page API (read side): business page and availability (anonymous, CORS-enabled, through two
+  allowlisted SECURITY DEFINER read functions; slots computed with `packages/availability`).
 - API: week calendar (business-local days, hours incl. special days, staff see their own) and owner analytics
   summary (SQL aggregate: status counts, revenue, no-show rate, busiest slots, per-staff). Appointments now
   snapshot the service price.
