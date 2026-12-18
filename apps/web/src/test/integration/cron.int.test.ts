@@ -142,6 +142,8 @@ describe('jobs', () => {
     expect(typeof inv.body.expired).toBe('number');
     const h = await run(holds.GET);
     expect(h).toMatchObject({ status: 200, body: { job: 'pending-holds', more: false } });
+    // Tickets left by earlier runs on a long-lived local stack would be due and call the real Expo API.
+    await admin.from('push_tickets').delete().neq('ticket_id', '');
     const r = await run(receipts.GET);
     expect(r).toMatchObject({ status: 200, body: { job: 'push-receipts', checked: 0, pruned: 0 } });
   });
