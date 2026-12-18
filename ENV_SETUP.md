@@ -25,8 +25,8 @@ secret in our env.
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID_OWNER`, `STRIPE_PRICE_ID_STAFF_SEAT` | server | Phase 5 |
 | `TRIAL_DAYS` | server | `14` (D-12). Display/Stripe only: the trial actually granted at signup comes from SQL `app_private.trial_days()` — change both together |
 | `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO` | server | Phase 2. Blank = emails are skipped and logged (local dev/tests); invites still return a copyable link |
-| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | server | optional; blank disables SMS globally |
-| `EXPO_ACCESS_TOKEN` | server | Expo push (enhanced security) |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | server | optional; blank disables SMS globally. Even when set, a text goes out only if the platform admin enabled SMS for the business, the customer consented and the number is E.164 |
+| `EXPO_ACCESS_TOKEN` | server | Expo push (enhanced security); optional — push works without it unless enhanced security is on in Expo |
 | `CRON_SECRET` | server | random ≥32 bytes; Vercel Cron sends it as `Authorization: Bearer` |
 | `INVITE_TOKEN_PEPPER` | server | HMAC key for invite tokens, booking manage links, email codes and verification tokens (`openssl rand -hex 32`). **Required** for invite and public booking endpoints (`503` without it). Rotating it invalidates every outstanding link |
 | `INVITE_TTL_DAYS` | server | `14` |

@@ -7,6 +7,7 @@ import {
 } from '@appointly/shared';
 
 import { assertSlot } from '@/server/booking-rules';
+import { notifyLater } from '@/server/notify';
 import { getAppointment, listAppointments } from '@/server/queries/appointments';
 import { mustMember, withApi } from '@/server/with-api';
 
@@ -53,6 +54,7 @@ export const POST = withApi({
       ...(body.note ? { p_note: body.note } : {}),
     });
     if (error) throw error;
+    notifyLater(body.status === 'accepted' ? 'accepted' : 'requested', data.id);
     return { appointment: await getAppointment(db, businessId, data.id) };
   },
 });

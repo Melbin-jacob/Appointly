@@ -49,6 +49,12 @@ export const serverEnvSchema = webPublicEnvSchema.extend({
   UPSTASH_REDIS_REST_TOKEN: optionalString,
   RESEND_API_KEY: optionalString,
   EMAIL_FROM: optionalString,
+  /** Expo push "enhanced security" access token (optional). */
+  EXPO_ACCESS_TOKEN: optionalString,
+  /** Twilio (opt-in SMS add-on). All three blank = SMS disabled platform-wide. */
+  TWILIO_ACCOUNT_SID: optionalString,
+  TWILIO_AUTH_TOKEN: optionalString,
+  TWILIO_FROM_NUMBER: optionalString,
   /** Cloudflare Turnstile secret (public booking). Required when VERCEL_ENV=production. */
   TURNSTILE_SECRET_KEY: optionalString,
   /** Set by Vercel: production | preview | development. */

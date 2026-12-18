@@ -514,6 +514,33 @@ export type Database = {
           },
         ];
       };
+      notification_events: {
+        Row: {
+          business_id: string;
+          created_at: string;
+          dedupe_key: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          business_id: string;
+          created_at?: string;
+          dedupe_key: string;
+        };
+        Update: {
+          business_id?: string;
+          created_at?: string;
+          dedupe_key?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notification_events_business_id_fkey';
+            columns: ['business_id'];
+            isOneToOne: false;
+            referencedRelation: 'businesses';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       notifications: {
         Row: {
           appointment_id: string | null;
@@ -565,6 +592,25 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      push_tickets: {
+        Row: {
+          created_at: string;
+          expo_token: string;
+          ticket_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          expo_token: string;
+          ticket_id: string;
+        };
+        Update: {
+          created_at?: string;
+          expo_token?: string;
+          ticket_id?: string;
+        };
+        Relationships: [];
       };
       push_tokens: {
         Row: {
@@ -1511,6 +1557,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      register_push_token: { Args: { p_platform: string; p_token: string }; Returns: undefined };
       reschedule_appointment: {
         Args: { p_id: string; p_patch: Json };
         Returns: {

@@ -60,6 +60,9 @@ Decision: Staff → POST /appointments/:id/decision {accepted}
 Hold:     Cron pending-holds (server/jobs/pending-holds.ts, secret key): escalate_pending_holds() stamps
           escalated_at after 12h unanswered → notify owner; expire_pending_holds() sets status expired past
           hold_expires_at (slot freed) → email customer. Batched, skip-locked, idempotent
+Notify:   server/notify (secret key) after the response (`after()`), once per event (`notification_events`):
+          customer email (+ SMS if business add-on + consent + E.164), staff/owner `notifications` row + Expo
+          push. Push tickets stored → cron checks receipts, prunes DeviceNotRegistered tokens
 Show-up:  Client prompt at start+5m (app open) · Cron showup-prompts pushes when app closed (showup_prompted_at)
           → POST /appointments/:id/show-up → status completed|no_show → client_reliability updated (trigger)
 Invite:   Owner POST /invites → Resend email → /join/[token] → Supabase signup/login
@@ -192,8 +195,8 @@ Staff see only clients they have served (RLS); `isBlocked` / `blockedReason` are
 |---|---|---|
 | GET `/calendar?weekStart` | S (own) / O | `{ days:[7 × {date,hours:{isOpen,openMin,closeMin,note},bookings:[{id,staffId,staffName,color,clientName,serviceName,start,end,status}]}] }` — 7 business-local days from `weekStart` (any weekday; Sunday included); hours via `packages/availability` (special day wins); pending/accepted/completed/no-show only |
 | GET `/analytics/summary?from&to` | O | `{ from,to,counts:{<every status>},revenue:{amount,currency},noShowRate,busiest:[≤5 {weekday,hour,count}],byStaff:[{staffId,completed,noShows}] }` — business-local dates inclusive, ≤ 366 days; aggregated in SQL (`analytics_summary`); revenue = completed bookings at `appointments.price` (snapshot of the service price when booked / when the service changes) |
-| GET `/notifications` · POST `/notifications/:id/read` | S/O | list / `204` |
-| POST `/devices` · DELETE `/devices/:token` | S/O | `{ expoToken, platform }` |
+| GET `/notifications?unreadOnly&limit&cursor` · POST `/notifications/:id/read` | S/O | `{ items:[{id,kind,title,body,appointmentId,isRead,createdAt}], nextCursor }` (own, active business, newest first) / `204` (`404` if not yours) |
+| POST `/devices` · DELETE `/devices/:token` | signed in | `{ expoToken, platform }` → `204` (a token re-registered by another user moves to them) / `204` |
 
 ### 3.8 Billing
 | Method & path | Auth | Request | Response |

@@ -4,6 +4,10 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Notifications service: branded HTML + text emails to customers (request received, confirmed, declined,
+  cancelled, expired, reminder), in-app rows + Expo push to the assigned staff member (owner if no account;
+  escalations to the owner), opt-in SMS gate, once-per-event dedupe, push receipt checks with dead-token pruning.
+  API: notifications list / mark read, device register / unregister.
 - Concurrency tests (parallel public/owner bookings, idempotent retries, reschedules, decisions). Fixes found:
   per-staff advisory lock so racing writes get `SLOT_TAKEN` instead of a deadlock 500; parallel retries with
   one Idempotency-Key now replay instead of returning `SLOT_TAKEN`; deadlock/serialization errors map to 409.

@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { log } from '../log';
+import { notifyMany } from '../notify';
 import { createAdminClient, type Db } from '../supabase';
 
 export interface HoldEvent {
@@ -46,16 +47,22 @@ async function drain(db: Db, fn: Rpc): Promise<{ events: HoldEvent[]; more: bool
  * D-02 hold job (cron `pending-holds`, every 5 min): escalate requests unanswered for 12 h to the owner, then
  * expire lapsed holds (freeing the slot). Safe to run twice or concurrently: the SQL only touches rows still
  * in the source state and skips locked rows. Bounded per run so it fits a short `maxDuration`.
- * Owner / customer notifications for the returned events are sent by the notifications service (Phase 2).
+ * Owner / customer notifications for the returned events go through the notifications service.
  */
 export async function runPendingHolds(db: Db = createAdminClient()): Promise<PendingHoldsResult> {
   const esc = await drain(db, 'escalate_pending_holds');
   const exp = await drain(db, 'expire_pending_holds');
   const result = { escalated: esc.events, expired: exp.events, more: esc.more || exp.more };
+  // After the state changes are committed: owner escalations, customer expiry emails (D-02).
+  const { failed } = await notifyMany([
+    ...result.escalated.map((e) => ({ event: 'escalated' as const, appointmentId: e.appointmentId })),
+    ...result.expired.map((e) => ({ event: 'expired' as const, appointmentId: e.appointmentId })),
+  ]);
   log('info', 'pending-holds run', {
     escalated: result.escalated.length,
     expired: result.expired.length,
     more: result.more,
+    notifyFailed: failed,
   });
   return result;
 }

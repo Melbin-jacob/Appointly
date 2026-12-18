@@ -50,9 +50,11 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [x] Public endpoints: business profile, availability, booking (idempotent), cancel-by-token, waitlist, review
       (+ D-14 email code verification; booking notifications land with the notifications service)
 - [x] Concurrency test: parallel requests/accepts of overlapping bookings → exactly one succeeds, other `SLOT_TAKEN`
-- [ ] Notifications service: email (Resend templates), push (Expo, receipts + dead-token pruning), SMS gate
-      (`sms_enabled`) + `notifications` rows
-- [ ] Cron routes (`GET /api/cron/*`: reminders, showup-prompts, pending-holds, trial-expiry, expire-invites)
+- [x] Notifications service: email (Resend templates), push (Expo, receipts + dead-token pruning), SMS gate
+      (`sms_enabled`) + `notifications` rows. Tracked gaps: customer messages localised with the i18n item;
+      reschedule notice to the customer; `checkPushReceipts` runs from the cron item
+- [ ] Cron routes (`GET /api/cron/*`: reminders, showup-prompts, pending-holds, trial-expiry, expire-invites,
+      push-receipts)
       secured by `CRON_SECRET`, idempotent, batched
 - [ ] Rate limiting (Upstash) + input size limits on public routes
 - [ ] OpenAPI/typed client generated from Zod → `packages/shared/api-client`

@@ -14,6 +14,7 @@ import { z } from 'zod';
 
 import { sendEmail } from './email';
 import { log } from './log';
+import { notifyLater } from './notify';
 import { validatePublicSlot } from './public-availability';
 import {
   generateEmailCode,
@@ -128,8 +129,9 @@ export async function createPublicBooking(
     ...(input.note ? { p_note: input.note } : {}),
   });
   if (error) throw error;
-  const r = z.object({ id: z.string(), status: z.string() }).parse(data);
+  const r = z.object({ id: z.string(), status: z.string(), replayed: z.boolean() }).parse(data);
   if (r.status !== 'pending') throw new ApiError('IDEMPOTENCY_CONFLICT');
+  if (!r.replayed) notifyLater('requested', r.id);
   return { appointmentId: r.id, status: 'pending', manageToken: manageTokenFor(r.id) };
 }
 
@@ -153,7 +155,8 @@ export async function cancelBooking(
     ...(reason ? { p_reason: reason } : {}),
   });
   if (error) throw error;
-  const r = z.object({ late_cancel: z.boolean() }).parse(data);
+  const r = z.object({ late_cancel: z.boolean(), changed: z.boolean() }).parse(data);
+  if (r.changed) notifyLater('cancelled_by_customer', id);
   return { status: 'cancelled', lateCancel: r.late_cancel };
 }
 

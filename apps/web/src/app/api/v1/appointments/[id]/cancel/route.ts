@@ -1,6 +1,7 @@
 import { appointmentResponseSchema, cancelAppointmentSchema, uuidSchema } from '@appointly/shared';
 import { z } from 'zod';
 
+import { notifyLater } from '@/server/notify';
 import { getAppointment } from '@/server/queries/appointments';
 import { mustMember, withApi } from '@/server/with-api';
 
@@ -24,6 +25,7 @@ export const POST = withApi({
       ...(body.lateCancel === undefined ? {} : { p_late_cancel: body.lateCancel }),
     });
     if (error) throw error;
+    notifyLater('cancelled_by_shop', id);
     return { appointment: await getAppointment(db, businessId, id) };
   },
 });

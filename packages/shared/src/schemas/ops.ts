@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { appointmentStatusSchema } from './appointments';
 import { subscriptionStatusSchema } from './auth';
-import { calendarDateSchema, list, optionalText, page, uuidSchema } from './common';
+import { calendarDateSchema, list, optionalText, page, paginationQuerySchema, uuidSchema } from './common';
 
 // ── GET /calendar?weekStart ────────────────────────────────────────────────────────────────────────
 export const calendarQuerySchema = z.object({ weekStart: calendarDateSchema });
@@ -61,6 +61,10 @@ export const notificationSchema = z.object({
 });
 export type Notification = z.infer<typeof notificationSchema>;
 export const notificationsPageSchema = page(notificationSchema);
+export const notificationsQuerySchema = paginationQuerySchema.extend({
+  unreadOnly: z.stringbool().optional(),
+});
+export type NotificationsQuery = z.infer<typeof notificationsQuerySchema>;
 
 export const expoPushTokenSchema = z
   .string()

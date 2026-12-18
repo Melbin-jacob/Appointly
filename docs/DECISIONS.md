@@ -32,3 +32,7 @@ Each entry: id · date · decision · consequence. Anything still open is listed
   `ends_at` includes the buffer. Confirm, or split into a separate "busy until" if the UI should show the bare duration.
 - PRD §7.3 #13: legal entity, lawyer review, security claims in privacy text.
 - HANDOFF §7.3 #14: staff see own bookings only (prototype) — assumed and enforced by RLS; confirm.
+- Notification routing (implemented default): a new request / customer cancel / expiry notifies the **assigned
+  staff member** in-app + push, or the **owner** when that staff member has no account; 12 h escalations go to the
+  owner. The owner is not copied on every request. Customer messages are English until the i18n item.
+  Rescheduling does not notify the customer yet. Confirm or adjust.

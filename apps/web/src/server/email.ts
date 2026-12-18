@@ -8,8 +8,9 @@ import { log } from './log';
 export interface OutgoingEmail {
   to: string;
   subject: string;
-  /** Plain text only for now; HTML templates arrive with the notifications service. */
   text: string;
+  /** Optional HTML part (server/notify/templates.ts); every value in it must already be escaped. */
+  html?: string;
   /** Short machine tag for logs (never the address). */
   kind: string;
 }
@@ -34,6 +35,7 @@ export async function sendEmail(mail: OutgoingEmail): Promise<boolean> {
         to: [mail.to],
         subject: mail.subject,
         text: mail.text,
+        ...(mail.html ? { html: mail.html } : {}),
       }),
       signal: AbortSignal.timeout(10_000),
     });

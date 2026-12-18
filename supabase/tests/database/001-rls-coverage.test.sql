@@ -1,6 +1,7 @@
--- Every table in `public` must have RLS enabled, and `anon` must hold no table privileges (CLAUDE.md).
+-- Every table in `public` must have RLS enabled, and `anon` must hold no table privileges (CLAUDE.md);
+-- the server's secret-key role must reach every table (new tables are not covered by the baseline grant).
 begin;
-select plan(3);
+select plan(4);
 
 select is(
   (select array_agg(c.relname::text order by c.relname)
@@ -26,6 +27,15 @@ select is(
   -- Allowlist: read-only booking-page functions returning public data only (120-public-read).
   array['public_availability_inputs', 'public_business'],
   'anon can execute only the allowlisted public read functions'
+);
+
+select is(
+  (select array_agg(c.relname::text order by c.relname)
+     from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind = 'r'
+      and not has_table_privilege('service_role', c.oid, 'select, insert, update, delete')),
+  null,
+  'the server (secret key) can reach every public table'
 );
 
 select * from finish();

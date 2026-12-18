@@ -89,6 +89,46 @@ export const en = {
     verifyCodeBody:
       "Your code to confirm a booking with {business} is:\n\n{code}\n\nIt expires in 10 minutes. If you didn't ask for it, you can ignore this email.",
   },
+  // Notifications service (PRD §2.1 matrix). {when} is business-local; {link} is the customer's manage link.
+  notify: {
+    customer: {
+      requestedSubject: 'Request received: {service} at {business}',
+      requestedBody:
+        "Hi {name},\n\nThanks! {business} has your request for {service} with {staff} on {when}. We'll email you as soon as it's confirmed.\n\nView or cancel: {link}",
+      acceptedSubject: 'Confirmed: {service} at {business}, {when}',
+      acceptedBody:
+        "Hi {name},\n\nYou're booked: {service} with {staff} on {when} at {business}.{note}\n\nView or cancel: {link}",
+      declinedSubject: "{business} couldn't take your booking",
+      declinedBody:
+        "Hi {name},\n\nSorry, {business} couldn't take your request for {service} on {when}.{note}\n\nYou can pick another time: {bookLink}",
+      cancelledSubject: 'Cancelled: {service} at {business}, {when}',
+      cancelledBody:
+        'Hi {name},\n\nYour booking for {service} with {staff} on {when} at {business} has been cancelled.{note}\n\nBook again: {bookLink}',
+      expiredSubject: 'Your request to {business} has expired',
+      expiredBody:
+        "Hi {name},\n\n{business} didn't answer your request for {service} on {when} in time, so the time has been released. Sorry about that.\n\nYou can pick another time: {bookLink}",
+      reminderSubject: 'Reminder: {service} at {business} tomorrow',
+      reminderBody:
+        'Hi {name},\n\nSee you soon: {service} with {staff} on {when} at {business}, {address}.\n\nView or cancel: {link}',
+      noteLine: '\n\nNote from {business}: {note}',
+    },
+    sms: {
+      accepted: '{business}: confirmed {service} {when}. Manage: {link}',
+      declined: "{business}: sorry, we couldn't take your {service} request for {when}.",
+      reminder: '{business}: reminder, {service} {when}. Manage: {link}',
+      cancelled: '{business}: your {service} on {when} has been cancelled.',
+    },
+    staff: {
+      requestedTitle: 'New booking request',
+      requestedBody: '{customer} · {service} · {when}',
+      cancelledTitle: 'Booking cancelled',
+      cancelledBody: '{customer} cancelled {service} · {when}',
+      expiredTitle: 'Request expired',
+      expiredBody: 'No answer in time: {customer} · {service} · {when}',
+      escalatedTitle: 'Request waiting 12 h',
+      escalatedBody: '{staff} has not answered {customer} · {service} · {when}',
+    },
+  },
 } as const;
 
 export type Copy = typeof en;

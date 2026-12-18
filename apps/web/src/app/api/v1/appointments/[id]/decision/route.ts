@@ -1,6 +1,7 @@
 import { appointmentResponseSchema, decisionSchema, uuidSchema } from '@appointly/shared';
 import { z } from 'zod';
 
+import { notifyLater } from '@/server/notify';
 import { getAppointment } from '@/server/queries/appointments';
 import { mustMember, withApi } from '@/server/with-api';
 
@@ -24,6 +25,7 @@ export const POST = withApi({
       ...(body.note ? { p_note: body.note } : {}),
     });
     if (error) throw error;
+    notifyLater(body.accepted ? 'accepted' : 'declined', id);
     return { appointment: await getAppointment(db, businessId, id) };
   },
 });
