@@ -4,7 +4,6 @@ import {
   DEFAULT_TIMEZONE,
   queryKeys,
   type RegisterBusinessInput,
-  registerBusinessResponseSchema,
   registerBusinessSchema,
 } from '@appointly/shared';
 import { en, errorCopy, format } from '@appointly/shared/copy';
@@ -32,11 +31,7 @@ export default function Onboarding() {
   });
   const username = useWatch({ control, name: 'username' });
   const mutation = useMutation({
-    mutationFn: (values: RegisterBusinessInput) =>
-      api.request('/auth/register-business', registerBusinessResponseSchema, {
-        method: 'POST',
-        body: values,
-      }),
+    mutationFn: (values: RegisterBusinessInput) => api.call('auth.registerBusiness', { body: values }),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: queryKeys.me() });
       router.replace('/');

@@ -4,6 +4,9 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Typed API client: one `ENDPOINTS` registry in `packages/shared` (every `/api/v1` route with its Zod schemas)
+  drives `api.call(name, { params, query, body })` on web and mobile and an OpenAPI 3.1 document at
+  `GET /api/v1/openapi.json`; a unit test fails if any route and its registry entry disagree.
 - Rate limiting (per IP, Upstash or in-memory): public 30/min, auth-adjacent 10/min, email codes 5/min, with
   `429` + `Retry-After`; request bodies streamed with a hard size cap (16 KB public, 64 KB otherwise), long public
   URLs refused.

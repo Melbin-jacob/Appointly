@@ -5,7 +5,6 @@ import {
   BRAND,
   DEFAULT_TIMEZONE,
   type RegisterBusinessInput,
-  registerBusinessResponseSchema,
   registerBusinessSchema,
 } from '@appointly/shared';
 import { en, errorCopy, format } from '@appointly/shared/copy';
@@ -35,11 +34,7 @@ export function OnboardingForm() {
     defaultValues: { timezone: browserTimeZone() },
   });
   const mutation = useMutation({
-    mutationFn: (values: RegisterBusinessInput) =>
-      api.request('/auth/register-business', registerBusinessResponseSchema, {
-        method: 'POST',
-        body: values,
-      }),
+    mutationFn: (values: RegisterBusinessInput) => api.call('auth.registerBusiness', { body: values }),
     onSuccess: () => {
       router.replace('/admin');
       router.refresh();

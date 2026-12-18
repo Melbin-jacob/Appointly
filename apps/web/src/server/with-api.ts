@@ -265,12 +265,39 @@ export function withApi<
       return json(body, err.status, requestId);
     }
   };
-  if (!opts.cors) return handle;
-  return async (req: NextRequest, route?: RouteContext): Promise<Response> => {
-    const res = await handle(req, route);
-    for (const [k, v] of Object.entries(PUBLIC_CORS_HEADERS)) res.headers.set(k, v);
-    return res;
+  const meta: ApiMeta = {
+    auth: opts.auth,
+    ...(opts.roles ? { roles: opts.roles } : {}),
+    ...(opts.params ? { params: opts.params } : {}),
+    ...(opts.query ? { query: opts.query } : {}),
+    ...(opts.body ? { body: opts.body } : {}),
+    response: opts.response,
+    ...(opts.status === undefined ? {} : { status: opts.status }),
+    ...(opts.csv ? { csv: true } : {}),
   };
+  const withCors = opts.cors
+    ? async (req: NextRequest, route?: RouteContext): Promise<Response> => {
+        const res = await handle(req, route);
+        for (const [k, v] of Object.entries(PUBLIC_CORS_HEADERS)) res.headers.set(k, v);
+        return res;
+      }
+    : handle;
+  return Object.assign(withCors, { meta });
+}
+
+/**
+ * The contract a handler enforces, attached as `GET.meta` etc. The drift test compares it with the
+ * `ENDPOINTS` registry in packages/shared, which the typed client and OpenAPI document are built from.
+ */
+export interface ApiMeta {
+  auth: AuthMode;
+  roles?: MemberRole[];
+  params?: z.ZodType;
+  query?: z.ZodType;
+  body?: z.ZodType;
+  response: z.ZodType;
+  status?: number;
+  csv?: true;
 }
 
 const PUBLIC_CORS_HEADERS = {

@@ -96,6 +96,17 @@ Invite:   Owner POST /invites → Resend email → /join/[token] → Supabase si
 
 ## 3. API spec
 
+The machine-readable contract is the `ENDPOINTS` registry in `packages/shared/src/endpoints.ts` (method, path,
+auth, roles, and the same Zod schemas each route's `withApi` uses). From it:
+- **Typed client**: `api.call('appointments.list', { query, businessId })` (`createApiClient` in
+  `packages/shared/src/api-client.ts`, used by web and mobile). Path params, query, body and result types come from
+  the registry; responses are parsed with the endpoint's schema; 204 → `null`, CSV → text.
+- **OpenAPI 3.1**: `GET /api/v1/openapi.json` (`buildOpenApi`, via `z.toJSONSchema`: request schemas as accepted
+  input, responses as produced output).
+- **Drift test** (`apps/web/src/server/endpoints-drift.test.ts`): `withApi` attaches its options to each handler as
+  `meta`; every route file must match its registry entry (method, path, auth, roles, status, schemas) and every
+  entry must have a route. A new route therefore needs a registry entry in the same change.
+
 Legend — **Auth**: P public · S staff · O owner · S/O either · A platform admin · C cron secret · W webhook signature.
 
 ### 3.1 Public (customer booking / widget)
@@ -242,7 +253,7 @@ no-show or late cancel (`reliabilityBadge()`).
 ## 4. Shared logic strategy
 | Package | Contents | Used by |
 |---|---|---|
-| `packages/shared` | Zod schemas for every request/response above; DTO types; `errors.ts` codes; `copy` microcopy; `brand.ts`; env schemas; constants (`SLOT_MINUTES`, `SHOWUP_DELAY_MIN=5`, `WEEKDAYS`); `query-keys.ts`; date/time helpers (`fmtMin`, `parseMin`); i18n keys (en, es, fr, ar, pt, hi, zh, ta, pl) | web, mobile, api, widget |
+| `packages/shared` | Zod schemas for every request/response above; `ENDPOINTS` registry + typed API client + OpenAPI builder; DTO types; `errors.ts` codes; `copy` microcopy; `brand.ts`; env schemas; constants (`SLOT_MINUTES`, `SHOWUP_DELAY_MIN=5`, `WEEKDAYS`); `query-keys.ts`; date/time helpers (`fmtMin`, `parseMin`); i18n keys (en, es, fr, ar, pt, hi, zh, ta, pl) | web, mobile, api, widget |
 | `packages/availability` | `freeStarts()`, `validateBooking()`, `bizFor()` (special day > weekday), `staffWindow()`; pure, fully unit-tested (cases from PRD) | web, mobile, api, widget |
 | `packages/ui-tokens` | colour/type/spacing, light+dark → CSS vars / Tailwind theme / RN theme | web, mobile |
 | `packages/db` | generated Supabase types, row↔DTO mappers | api, web server, mobile |

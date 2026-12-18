@@ -66,6 +66,8 @@ API route changed and `e2e` if a user flow changed.
   Never `new Date(string)` on display text.
 - **Validation**: every API input and output parsed with a schema from `packages/shared`. Same schema for forms
   (react-hook-form + zodResolver) on web and mobile.
+- **API contract**: every `/api/v1` route has an entry in `packages/shared/src/endpoints.ts` (drift test enforces it);
+  clients call `api.call('<name>', …)`, not hand-written paths.
 - **State**: server state = TanStack Query (keys in `packages/shared/src/query-keys.ts`); Zustand only for ephemeral
   UI/session; no server data copied into Zustand. Realtime events invalidate queries, they don't mutate caches by hand.
 - **API errors**: all routes return `{ error: { code, message, details? } }` with correct HTTP status. Codes live in

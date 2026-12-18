@@ -57,7 +57,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
       push-receipts)
       secured by `CRON_SECRET`, idempotent, batched
 - [x] Rate limiting (Upstash) + input size limits on public routes
-- [ ] OpenAPI/typed client generated from Zod → `packages/shared/api-client`
+- [x] OpenAPI/typed client generated from Zod → `packages/shared/api-client` (`ENDPOINTS` registry, `api.call`,
+  `GET /api/v1/openapi.json`, route↔registry drift test)
 - [ ] Hosted Supabase staging (ca-central-1) + Sentry projects created; migrations pushed
 - [ ] Phase 2 gate: `test`, `test:rls` green; HTTP smoke of full booking → decision → show-up loop
 
