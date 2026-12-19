@@ -3,6 +3,7 @@
 import { type BusinessHours, businessHoursSchema, SLOT_MINUTES } from '@appointly/shared';
 import { en, format } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
+import type { ReactNode } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,7 @@ import { SelectField } from '@/components/ui/SelectField';
 import { minToTimeInput, timeInputToMin } from '@/lib/time-input';
 
 /**
- * Weekly opening hours + slot length (PUT /business/hours). Used by setup and, later, Settings.
+ * Weekly opening hours + slot length (PUT /business/hours). Used by setup and Settings.
  * Weekday 0 = Monday … 6 = Sunday.
  */
 export function HoursForm({
@@ -18,11 +19,14 @@ export function HoursForm({
   submitLabel,
   pending,
   onSubmit,
+  aside,
 }: {
   initial: BusinessHours;
   submitLabel: string;
   pending: boolean;
   onSubmit: (v: BusinessHours) => void;
+  /** Shown beside the submit button (e.g. a "Saved" status). */
+  aside?: ReactNode;
 }) {
   const { control, register, handleSubmit, formState } = useForm<BusinessHours>({
     resolver: zodResolver(businessHoursSchema),
@@ -102,10 +106,11 @@ export function HoursForm({
           {...register('slotMinutes', { valueAsNumber: true })}
         />
       </div>
-      <div>
+      <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending}>
           {pending ? en.common.loading : submitLabel}
         </Button>
+        {aside}
       </div>
     </form>
   );

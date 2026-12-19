@@ -18,6 +18,8 @@ export const queryKeys = {
   staff: (businessId: string) => ['business', businessId, 'staff'] as const,
   services: (businessId: string) => ['business', businessId, 'services'] as const,
   businessHours: (businessId: string) => ['business', businessId, 'hours'] as const,
+  specialDays: (businessId: string) => ['business', businessId, 'special-days'] as const,
+  cancellationPolicy: (businessId: string) => ['business', businessId, 'cancellation-policy'] as const,
   invites: (businessId: string) => ['business', businessId, 'invites'] as const,
   analytics: (businessId: string, from: string, to: string) =>
     ['business', businessId, 'analytics', { from, to }] as const,

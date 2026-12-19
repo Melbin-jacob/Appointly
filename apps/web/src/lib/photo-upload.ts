@@ -5,8 +5,15 @@ import { supabaseBrowser } from './supabase-browser';
 
 export const PHOTO_PX = 256;
 
+export const LOGO_PX = 512;
+
 /** PRD §2.3: resize in the browser to fit 256 px and re-encode as JPEG (also strips EXIF metadata). */
-export async function resizeToJpeg(file: Blob, max = PHOTO_PX): Promise<Blob> {
+export function resizeToJpeg(file: Blob, max = PHOTO_PX): Promise<Blob> {
+  return resizeImage(file, max, 'image/jpeg');
+}
+
+/** Fit within `max` px and re-encode (PNG keeps a logo's transparency). Strips metadata either way. */
+export async function resizeImage(file: Blob, max: number, type: 'image/jpeg' | 'image/png'): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
   const { width, height } = fitWithin(bitmap.width, bitmap.height, max);
   const canvas = document.createElement('canvas');
@@ -22,7 +29,7 @@ export async function resizeToJpeg(file: Blob, max = PHOTO_PX): Promise<Blob> {
         if (b) resolve(b);
         else reject(new Error('Could not encode image'));
       },
-      'image/jpeg',
+      type,
       0.85,
     );
   });

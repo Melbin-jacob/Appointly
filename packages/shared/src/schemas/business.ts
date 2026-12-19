@@ -59,6 +59,37 @@ export const updateBusinessSchema = z
   .refine((v) => Object.keys(v).length > 0, { error: 'Nothing to update' });
 export type UpdateBusinessInput = z.infer<typeof updateBusinessSchema>;
 
+/**
+ * Settings → business profile form (web + mobile). Inputs stay strings; `toBusinessUpdate` maps blanks to
+ * null for PATCH /business. Logo is saved separately (upload, then PATCH `logoUrl`).
+ */
+export const businessProfileFormSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  address: z.string().trim().min(3).max(200),
+  phone: z.union([z.literal(''), phoneSchema]),
+  description: z.string().trim().max(2000),
+  googleMapsLink: z.union([z.literal(''), httpsUrlSchema]),
+  showPricingTab: z.boolean(),
+  pricingInfo: z.string().trim().max(4000),
+  timezone: timezoneSchema,
+});
+export type BusinessProfileFormValues = z.input<typeof businessProfileFormSchema>;
+export type BusinessProfileFormOutput = z.output<typeof businessProfileFormSchema>;
+
+export function toBusinessUpdate(v: BusinessProfileFormOutput): UpdateBusinessInput {
+  const blank = (s: string) => (s.trim() === '' ? null : s.trim());
+  return {
+    name: v.name,
+    address: v.address,
+    phone: blank(v.phone),
+    description: blank(v.description),
+    googleMapsLink: blank(v.googleMapsLink),
+    showPricingTab: v.showPricingTab,
+    pricingInfo: blank(v.pricingInfo),
+    timezone: v.timezone,
+  };
+}
+
 // ── GET/PUT /business/hours ────────────────────────────────────────────────────────────────────────
 export const businessDayHoursSchema = z
   .object({
@@ -96,6 +127,36 @@ export const specialDaySchema = z
     path: ['closeMin'],
   });
 export type SpecialDay = z.infer<typeof specialDaySchema>;
+
+/** Settings → special day form: note is a plain string; times are ignored when the day is closed. */
+export const specialDayFormSchema = z
+  .object({
+    day: calendarDateSchema,
+    isClosed: z.boolean(),
+    // A cleared <input type="time"> gives NaN; the refine below reports it unless the day is closed.
+    openMin: z.union([z.number(), z.nan()]),
+    closeMin: z.union([z.number(), z.nan()]),
+    note: z.string().trim().max(120),
+  })
+  .refine(
+    (d) =>
+      d.isClosed ||
+      (minuteOfDaySchema.safeParse(d.openMin).success &&
+        minuteOfDaySchema.safeParse(d.closeMin).success &&
+        d.openMin < d.closeMin),
+    { error: 'Set opening and closing times, or mark the day closed', path: ['closeMin'] },
+  );
+export type SpecialDayForm = z.infer<typeof specialDayFormSchema>;
+
+export function toSpecialDay(v: SpecialDayForm): SpecialDay {
+  return {
+    day: v.day,
+    isClosed: v.isClosed,
+    openMin: v.isClosed ? null : v.openMin,
+    closeMin: v.isClosed ? null : v.closeMin,
+    note: v.note === '' ? null : v.note,
+  };
+}
 export const specialDaysResponseSchema = z.object({ items: z.array(specialDaySchema).max(MAX_SPECIAL_DAYS) });
 
 // ── /business/cancellation-policy ──────────────────────────────────────────────────────────────────
@@ -109,6 +170,38 @@ export const cancellationPolicySchema = z.object({
   policyText: z.string().trim().max(4000).nullable(),
 });
 export type CancellationPolicy = z.infer<typeof cancellationPolicySchema>;
+/**
+ * Settings → cancellation policy form. Edits notice, the stated fee and the text; deposit fields are kept as
+ * stored (deposit rules are an open decision, DECISIONS "Still open"). Nothing here is charged by the app.
+ */
+export const policyFormSchema = z
+  .object({
+    hoursNotice: z.number().int().min(0).max(336),
+    feeType: z.enum(['none', 'fixed', 'percentage']),
+    feeAmount: z
+      .string()
+      .trim()
+      .refine((v) => v === '' || /^\d{1,8}(\.\d{1,2})?$/.test(v), {
+        error: 'Use an amount like 20 or 20.50',
+      }),
+    policyText: z.string().trim().max(4000),
+  })
+  .refine((v) => v.feeType === 'none' || v.feeAmount !== '', { error: 'Enter the fee', path: ['feeAmount'] })
+  .refine((v) => v.feeType !== 'percentage' || v.feeAmount === '' || Number(v.feeAmount) <= 100, {
+    error: 'A percentage can be at most 100',
+    path: ['feeAmount'],
+  });
+export type PolicyForm = z.infer<typeof policyFormSchema>;
+
+export function toCancellationPolicy(v: PolicyForm, current: CancellationPolicy): CancellationPolicy {
+  return {
+    ...current,
+    hoursNotice: v.hoursNotice,
+    feeType: v.feeType,
+    feeAmount: v.feeType === 'none' ? null : Number(v.feeAmount),
+    policyText: v.policyText === '' ? null : v.policyText,
+  };
+}
 export const cancellationPolicyResponseSchema = z.object({ policy: cancellationPolicySchema });
 
 // ── /services ──────────────────────────────────────────────────────────────────────────────────────

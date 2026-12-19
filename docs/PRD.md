@@ -97,6 +97,9 @@ Example monthly price (30-day month): owner only $30 · owner + 1 staff $45 · o
   service from booking and lists it under "Removed services" with **Restore** (past bookings keep it).
 - **Clients**: histories, no-show rate, risk flags. Web: search by name, email or phone; badge "⚠ 2 no-shows · 1 late cancel" (red at ≥ 2 no-shows, amber otherwise); detail with contact, reliability figures, recent bookings, team-only notes, tags and "Block from booking online" (owner; existing bookings stay); CSV download (owner).
 - **Settings → Business Hours & Booking Slots**: per-weekday on/off + open/close; **slot length 15/30/45/60 min**; **special days** (date, closed or custom hours, note).
+  Web `/admin/settings` (owner) also holds the business profile (name, address, phone, about, Google Maps link,
+  time zone, pricing tab, logo ≤512 px PNG), the cancellation policy (notice hours, a stated late-cancel fee that
+  the app does not charge, policy text) and SMS status (read-only; enabled by platform support).
 - **Staff portal access** card: "✉️ Invite Staff", list of active staff (hours summary, "Remove access" two-tap confirm) and pending invites (Copy link / Revoke).
 - **👁 Preview staff portal** (admin-only; sample Devon K. data; nothing saved).
 - **Legal footer pages**: Terms of Service, Privacy Policy (PIPEDA/CASL/GDPR), Cancellation & Refund Policy. Governing law: Ontario; courts of Toronto. Contact addresses: privacy@, billing@, support@, legal@appointly.com. Entity text: "Appointly Inc., Toronto, Ontario, Canada · Registered in Ontario".

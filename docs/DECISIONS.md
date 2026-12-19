@@ -28,6 +28,8 @@ Each entry: id · date · decision · consequence. Anything still open is listed
 - PRD §7.3 #6: late-cancel rule (default: cancel inside `hours_notice` counts as late), deposit rules for flagged clients.
   Implemented default: `cancel_appointment` flags an **accepted** booking cancelled inside `hours_notice` as late;
   owner/staff can pass `lateCancel:false` (shop-initiated cancel) or `true`. Cancelling a pending request is never late.
+  Settings UI (implemented default): the fee is informational (shown to customers, never charged); deposit fields
+  are not editable and are preserved on save until deposit rules are decided.
 - Service `buffer_mins` (implemented default): the staff member is busy for duration + buffer, and the stored
   `ends_at` includes the buffer. Confirm, or split into a separate "busy until" if the UI should show the bare duration.
 - PRD §7.3 #13: legal entity, lawyer review, security claims in privacy text.

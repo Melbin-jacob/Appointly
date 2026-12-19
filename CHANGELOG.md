@@ -4,6 +4,11 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Web settings (`/admin/settings`, owner): business profile with logo upload (resized to ≤512 px PNG in the
+  browser) and time zone; weekly hours and slot length; special days (closed or custom hours, note; past ones
+  marked; 60-day cap); cancellation policy (notice hours, stated fee, text; deposit kept as stored); SMS status.
+  Shared `businessProfileFormSchema`, `specialDayFormSchema`, `policyFormSchema` and mappers; query keys
+  `specialDays`, `cancellationPolicy`.
 - Web services page (`/admin/services`): icon, name, category, duration, clean-up time, price and who can do it
   ("Any team member" or picked members); add/edit modal; two-tap Remove (deactivates) with a "Removed services"
   list and Restore. Shared `serviceFormSchema` + `toServiceInput`; two-tap button and textarea field are now
