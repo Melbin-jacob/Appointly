@@ -13,6 +13,7 @@ export const ADMIN_NAV: { href: Route; label: string; exact?: boolean }[] = [
   { href: '/admin', label: en.shell.nav.dashboard, exact: true },
   { href: '/admin/calendar', label: en.shell.nav.calendar },
   { href: '/admin/appointments', label: en.shell.nav.appointments },
+  { href: '/admin/clients', label: en.shell.nav.clients },
 ];
 
 function isActive(pathname: string, href: string, exact?: boolean): boolean {

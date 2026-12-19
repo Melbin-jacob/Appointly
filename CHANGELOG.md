@@ -4,6 +4,9 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Web clients (`/admin/clients`): search by name, email or phone with "Load more", reliability badge
+  ("⚠ 2 no-shows · 1 late cancel"), tags and blocked flag, CSV download (owner); client page with contact,
+  reliability figures, recent bookings, team notes, tags and blocking from online booking (owner).
 - Web week calendar (`/admin/calendar`): rows per slot over the widest open window (stretched for bookings
   outside hours), a column per open day including Sunday or special days, staff-name chips in staff colours
   (two staff in one slot together), dashed pending, shaded closed, "↳ Name" continuation, week navigation, a

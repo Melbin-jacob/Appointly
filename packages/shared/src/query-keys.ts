@@ -14,6 +14,7 @@ export const queryKeys = {
     ['business', businessId, 'appointments', { calendarMonth: month }] as const,
   clients: (businessId: string, filters?: Record<string, unknown>) =>
     ['business', businessId, 'clients', filters ?? {}] as const,
+  client: (businessId: string, id: string) => ['business', businessId, 'clients', { id }] as const,
   staff: (businessId: string) => ['business', businessId, 'staff'] as const,
   services: (businessId: string) => ['business', businessId, 'services'] as const,
   businessHours: (businessId: string) => ['business', businessId, 'hours'] as const,
