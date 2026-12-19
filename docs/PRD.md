@@ -101,7 +101,7 @@ Example monthly price (30-day month): owner only $30 · owner + 1 staff $45 · o
   time zone, pricing tab, logo ≤512 px PNG), the cancellation policy (notice hours, a stated late-cancel fee that
   the app does not charge, policy text) and SMS status (read-only; enabled by platform support).
 - **Staff portal access** card: "✉️ Invite Staff", list of active staff (hours summary, "Remove access" two-tap confirm) and pending invites (Copy link / Revoke).
-- **👁 Preview staff portal** (admin-only; sample Devon K. data; nothing saved).
+- **👁 Preview staff portal** (admin-only; sample Devon K. data; nothing saved). Web: `/admin/staff/preview` renders the real portal screens with sample data; every save says "Preview: nothing was saved."
 - **Legal footer pages**: Terms of Service, Privacy Policy (PIPEDA/CASL/GDPR), Cancellation & Refund Policy. Governing law: Ontario; courts of Toronto. Contact addresses: privacy@, billing@, support@, legal@appointly.com. Entity text: "Appointly Inc., Toronto, Ontario, Canada · Registered in Ontario".
 - Light/dark theme (system + explicit `data-theme`).
 
@@ -113,6 +113,9 @@ Example monthly price (30-day month): owner only $30 · owner + 1 staff $45 · o
 - Services they offer (checkbox list).
 - Profile: name, role, email, bio?, photo.
 - Show-up prompt for their own confirmed appointments.
+- Web `/staff` (staff role; owners use `/admin`): "Booking updates" lists the staff member's own bookings accepted or
+  declined in the last 14 days (by them or the owner). On **Services**, a service the owner set to "Any team member"
+  shows ticked and locked ("Offered by the whole team"); only "selected staff" services are a choice.
 
 **Customer booking** **[Prior backend]**: `/book/[slug]` (service picker, staff picker, slot picker, confirm page), embeddable Shadow-DOM widget.
 

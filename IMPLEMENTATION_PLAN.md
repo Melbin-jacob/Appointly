@@ -86,9 +86,10 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [x] Settings: business profile, hours per weekday, slot length, special days, cancellation policy, SMS status
       (+ logo upload, time zone; policy edits notice/stated fee/text, deposit kept as stored — open decision;
       SMS is status only)
-- [ ] Preview staff portal (admin) using sample data
-- [ ] Staff portal `/staff`: Requests, Appointments, Hours & time off, Services, Profile + show-up prompt (bottom
-      card, ✓/✕, aria-labels)
+- [x] Preview staff portal (admin) using sample data (`/admin/staff/preview`, same screens via `previewSource`)
+- [x] Staff portal `/staff`: Requests, Appointments, Hours & time off, Services, Profile + show-up prompt (bottom
+      card, ✓/✕, aria-labels) (+ Booking updates from own recent decisions; "any team member" services locked
+      ticked; staff are routed `/admin` → `/staff`)
 - [ ] `/join/[token]` flow (lookup → signup/login → profile + hours → accept)
 - [ ] Public booking `/book/[slug]` (service → staff → date → free times → details → confirm page), manage/cancel by
       token
@@ -111,7 +112,7 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
       notes, tags, block), Staff (list, add/edit with `staffFormSchema` + photo via `POST /staff/:id/photo-upload`,
       invite, resend/revoke, two-tap remove), Services (`serviceFormSchema` + `toServiceInput`, restore),
       Settings (`businessProfileFormSchema`, `HoursForm` equivalent, `specialDayFormSchema`, `policyFormSchema`,
-      logo upload, SMS status), Billing status, Notifications
+      logo upload, SMS status), Preview staff portal (`buildPreviewData`), Billing status, Notifications
 - [ ] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile +
       photo picker/resize
 - [ ] Join flow via deep link `<scheme>://join/<token>` / universal link

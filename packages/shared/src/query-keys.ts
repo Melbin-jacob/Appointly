@@ -21,6 +21,18 @@ export const queryKeys = {
   specialDays: (businessId: string) => ['business', businessId, 'special-days'] as const,
   cancellationPolicy: (businessId: string) => ['business', businessId, 'cancellation-policy'] as const,
   invites: (businessId: string) => ['business', businessId, 'invites'] as const,
+  // Staff portal (the caller's own data). Booking-derived lists sit under `appointments` so any booking
+  // change refreshes them; profile/hours/time off sit under `staff`.
+  pendingMine: (businessId: string) =>
+    ['business', businessId, 'appointments', { pendingMine: true }] as const,
+  showUpDue: (businessId: string) => ['business', businessId, 'appointments', { showUpDue: true }] as const,
+  myBookings: (businessId: string, list: 'upcoming' | 'updates') =>
+    ['business', businessId, 'appointments', { mine: list }] as const,
+  staffMe: (businessId: string) => ['business', businessId, 'staff', 'me'] as const,
+  staffMeHours: (businessId: string) => ['business', businessId, 'staff', 'me', 'hours'] as const,
+  staffMeTimeOff: (businessId: string) => ['business', businessId, 'staff', 'me', 'time-off'] as const,
+  /** Owner's staff-portal preview: sample data only, never mixed with real caches. */
+  portalPreview: (businessId: string, part: string) => ['portal-preview', businessId, part] as const,
   analytics: (businessId: string, from: string, to: string) =>
     ['business', businessId, 'analytics', { from, to }] as const,
   /** Prefix of every analytics range, for invalidation after a booking changes. */

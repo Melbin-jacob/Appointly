@@ -215,10 +215,12 @@ export const showUpResponseSchema = z.object({
 
 /** GET /appointments/pending/mine — requests addressed to the caller, with an availability warning. */
 export const pendingRequestSchema = appointmentSchema.extend({ availabilityWarning: z.string().nullable() });
+export type PendingRequest = z.infer<typeof pendingRequestSchema>;
 export const pendingMineResponseSchema = z.object({ items: z.array(pendingRequestSchema) });
 
 /** GET /appointments/showup-due */
 export const showUpDueSchema = z.object({ id: uuidSchema, clientName: z.string(), startsAt: z.string() });
+export type ShowUpDue = z.infer<typeof showUpDueSchema>;
 export const showUpDueResponseSchema = z.object({ items: z.array(showUpDueSchema) });
 
 // ── Clients ────────────────────────────────────────────────────────────────────────────────────────

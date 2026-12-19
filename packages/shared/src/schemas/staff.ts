@@ -106,6 +106,16 @@ export function toStaffUpdate(v: StaffFormOutput): UpdateStaffInput {
   };
 }
 
+/** Staff portal → My profile: the owner form without the calendar colour (owner-only). */
+export const myProfileFormSchema = staffFormSchema.omit({ color: true });
+export type MyProfileFormValues = z.input<typeof myProfileFormSchema>;
+export type MyProfileFormOutput = z.output<typeof myProfileFormSchema>;
+
+export function toMyStaffUpdate(v: MyProfileFormOutput): UpdateMyStaffInput {
+  const p = toStaffUpdate({ ...v, color: '#000000' });
+  return { displayName: p.displayName, role: p.role, email: p.email, phone: p.phone, bio: p.bio };
+}
+
 /** PATCH /staff/me — profile only, never permission/business/user ids. `.strict()` rejects extra keys. */
 export const updateMyStaffSchema = z
   .object(profileFields)
@@ -178,3 +188,24 @@ export const acceptInviteSchema = z.object({
   hours: staffHoursSchema.shape.weekdays,
 });
 export type AcceptInviteInput = z.infer<typeof acceptInviteSchema>;
+
+/** Staff portal → time off form: "To" and reason are optional (a single day when "To" is empty). */
+export const timeOffFormSchema = z
+  .object({
+    fromDay: calendarDateSchema,
+    toDay: z.union([z.literal(''), calendarDateSchema]),
+    reason: z.string().trim().max(200),
+  })
+  .refine((v) => v.toDay === '' || v.toDay >= v.fromDay, {
+    error: 'End date must be on or after the start date',
+    path: ['toDay'],
+  });
+export type TimeOffForm = z.infer<typeof timeOffFormSchema>;
+
+export function toCreateTimeOff(v: TimeOffForm): CreateTimeOffInput {
+  return {
+    fromDay: v.fromDay,
+    toDay: v.toDay === '' ? v.fromDay : v.toDay,
+    reason: v.reason === '' ? null : v.reason,
+  };
+}

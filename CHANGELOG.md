@@ -4,6 +4,11 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Web staff portal (`/staff`): Requests with reliability badge, availability warnings, ✓ Accept / ✕ Decline and
+  "Booking updates"; my appointments; weekly hours and time off; services I offer; profile with photo; show-up
+  card (✓ / ✕). Staff are routed there from `/admin`. Owner "👁 Preview staff portal" (`/admin/staff/preview`)
+  renders the same screens with sample data and saves nothing. Shared `myProfileFormSchema`,
+  `timeOffFormSchema` and mappers; query keys for the portal.
 - Web settings (`/admin/settings`, owner): business profile with logo upload (resized to ≤512 px PNG in the
   browser) and time zone; weekly hours and slot length; special days (closed or custom hours, note; past ones
   marked; 60-day cap); cancellation policy (notice hours, stated fee, text; deposit kept as stored); SMS status.

@@ -276,6 +276,15 @@ Setup wizard: `/admin/setup/{hours,services,team,share}` reuse the same API call
 Staff pages. The booking-link QR is rendered server-side from a module matrix (`lib/qr.ts`, `uqr`, no innerHTML) and
 offered as a download at `GET /admin/setup/qr` (session cookie, SVG).
 
+Staff portal: `/staff` (`app/staff/layout.tsx`: signed-in **staff** role only; owners are sent to `/admin`, and
+staff opening `/admin` are sent to `/staff`). The screens (`components/portal/*`: Requests + Booking updates,
+Appointments, Hours & time off, Services, Profile, and the show-up card) read and write only through a
+`PortalSource` (`lib/portal/source.ts`): `liveSource` calls the API (`appointments.pendingMine/showUpDue/list/decide/
+showUp`, `staffMe.*`, `services.list`) with query keys from `queryKeys` (booking lists under `appointments`, own
+profile/hours/time off under `staff`); `previewSource` (`lib/portal/preview.ts`) serves sample data (Devon K.) for
+the owner's `/admin/staff/preview` under separate `portal-preview` keys and its writes do nothing. "Booking
+updates" are the staff member's own bookings decided in the last 14 days (no extra notifications needed).
+
 ## 5. Data model (baseline, Phase 1)
 All tables in `public`, RLS enabled on every table. Private helpers in schema `app_private` (not exposed).
 

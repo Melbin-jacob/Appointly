@@ -20,6 +20,7 @@ export function AppointmentRow({
   showDate = false,
   onOpen,
   actions,
+  hideStaff = false,
 }: {
   appt: Appointment;
   timeZone: string;
@@ -29,6 +30,8 @@ export function AppointmentRow({
   onOpen?: () => void;
   /** Shown under the row (e.g. pending-request decisions). */
   actions?: ReactNode;
+  /** Staff portal: every booking is the viewer's own, so the staff chip adds nothing. */
+  hideStaff?: boolean;
 }) {
   const start = new Date(appt.start);
   const minutes = Math.round((Date.parse(appt.end) - start.getTime()) / 60_000);
@@ -76,14 +79,16 @@ export function AppointmentRow({
           {lookups.serviceName(appt.serviceId) ?? en.dashboard.unknownService}
         </p>
       </div>
-      <span className="text-ink-2 flex min-w-0 items-center gap-2 text-sm">
-        <span
-          aria-hidden="true"
-          className="size-2.5 shrink-0 rounded-full"
-          style={{ backgroundColor: staff?.color ?? 'var(--gold)' }}
-        />
-        <span className="[overflow-wrap:anywhere]">{staff?.name ?? en.dashboard.unknownStaff}</span>
-      </span>
+      {hideStaff ? null : (
+        <span className="text-ink-2 flex min-w-0 items-center gap-2 text-sm">
+          <span
+            aria-hidden="true"
+            className="size-2.5 shrink-0 rounded-full"
+            style={{ backgroundColor: staff?.color ?? 'var(--gold)' }}
+          />
+          <span className="[overflow-wrap:anywhere]">{staff?.name ?? en.dashboard.unknownStaff}</span>
+        </span>
+      )}
       <StatusPill status={appt.status} />
       {actions ? <div className="basis-full">{actions}</div> : null}
     </li>

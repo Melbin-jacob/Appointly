@@ -4,12 +4,14 @@ import type { ReactNode } from 'react';
 import { AdminShell } from '@/components/shell/AdminShell';
 import { getSessionContext } from '@/server/session';
 
-/** Every /admin page: signed in, with a business (else onboarding), inside the shell. */
+/** Every /admin page: signed in as the owner of a business (else onboarding / the staff portal), in the shell. */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const session = await getSessionContext();
   if (!session) redirect('/login?next=/admin');
   const { active, business } = session;
   if (!active || !business) redirect('/onboarding');
+  // Staff members work in their own portal.
+  if (active.role === 'staff') redirect('/staff');
   return (
     <AdminShell
       email={session.email}

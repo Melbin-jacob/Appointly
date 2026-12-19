@@ -3,6 +3,7 @@
 import { type Invite, queryKeys, type Staff } from '@appointly/shared';
 import { en, format } from '@appointly/shared/copy';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useState } from 'react';
 
 import { ApiErrorNotice } from '@/components/admin/ApiErrorNotice';
@@ -48,6 +49,12 @@ export function StaffPanels() {
         </p>
         {isOwner ? (
           <>
+            <Link
+              href="/admin/staff/preview"
+              className="rounded-control border-border bg-card hover:bg-paper flex min-h-11 items-center border px-4 font-semibold"
+            >
+              {en.portal.preview.open}
+            </Link>
             <Button
               type="button"
               variant="ghost"

@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  ApiError,
   queryKeys,
   type Staff,
   type StaffFormOutput,
@@ -13,17 +12,16 @@ import { en, format } from '@appointly/shared/copy';
 import { light } from '@appointly/ui-tokens';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { ApiErrorNotice } from '@/components/admin/ApiErrorNotice';
-import { StaffAvatar } from '@/components/admin/StaffAvatar';
+import { PhotoField } from '@/components/admin/PhotoField';
 import { Button } from '@/components/ui/button';
-import { Notice } from '@/components/ui/notice';
 import { TextField } from '@/components/ui/text-field';
 import { TextAreaField } from '@/components/ui/TextAreaField';
 import { api } from '@/lib/api-client';
-import { resizeToJpeg, uploadSigned } from '@/lib/photo-upload';
+import { uploadSigned } from '@/lib/photo-upload';
 
 interface Props {
   businessId: string;
@@ -107,7 +105,36 @@ export function StaffFormModal({ businessId, staff, onClose }: Props) {
         className="flex min-h-0 flex-col gap-3 overflow-y-auto p-4"
       >
         {staff ? null : <p className="text-ink-3 text-sm">{en.staff.form.addHint}</p>}
-        {staff ? <PhotoField businessId={businessId} staff={staff} /> : null}
+        {staff ? (
+          <PhotoField
+            name={staff.displayName}
+            color={staff.color}
+            photoUrl={staff.photoUrl}
+            onUpload={async (jpeg) => {
+              const signed = await api.call('staff.photoUpload', {
+                params: { id: staff.id },
+                body: { contentType: 'image/jpeg', size: jpeg.size },
+                businessId,
+              });
+              const url = await uploadSigned('staff-photos', signed, jpeg);
+              await api.call('staff.update', {
+                params: { id: staff.id },
+                body: { photoUrl: url },
+                businessId,
+              });
+              await qc.invalidateQueries({ queryKey: staffKey });
+              return url;
+            }}
+            onClear={async () => {
+              await api.call('staff.update', {
+                params: { id: staff.id },
+                body: { photoUrl: null },
+                businessId,
+              });
+              await qc.invalidateQueries({ queryKey: staffKey });
+            }}
+          />
+        ) : null}
         <TextField
           label={en.staff.form.name}
           placeholder={en.staff.inviteModal.namePlaceholder}
@@ -177,87 +204,5 @@ function ColorField({ error, ref, ...props }: FieldProps & { ref?: React.Ref<HTM
         </p>
       ) : null}
     </div>
-  );
-}
-
-/** Photo: resized to a 256 px JPEG in the browser, uploaded to a signed URL, then saved on the profile. */
-function PhotoField({ businessId, staff }: { businessId: string; staff: Staff }) {
-  const qc = useQueryClient();
-  const input = useRef<HTMLInputElement>(null);
-  const hintId = useId();
-  const [photoUrl, setPhotoUrl] = useState(staff.photoUrl);
-
-  const upload = useMutation({
-    mutationFn: async (file: File) => {
-      const blob = await resizeToJpeg(file);
-      const signed = await api.call('staff.photoUpload', {
-        params: { id: staff.id },
-        body: { contentType: 'image/jpeg', size: blob.size },
-        businessId,
-      });
-      const url = await uploadSigned('staff-photos', signed, blob);
-      await api.call('staff.update', { params: { id: staff.id }, body: { photoUrl: url }, businessId });
-      return url;
-    },
-    onSuccess: (url) => {
-      setPhotoUrl(url);
-      return qc.invalidateQueries({ queryKey: queryKeys.staff(businessId) });
-    },
-  });
-  const clear = useMutation({
-    mutationFn: () =>
-      api.call('staff.update', { params: { id: staff.id }, body: { photoUrl: null }, businessId }),
-    onSuccess: () => {
-      setPhotoUrl(null);
-      return qc.invalidateQueries({ queryKey: queryKeys.staff(businessId) });
-    },
-  });
-  const busy = upload.isPending || clear.isPending;
-  // Decode/canvas/storage failures are not ApiErrors: show friendly copy instead of a raw message.
-  const decodeFailed = upload.error !== null && !(upload.error instanceof ApiError);
-
-  return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="text-ink-2 mb-1 font-medium">{en.staff.form.photo}</legend>
-      <div className="flex flex-wrap items-center gap-3">
-        <StaffAvatar name={staff.displayName} color={staff.color} photoUrl={photoUrl} size="lg" />
-        <input
-          ref={input}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          aria-label={en.staff.form.choosePhoto}
-          aria-describedby={hintId}
-          className="sr-only"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = '';
-            if (file) upload.mutate(file);
-          }}
-        />
-        <Button type="button" variant="ghost" disabled={busy} onClick={() => input.current?.click()}>
-          {upload.isPending ? en.staff.form.uploading : en.staff.form.choosePhoto}
-        </Button>
-        {photoUrl ? (
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={busy}
-            onClick={() => {
-              clear.mutate();
-            }}
-          >
-            {en.staff.form.removePhoto}
-          </Button>
-        ) : null}
-      </div>
-      <p id={hintId} className="text-ink-3 text-sm">
-        {en.staff.form.photoHint}
-      </p>
-      {decodeFailed ? (
-        <Notice tone="error">{en.staff.form.photoError}</Notice>
-      ) : (
-        <ApiErrorNotice error={upload.error ?? clear.error} />
-      )}
-    </fieldset>
   );
 }
