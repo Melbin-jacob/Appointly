@@ -79,6 +79,33 @@ export const updateStaffSchema = z
   .refine((v) => Object.keys(v).length > 0, { error: 'Nothing to update' });
 export type UpdateStaffInput = z.infer<typeof updateStaffSchema>;
 
+/**
+ * Owner add/edit form (web + mobile). Fields are plain strings so inputs stay controlled; `toStaffUpdate`
+ * maps blanks to null for PATCH /staff/:id.
+ */
+export const staffFormSchema = z.object({
+  displayName: profileFields.displayName,
+  role: z.string().trim().max(60),
+  email: z.union([z.literal(''), emailSchema]),
+  phone: z.union([z.literal(''), phoneSchema]),
+  bio: z.string().trim().max(1000),
+  color: hexColorSchema,
+});
+export type StaffFormValues = z.input<typeof staffFormSchema>;
+export type StaffFormOutput = z.output<typeof staffFormSchema>;
+
+export function toStaffUpdate(v: StaffFormOutput): UpdateStaffInput {
+  const blank = (s: string) => (s.trim() === '' ? null : s.trim());
+  return {
+    displayName: v.displayName,
+    role: blank(v.role),
+    email: blank(v.email),
+    phone: blank(v.phone),
+    bio: blank(v.bio),
+    color: v.color,
+  };
+}
+
 /** PATCH /staff/me — profile only, never permission/business/user ids. `.strict()` rejects extra keys. */
 export const updateMyStaffSchema = z
   .object(profileFields)

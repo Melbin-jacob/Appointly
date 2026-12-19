@@ -14,6 +14,7 @@ export const ADMIN_NAV: { href: Route; label: string; exact?: boolean }[] = [
   { href: '/admin/calendar', label: en.shell.nav.calendar },
   { href: '/admin/appointments', label: en.shell.nav.appointments },
   { href: '/admin/clients', label: en.shell.nav.clients },
+  { href: '/admin/staff', label: en.shell.nav.staff },
 ];
 
 function isActive(pathname: string, href: string, exact?: boolean): boolean {

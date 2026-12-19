@@ -14,6 +14,7 @@ const meTimeOff = await import('@/app/api/v1/staff/me/time-off/route');
 const meTimeOffById = await import('@/app/api/v1/staff/me/time-off/[id]/route');
 const meServices = await import('@/app/api/v1/staff/me/services/route');
 const mePhoto = await import('@/app/api/v1/staff/me/photo-upload/route');
+const staffPhoto = await import('@/app/api/v1/staff/[id]/photo-upload/route');
 const logo = await import('@/app/api/v1/business/logo-upload/route');
 const business = await import('@/app/api/v1/business/route');
 const services = await import('@/app/api/v1/services/route');
@@ -217,6 +218,41 @@ describe('images', () => {
       const res = await call(me.PATCH, 'PATCH', '/api/v1/staff/me', { as: devon.user, body: { photoUrl } });
       expect(res.status).toBe(400);
     }
+  });
+
+  it('the owner uploads a photo for a staff member; staff cannot use the owner route', async () => {
+    const signed = await call<UploadResponse>(staffPhoto.POST, 'POST', '', {
+      as: shop.owner,
+      params: { id: aisha.staffId },
+      body: { contentType: 'image/png', size: png.byteLength },
+    });
+    expect(signed.status).toBe(200);
+    expect(signed.body.publicUrl).toContain(`/staff-photos/${shop.businessId}/${aisha.staffId}/`);
+    const path = signed.body.publicUrl.split('/staff-photos/')[1] ?? '';
+    const anon = createClient<Database>(cfg.url, cfg.publishableKey, { auth: { persistSession: false } });
+    const up = await anon.storage
+      .from('staff-photos')
+      .uploadToSignedUrl(path, signed.body.token, png, { contentType: 'image/png' });
+    expect(up.error).toBeNull();
+    const saved = await call<{ staff: Staff }>(staffById.PATCH, 'PATCH', '', {
+      as: shop.owner,
+      params: { id: aisha.staffId },
+      body: { photoUrl: signed.body.publicUrl },
+    });
+    expect(saved.body.staff.photoUrl).toBe(signed.body.publicUrl);
+
+    const asStaff = await call(staffPhoto.POST, 'POST', '', {
+      as: devon.user,
+      params: { id: devon.staffId },
+      body: { contentType: 'image/png', size: png.byteLength },
+    });
+    expect(asStaff.status).toBe(403);
+    const unknown = await call(staffPhoto.POST, 'POST', '', {
+      as: shop.owner,
+      params: { id: '00000000-0000-4000-8000-000000000000' },
+      body: { contentType: 'image/png', size: png.byteLength },
+    });
+    expect(unknown.status).toBe(404);
   });
 
   it('storage RLS: a staff member cannot write into a colleague’s folder or the logo bucket', async () => {

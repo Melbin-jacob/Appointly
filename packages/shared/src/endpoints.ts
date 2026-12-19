@@ -623,6 +623,15 @@ export const ENDPOINTS = defineEndpoints({
     params: idParams,
     response: timeOffListResponseSchema,
   },
+  'staff.photoUpload': {
+    method: 'POST',
+    path: '/staff/:id/photo-upload',
+    auth: 'member',
+    roles: ['owner'],
+    params: idParams,
+    body: uploadRequestSchema,
+    response: uploadResponseSchema,
+  },
   'staff.remove': {
     method: 'DELETE',
     path: '/staff/:id',

@@ -78,8 +78,9 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
       continuation, week nav, Sunday/any open day; mini month calendar (PRD §2.1 dashboard)
       (+ `GET /calendar/month`; chips open the booking drawer; no-shows left off the grid)
 - [x] Clients list/detail (history, reliability, notes, tags, block) (+ search, CSV export download)
-- [ ] Staff page: list, add, edit, photo upload, invite modal, pending invites (copy/resend/revoke), remove access
-      (two-tap)
+- [x] Staff page: list, add, edit, photo upload, invite modal, pending invites (copy/resend/revoke), remove access
+      (two-tap) (+ owner `POST /staff/:id/photo-upload`; copy a pending invite's link = "Send new link", since
+      stored invites keep only a token hash)
 - [ ] Services page (CRUD, staff assignment)
 - [ ] Settings: business profile, hours per weekday, slot length, special days, cancellation policy, SMS status
 - [ ] Preview staff portal (admin) using sample data
@@ -104,7 +105,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
       silently queue decision/show-up mutations offline)
 - [ ] Owner screens: Dashboard, Appointments (+ New/Edit booking with `bookingFormSchema` and `GET /availability`),
       Calendar (week grid + mini month: `GET /calendar`, `GET /calendar/month`), Clients (list/search, detail with
-      notes, tags, block), Clients, Staff (+invite), Services, Settings/hours, Billing status, Notifications
+      notes, tags, block), Staff (list, add/edit with `staffFormSchema` + photo via `POST /staff/:id/photo-upload`,
+      invite, resend/revoke, two-tap remove), Services, Settings/hours, Billing status, Notifications
 - [ ] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile +
       photo picker/resize
 - [ ] Join flow via deep link `<scheme>://join/<token>` / universal link

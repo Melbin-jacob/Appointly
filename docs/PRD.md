@@ -89,6 +89,9 @@ Example monthly price (30-day month): owner only $30 · owner + 1 staff $45 · o
 - **Pending approval** rows: ✓ accept / ✕ decline; expandable client detail; reliability badge; routing to staff (see 2.3).
 - **Calendar** (Mon–Sat week view): rows per booking slot from the week's widest open-day envelope; each booking shows the **staff member's name chip** (not client name) in that staff member's colour; **two staff in the same slot are shown together**; dashed outline = pending; shaded = shop closed; continuation "↳ Name" cells across a booking's duration. Web: the week shows every open day (Sunday or a special day included; a closed, empty day is hidden), week navigation + a mini month calendar (days with bookings marked, picking a day shows its week); chips open the booking's details; no-shows are not drawn (they no longer block the chair).
 - **Staff management**: add/edit/remove staff, **photo upload** (replaces initials circle; resized to 256 px JPEG client-side), role, colour.
+  Web: `/admin/staff` — team list with hours summary, "Add without login", Edit (photo, profile, colour), invites
+  with "Send new link" (the old link stops working; the new one is shown to copy or open in the email app) and
+  Revoke, and two-tap "Remove access". Former members are listed by name.
 - **Services**: name, duration ("45 min"), price, icon, "any staff / selected staff".
 - **Clients**: histories, no-show rate, risk flags. Web: search by name, email or phone; badge "⚠ 2 no-shows · 1 late cancel" (red at ≥ 2 no-shows, amber otherwise); detail with contact, reliability figures, recent bookings, team-only notes, tags and "Block from booking online" (owner; existing bookings stay); CSV download (owner).
 - **Settings → Business Hours & Booking Slots**: per-weekday on/off + open/close; **slot length 15/30/45/60 min**; **special days** (date, closed or custom hours, note).

@@ -165,6 +165,7 @@ Server additions:
 | DELETE `/staff/:id` | O | — | `204` (deactivate; unlink login; keeps history) |
 | GET/PATCH `/staff/me` | S | `{ displayName, role, bio, photoUrl, email, phone }` (not permission/business/user ids) | `{ staff }` |
 | POST `/staff/me/photo-upload` | S | `{ contentType, size≤2MB }` | `{ uploadUrl, token, publicUrl }` |
+| POST `/staff/:id/photo-upload` | O | same (path `staff-photos/<business>/<staff>/…`; 404 for another business's staff) | same |
 | GET/PUT `/staff/me/hours` | S (O via `/staff/:id/hours`; GET any member) | `{ weekdays:[{weekday,isWorking,startMin,endMin}] }` | same |
 | GET/POST `/staff/me/time-off`, DELETE `/staff/me/time-off/:id` | S (O via `/staff/:id/time-off`) | `{ fromDay, toDay, reason? }` | `{ items }` / `{ item }` |
 | PUT `/staff/me/services` | S | `{ serviceIds:[uuid] }` | `{ serviceIds }` |

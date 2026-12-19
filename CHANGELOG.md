@@ -4,6 +4,11 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Web staff page (`/admin/staff`): team with photo or initials in their colour, hours summary and login status;
+  "Add without login"; Edit (photo resized to a 256 px JPEG in the browser, name, role, email, phone, about,
+  calendar colour); "✉️ Invite Staff" with the link to copy or open in the email app; pending invites with
+  "Send new link" and Revoke; two-tap "Remove access"; former members listed. New owner
+  `POST /staff/:id/photo-upload` and shared `staffFormSchema` + `toStaffUpdate`.
 - Web clients (`/admin/clients`): search by name, email or phone with "Load more", reliability badge
   ("⚠ 2 no-shows · 1 late cancel"), tags and blocked flag, CSV download (owner); client page with contact,
   reliability figures, recent bookings, team notes, tags and blocking from online booking (owner).
