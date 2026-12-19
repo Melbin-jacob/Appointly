@@ -11,11 +11,14 @@ import {
   listAppointmentsQuerySchema,
   publicBookingSchema,
   reliabilityBadge,
+  serviceFormSchema,
   specialDaySchema,
   toCreateAppointment,
+  toServiceInput,
   toUpdateAppointment,
   updateBusinessSchema,
   updateMyStaffSchema,
+  updateServiceSchema,
   uploadRequestSchema,
 } from './index';
 
@@ -216,5 +219,51 @@ describe('booking form', () => {
     expect(toUpdateAppointment({ ...base, note: '' }, current)).toEqual({ note: null });
     const later = '2026-12-21T16:00:00.000Z';
     expect(toUpdateAppointment({ ...base, start: later, note: 'Old' }, current)).toEqual({ start: later });
+  });
+});
+
+describe('serviceFormSchema / toServiceInput', () => {
+  const base = {
+    name: ' Skin fade ',
+    description: '',
+    durationMins: 45,
+    bufferMins: 0,
+    price: '',
+    category: '',
+    icon: '',
+    staffMode: 'any' as const,
+    staffIds: [],
+  };
+  const staffId = '3f1c8a52-7d1e-4b8f-9b4a-2a1d6c0e9f11';
+
+  it('maps blanks to null, hides an empty price and leaves staff alone for "any"', () => {
+    const body = toServiceInput(serviceFormSchema.parse(base));
+    expect(body).toEqual({
+      name: 'Skin fade',
+      description: null,
+      durationMins: 45,
+      bufferMins: 0,
+      price: null,
+      category: null,
+      icon: null,
+      staffMode: 'any',
+    });
+    expect(createServiceSchema.safeParse(body).success).toBe(true);
+  });
+
+  it('parses a price and sends the selected staff', () => {
+    const body = toServiceInput(
+      serviceFormSchema.parse({ ...base, price: '35.5', staffMode: 'selected', staffIds: [staffId] }),
+    );
+    expect(body).toMatchObject({ price: 35.5, staffMode: 'selected', staffIds: [staffId] });
+    expect(updateServiceSchema.safeParse(body).success).toBe(true);
+  });
+
+  it('rejects a bad price and "selected" with nobody picked', () => {
+    expect(serviceFormSchema.safeParse({ ...base, price: '12.345' }).success).toBe(false);
+    expect(serviceFormSchema.safeParse({ ...base, price: 'abc' }).success).toBe(false);
+    const r = serviceFormSchema.safeParse({ ...base, staffMode: 'selected' });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.path).toEqual(['staffIds']);
   });
 });

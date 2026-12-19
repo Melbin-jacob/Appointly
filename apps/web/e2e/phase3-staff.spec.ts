@@ -84,7 +84,7 @@ test('owner manages the team: add, edit with photo, invite, resend, revoke, remo
 
   // Remove access: first tap arms, second confirms.
   await page.getByRole('button', { name: format(en.staff.removeLabel, { name: 'Pat Barber' }) }).click();
-  await pat.getByRole('button', { name: en.staff.confirmRemove }).click();
+  await pat.getByRole('button', { name: en.common.tapAgain }).click();
   await expect(page.getByRole('status')).toHaveText(en.staff.removed);
   await expect(pat).toBeHidden();
   await expect(page.getByRole('list', { name: en.staff.formerLabel })).toContainText('Pat Barber');

@@ -3,7 +3,7 @@
 import { type Invite, queryKeys, type Staff } from '@appointly/shared';
 import { en, format } from '@appointly/shared/copy';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { ApiErrorNotice } from '@/components/admin/ApiErrorNotice';
 import { InviteLink } from '@/components/admin/InviteLink';
@@ -12,6 +12,7 @@ import { StaffAvatar } from '@/components/admin/StaffAvatar';
 import { StaffFormModal } from '@/components/admin/StaffFormModal';
 import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
 import { Button } from '@/components/ui/button';
+import { TwoTapButton } from '@/components/ui/TwoTapButton';
 import { api } from '@/lib/api-client';
 import { hoursSummary } from '@/lib/staff';
 
@@ -331,47 +332,5 @@ function InviteRow({
       ) : null}
       <ApiErrorNotice error={resend.error ?? revoke.error} />
     </li>
-  );
-}
-
-const ARM_MS = 4000;
-
-/** PRD §5.4 two-tap destructive action: first tap arms ("Tap again to confirm"), second confirms. */
-function TwoTapButton({
-  label,
-  ariaLabel,
-  disabled,
-  onConfirm,
-}: {
-  label: string;
-  ariaLabel: string;
-  disabled: boolean;
-  onConfirm: () => void;
-}) {
-  const [armed, setArmed] = useState(false);
-  useEffect(() => {
-    if (!armed) return;
-    const t = window.setTimeout(() => {
-      setArmed(false);
-    }, ARM_MS);
-    return () => {
-      window.clearTimeout(t);
-    };
-  }, [armed]);
-  return (
-    <Button
-      type="button"
-      variant="danger"
-      disabled={disabled}
-      aria-label={armed ? undefined : ariaLabel}
-      onClick={() => {
-        if (armed) {
-          setArmed(false);
-          onConfirm();
-        } else setArmed(true);
-      }}
-    >
-      <span aria-live="polite">{armed ? en.staff.confirmRemove : label}</span>
-    </Button>
   );
 }

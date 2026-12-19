@@ -21,6 +21,7 @@ import { StaffAvatar } from '@/components/admin/StaffAvatar';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { TextField } from '@/components/ui/text-field';
+import { TextAreaField } from '@/components/ui/TextAreaField';
 import { api } from '@/lib/api-client';
 import { resizeToJpeg, uploadSigned } from '@/lib/photo-upload';
 
@@ -135,7 +136,7 @@ export function StaffFormModal({ businessId, staff, onClose }: Props) {
               error={errors.phone?.message}
               {...form.register('phone')}
             />
-            <BioField error={errors.bio?.message} {...form.register('bio')} />
+            <TextAreaField label={en.staff.form.bio} error={errors.bio?.message} {...form.register('bio')} />
           </>
         ) : null}
         <ColorField error={errors.color?.message} {...form.register('color')} />
@@ -168,37 +169,6 @@ function ColorField({ error, ref, ...props }: FieldProps & { ref?: React.Ref<HTM
         type="color"
         aria-invalid={error ? true : undefined}
         className="rounded-control border-border bg-card h-11 w-20 border p-1"
-        {...props}
-      />
-      {error ? (
-        <p className="text-rose text-sm" role="alert">
-          {error}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-function BioField({
-  error,
-  ref,
-  ...props
-}: React.TextareaHTMLAttributes<HTMLTextAreaElement> & {
-  error?: string | undefined;
-  ref?: React.Ref<HTMLTextAreaElement>;
-}) {
-  const id = useId();
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-ink-2 font-medium">
-        {en.staff.form.bio}
-      </label>
-      <textarea
-        ref={ref}
-        id={id}
-        rows={3}
-        aria-invalid={error ? true : undefined}
-        className="rounded-control border-border bg-card text-ink aria-invalid:border-rose border px-3 py-2 text-base"
         {...props}
       />
       {error ? (

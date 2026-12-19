@@ -4,6 +4,10 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Web services page (`/admin/services`): icon, name, category, duration, clean-up time, price and who can do it
+  ("Any team member" or picked members); add/edit modal; two-tap Remove (deactivates) with a "Removed services"
+  list and Restore. Shared `serviceFormSchema` + `toServiceInput`; two-tap button and textarea field are now
+  shared UI components.
 - Web staff page (`/admin/staff`): team with photo or initials in their colour, hours summary and login status;
   "Add without login"; Edit (photo resized to a 256 px JPEG in the browser, name, role, email, phone, about,
   calendar colour); "✉️ Invite Staff" with the link to copy or open in the email app; pending invites with

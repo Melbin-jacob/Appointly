@@ -93,6 +93,8 @@ Example monthly price (30-day month): owner only $30 · owner + 1 staff $45 · o
   with "Send new link" (the old link stops working; the new one is shown to copy or open in the email app) and
   Revoke, and two-tap "Remove access". Former members are listed by name.
 - **Services**: name, duration ("45 min"), price, icon, "any staff / selected staff".
+  Web: `/admin/services` — also category, clean-up time after and description; "Remove" (two taps) hides a
+  service from booking and lists it under "Removed services" with **Restore** (past bookings keep it).
 - **Clients**: histories, no-show rate, risk flags. Web: search by name, email or phone; badge "⚠ 2 no-shows · 1 late cancel" (red at ≥ 2 no-shows, amber otherwise); detail with contact, reliability figures, recent bookings, team-only notes, tags and "Block from booking online" (owner; existing bookings stay); CSV download (owner).
 - **Settings → Business Hours & Booking Slots**: per-weekday on/off + open/close; **slot length 15/30/45/60 min**; **special days** (date, closed or custom hours, note).
 - **Staff portal access** card: "✉️ Invite Staff", list of active staff (hours summary, "Remove access" two-tap confirm) and pending invites (Copy link / Revoke).

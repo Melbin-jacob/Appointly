@@ -81,7 +81,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [x] Staff page: list, add, edit, photo upload, invite modal, pending invites (copy/resend/revoke), remove access
       (two-tap) (+ owner `POST /staff/:id/photo-upload`; copy a pending invite's link = "Send new link", since
       stored invites keep only a token hash)
-- [ ] Services page (CRUD, staff assignment)
+- [x] Services page (CRUD, staff assignment) (+ icon, category, clean-up time; remove = deactivate with
+      Restore; "Any team member" leaves staff self-service assignments untouched; ordering not editable yet)
 - [ ] Settings: business profile, hours per weekday, slot length, special days, cancellation policy, SMS status
 - [ ] Preview staff portal (admin) using sample data
 - [ ] Staff portal `/staff`: Requests, Appointments, Hours & time off, Services, Profile + show-up prompt (bottom
@@ -106,7 +107,7 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [ ] Owner screens: Dashboard, Appointments (+ New/Edit booking with `bookingFormSchema` and `GET /availability`),
       Calendar (week grid + mini month: `GET /calendar`, `GET /calendar/month`), Clients (list/search, detail with
       notes, tags, block), Staff (list, add/edit with `staffFormSchema` + photo via `POST /staff/:id/photo-upload`,
-      invite, resend/revoke, two-tap remove), Services, Settings/hours, Billing status, Notifications
+      invite, resend/revoke, two-tap remove), Services (`serviceFormSchema` + `toServiceInput`, restore), Settings/hours, Billing status, Notifications
 - [ ] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile +
       photo picker/resize
 - [ ] Join flow via deep link `<scheme>://join/<token>` / universal link

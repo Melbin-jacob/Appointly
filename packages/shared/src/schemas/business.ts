@@ -167,5 +167,48 @@ export const updateServiceSchema = z
   .partial()
   .refine((v) => Object.keys(v).length > 0, { error: 'Nothing to update' });
 export type UpdateServiceInput = z.infer<typeof updateServiceSchema>;
+
+/**
+ * Owner add/edit service form (web + mobile). Text inputs stay strings; `price` is the typed text ("" = no
+ * price shown). `toServiceInput` gives the body for POST /services and PATCH /services/:id.
+ */
+export const serviceFormSchema = z
+  .object({
+    name: serviceFields.name,
+    description: z.string().trim().max(1000),
+    durationMins: serviceFields.durationMins,
+    bufferMins: serviceFields.bufferMins,
+    price: z
+      .string()
+      .trim()
+      .refine((v) => v === '' || /^\d{1,8}(\.\d{1,2})?$/.test(v), { error: 'Use a price like 35 or 35.50' }),
+    category: z.string().trim().max(60),
+    icon: z.string().trim().max(16),
+    staffMode: z.enum(STAFF_MODES),
+    staffIds: z.array(uuidSchema).max(200),
+  })
+  .refine((s) => s.staffMode === 'any' || s.staffIds.length > 0, {
+    error: 'Pick at least one team member',
+    path: ['staffIds'],
+  });
+export type ServiceFormValues = z.input<typeof serviceFormSchema>;
+export type ServiceFormOutput = z.output<typeof serviceFormSchema>;
+
+export function toServiceInput(v: ServiceFormOutput) {
+  const blank = (s: string) => (s === '' ? null : s);
+  return {
+    name: v.name,
+    description: blank(v.description),
+    durationMins: v.durationMins,
+    bufferMins: v.bufferMins,
+    price: v.price === '' ? null : Number(v.price),
+    category: blank(v.category),
+    icon: blank(v.icon),
+    staffMode: v.staffMode,
+    // "Any" leaves the stored list alone (staff self-service writes it too); it only counts for "selected".
+    ...(v.staffMode === 'selected' ? { staffIds: v.staffIds } : {}),
+  } satisfies CreateServiceInput & UpdateServiceInput;
+}
+
 export const serviceResponseSchema = z.object({ service: serviceSchema });
 export const servicesResponseSchema = list(serviceSchema);
