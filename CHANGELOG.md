@@ -4,6 +4,11 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Web week calendar (`/admin/calendar`): rows per slot over the widest open window (stretched for bookings
+  outside hours), a column per open day including Sunday or special days, staff-name chips in staff colours
+  (two staff in one slot together), dashed pending, shaded closed, "↳ Name" continuation, week navigation, a
+  mini month calendar (days with bookings marked) and chips that open the booking drawer. New
+  `GET /calendar/month` for per-day counts.
 - New / Edit booking modal (web): find an existing client or add a new one, service, team member (only those
   offering it), date and a free time from the availability engine ("· right after a booking" labelled; closed
   day, day off and no-free-times messages). Taken / closed / off / outside-hours answers from the server land

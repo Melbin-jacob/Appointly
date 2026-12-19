@@ -2,7 +2,13 @@ import 'server-only';
 
 import { bizFor, type WeekdayHours } from '@appointly/availability';
 import { toCalendarBooking } from '@appointly/db';
-import { ApiError, type CalendarResponse, type Membership, zonedParts } from '@appointly/shared';
+import {
+  ApiError,
+  type CalendarMonthResponse,
+  type CalendarResponse,
+  type Membership,
+  zonedParts,
+} from '@appointly/shared';
 
 import type { Db } from '../supabase';
 
@@ -80,5 +86,42 @@ export async function getCalendar(db: Db, m: Membership, weekStart: string): Pro
         bookings: byDate.get(date) ?? [],
       };
     }),
+  };
+}
+
+/** Statuses counted on the mini month calendar: the ones that block time (no-shows no longer do). */
+const MONTH_STATUSES = ['pending', 'accepted', 'completed'];
+
+/**
+ * Booking counts per business-local date for `month` (`YYYY-MM`), only dates that have any. Owner: every
+ * booking; staff: their own (RLS).
+ */
+export async function getCalendarMonth(db: Db, m: Membership, month: string): Promise<CalendarMonthResponse> {
+  const first = `${month}-01`;
+  const next = addDays(first, 32).slice(0, 7);
+  const biz = await db.from('businesses').select('timezone').eq('id', m.businessId).maybeSingle();
+  if (biz.error) throw biz.error;
+  if (!biz.data) throw new ApiError('BUSINESS_NOT_FOUND');
+  const tz = biz.data.timezone;
+  const { data, error } = await db
+    .from('appointments')
+    .select('starts_at, status')
+    .eq('business_id', m.businessId)
+    .in('status', MONTH_STATUSES)
+    .gte('starts_at', new Date(Date.parse(`${first}T00:00:00Z`) - DAY_MS).toISOString())
+    .lt('starts_at', new Date(Date.parse(`${next}-01T00:00:00Z`) + DAY_MS).toISOString())
+    .limit(20000);
+  if (error) throw error;
+  const counts = new Map<string, { total: number; pending: number }>();
+  for (const a of data) {
+    const date = zonedParts(new Date(a.starts_at), tz).date;
+    if (!date.startsWith(month)) continue;
+    const c = counts.get(date) ?? { total: 0, pending: 0 };
+    c.total++;
+    if (a.status === 'pending') c.pending++;
+    counts.set(date, c);
+  }
+  return {
+    days: [...counts.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, c]) => ({ date, ...c })),
   };
 }

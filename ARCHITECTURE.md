@@ -212,6 +212,7 @@ Staff see only clients they have served (RLS); `isBlocked` / `blockedReason` are
 | Method & path | Auth | Response |
 |---|---|---|
 | GET `/calendar?weekStart` | S (own) / O | `{ days:[7 × {date,hours:{isOpen,openMin,closeMin,note},bookings:[{id,staffId,staffName,color,clientName,serviceName,start,end,status}]}] }` — 7 business-local days from `weekStart` (any weekday; Sunday included); hours via `packages/availability` (special day wins); pending/accepted/completed/no-show only |
+| GET `/calendar/month?month=YYYY-MM` | S (own) / O | `{ days:[{date,total,pending}] }` — business-local dates of that month with pending/accepted/completed bookings (dates without any omitted); feeds the mini month calendar |
 | GET `/analytics/summary?from&to` | O | `{ from,to,counts:{<every status>},revenue:{amount,currency},noShowRate,busiest:[≤5 {weekday,hour,count}],byStaff:[{staffId,completed,noShows}] }` — business-local dates inclusive, ≤ 366 days; aggregated in SQL (`analytics_summary`); revenue = completed bookings at `appointments.price` (snapshot of the service price when booked / when the service changes) |
 | GET `/notifications?unreadOnly&limit&cursor` · POST `/notifications/:id/read` | S/O | `{ items:[{id,kind,title,body,appointmentId,isRead,createdAt}], nextCursor }` (own, active business, newest first) / `204` (`404` if not yours) |
 | POST `/devices` · DELETE `/devices/:token` | signed in | `{ expoToken, platform }` → `204` (a token re-registered by another user moves to them) / `204` |

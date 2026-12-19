@@ -1,10 +1,11 @@
-import type { AnalyticsSummary, CalendarResponse } from '@appointly/shared';
+import type { AnalyticsSummary, CalendarMonthResponse, CalendarResponse } from '@appointly/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { addStaff, admin, call, createShop, type Shop, type TestUser } from './harness';
 
 const calendar = await import('@/app/api/v1/calendar/route');
 const analytics = await import('@/app/api/v1/analytics/summary/route');
+const month = await import('@/app/api/v1/calendar/month/route');
 
 // A fixed past week (Toronto, EST = UTC-5): Monday 2027-01-04 … Sunday 2027-01-10.
 const MON = '2027-01-04';
@@ -97,6 +98,27 @@ describe('GET /calendar', () => {
     expect(all.map((b) => b.staffId)).toEqual([aisha.staffId]);
     expect(
       (await call(calendar.GET, 'GET', '/api/v1/calendar?weekStart=2027-13-01', { as: shop.owner })).status,
+    ).toBe(400);
+  });
+});
+
+describe('GET /calendar/month', () => {
+  it('counts blocking bookings per local date; staff see their own', async () => {
+    const res = await call<CalendarMonthResponse>(month.GET, 'GET', '/api/v1/calendar/month?month=2027-01', {
+      as: shop.owner,
+    });
+    expect(res.status).toBe(200);
+    // Monday: 10:00 completed + 21:00 local (Tuesday in UTC); the no-show and the cancelled one don't count.
+    expect(res.body.days).toEqual([
+      { date: '2027-01-04', total: 2, pending: 0 },
+      { date: '2027-01-11', total: 1, pending: 0 },
+    ]);
+    const mine = await call<CalendarMonthResponse>(month.GET, 'GET', '/api/v1/calendar/month?month=2027-01', {
+      as: aisha.user,
+    });
+    expect(mine.body.days).toEqual([]);
+    expect(
+      (await call(month.GET, 'GET', '/api/v1/calendar/month?month=2027-13', { as: shop.owner })).status,
     ).toBe(400);
   });
 });

@@ -2,12 +2,12 @@
 
 import { type Appointment, queryKeys } from '@appointly/shared';
 import { en, format } from '@appointly/shared/copy';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 
 import { ApiErrorNotice } from '@/components/admin/ApiErrorNotice';
-import { AppointmentDrawer, type DrawerStaff } from '@/components/admin/AppointmentDrawer';
-import { AppointmentRow, type RowLookups } from '@/components/admin/AppointmentRow';
+import { AppointmentDrawer } from '@/components/admin/AppointmentDrawer';
+import { AppointmentRow } from '@/components/admin/AppointmentRow';
 import { BookingModal } from '@/components/admin/BookingModal';
 import { PendingDecision } from '@/components/admin/PendingDecision';
 import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
@@ -16,6 +16,7 @@ import { Notice } from '@/components/ui/notice';
 import { api } from '@/lib/api-client';
 import { APPOINTMENT_TABS, type AppointmentTab, pendingRouting, TAB_QUERY } from '@/lib/appointments';
 import { useAppointmentActions } from '@/lib/use-appointment-actions';
+import { useBusinessLookups } from '@/lib/use-business-lookups';
 import { useRovingTabs } from '@/lib/use-roving-tabs';
 
 const PAGE_SIZE = 25;
@@ -54,28 +55,7 @@ export function AppointmentsPanels() {
   const current = useInfiniteQuery({ ...listQuery(tab), enabled: tab !== 'pending' });
   const q = tab === 'pending' ? pending : current;
 
-  const services = useQuery({
-    queryKey: queryKeys.services(businessId),
-    queryFn: ({ signal }) => api.call('services.list', { businessId, signal }),
-  });
-  const staff = useQuery({
-    queryKey: queryKeys.staff(businessId),
-    queryFn: ({ signal }) => api.call('staff.list', { businessId, signal }),
-  });
-  const staffById = useMemo(
-    () =>
-      new Map<string, DrawerStaff & { color: string | null }>(
-        (staff.data?.items ?? []).map((s) => [
-          s.id,
-          { name: s.displayName, hasLogin: s.hasLogin, color: s.color },
-        ]),
-      ),
-    [staff.data],
-  );
-  const lookups = useMemo<RowLookups>(() => {
-    const svc = new Map((services.data?.items ?? []).map((s) => [s.id, s.name]));
-    return { serviceName: (id) => svc.get(id), staff: (id) => staffById.get(id) };
-  }, [services.data, staffById]);
+  const { lookups, staffById } = useBusinessLookups(businessId);
 
   const pendingItems = pending.data?.pages.flatMap((p) => p.items) ?? [];
   const pendingLabel = pending.hasNextPage ? `${String(pendingItems.length)}+` : String(pendingItems.length);

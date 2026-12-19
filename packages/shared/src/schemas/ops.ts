@@ -34,6 +34,16 @@ export const calendarResponseSchema = z.object({
 });
 export type CalendarResponse = z.infer<typeof calendarResponseSchema>;
 
+// ── GET /calendar/month?month=YYYY-MM ──────────────────────────────────────────────────────────────
+/** Mini month calendar: booking counts per business-local date (pending/accepted/completed). */
+export const calendarMonthQuerySchema = z.object({
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, { error: 'Use YYYY-MM' }),
+});
+export const calendarMonthResponseSchema = z.object({
+  days: z.array(z.object({ date: z.string(), total: z.number().int(), pending: z.number().int() })),
+});
+export type CalendarMonthResponse = z.infer<typeof calendarMonthResponseSchema>;
+
 // ── GET /analytics/summary ─────────────────────────────────────────────────────────────────────────
 export const analyticsQuerySchema = z
   .object({ from: calendarDateSchema, to: calendarDateSchema })

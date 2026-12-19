@@ -16,6 +16,8 @@ import {
   businessHoursSchema,
   businessResponseSchema,
   calendarDateSchema,
+  calendarMonthQuerySchema,
+  calendarMonthResponseSchema,
   calendarQuerySchema,
   calendarResponseSchema,
   cancelAppointmentSchema,
@@ -296,6 +298,14 @@ export const ENDPOINTS = defineEndpoints({
     roles: ['owner', 'staff'],
     query: calendarQuerySchema,
     response: calendarResponseSchema,
+  },
+  'calendar.month': {
+    method: 'GET',
+    path: '/calendar/month',
+    auth: 'member',
+    roles: ['owner', 'staff'],
+    query: calendarMonthQuerySchema,
+    response: calendarMonthResponseSchema,
   },
   'clients.addNote': {
     method: 'POST',

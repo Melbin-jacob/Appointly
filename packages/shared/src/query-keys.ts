@@ -7,6 +7,11 @@ export const queryKeys = {
   /** Free times for the booking form; under `appointments`, so booking changes refresh them. */
   freeTimes: (businessId: string, q: Record<string, unknown>) =>
     ['business', businessId, 'appointments', { freeTimes: q }] as const,
+  /** Calendar week / month; under `appointments`, so booking changes refresh them. */
+  calendarWeek: (businessId: string, weekStart: string) =>
+    ['business', businessId, 'appointments', { calendarWeek: weekStart }] as const,
+  calendarMonth: (businessId: string, month: string) =>
+    ['business', businessId, 'appointments', { calendarMonth: month }] as const,
   clients: (businessId: string, filters?: Record<string, unknown>) =>
     ['business', businessId, 'clients', filters ?? {}] as const,
   staff: (businessId: string) => ['business', businessId, 'staff'] as const,
