@@ -3,6 +3,13 @@
 All notable changes to this project are documented here (Keep a Changelog style, newest first).
 
 ## [Unreleased]
+### Fixed (audit)
+- Moving a booking now tells the customer the new time (email, and SMS where enabled); a newly assigned staff
+  member gets it in their inbox. Each later move sends again; a repeated request does not.
+- Email codes belong to one business: asking for a code at another shop no longer cancels an open one, and a
+  code only works where it was requested (`/public/verify/check` now takes `businessSlug`).
+- One helper reads the caller's IP for rate limiting and the CAPTCHA check.
+- "your inbox" and the example booking address are translated.
 ### Fixed
 - The calendar grid's horizontal scroll area is keyboard-focusable (it had no focusable content on an empty week).
 - Flaky integration test "an expired hold emails the customer": it now waits for the booking's background

@@ -3,6 +3,7 @@ import { ApiError, appointmentResponseSchema, updateAppointmentSchema, uuidSchem
 import { z } from 'zod';
 
 import { assertSlot } from '@/server/booking-rules';
+import { notifyLater } from '@/server/notify';
 import { getAppointment } from '@/server/queries/appointments';
 import { mustMember, withApi } from '@/server/with-api';
 
@@ -24,7 +25,8 @@ export const GET = withApi({
 /**
  * PATCH /api/v1/appointments/:id — reschedule / reassign / change service / note. Owner: pending or accepted;
  * assigned staff: their own pending requests (not reassign). Any change to time, staff or service is
- * re-validated like a new booking (ignoring this booking's own slot).
+ * re-validated like a new booking (ignoring this booking's own slot). A new time is sent to the customer, a new
+ * staff member gets the booking in their inbox.
  */
 export const PATCH = withApi({
   auth: 'member',
@@ -61,6 +63,9 @@ export const PATCH = withApi({
       }),
     });
     if (error) throw error;
-    return { appointment: await getAppointment(db, m.businessId, id) };
+    const updated = await getAppointment(db, m.businessId, id);
+    if (updated.start !== current.start) notifyLater('rescheduled', id);
+    if (updated.staffId !== current.staffId) notifyLater('reassigned', id);
+    return { appointment: updated };
   },
 });

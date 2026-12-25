@@ -70,7 +70,9 @@ test.describe('Phase 2 gate: booking → decision → show-up', () => {
     const codeMail = await emailText(email, 'booking code');
     const code = /\b(\d{6})\b/.exec(codeMail)?.[1];
     if (!code) throw new Error('no 6-digit code in the email');
-    const { verificationToken } = await pub.call('public.verifyCheck', { body: { email, code } });
+    const { verificationToken } = await pub.call('public.verifyCheck', {
+      body: { businessSlug: SLUG, email, code },
+    });
 
     // 3. Book. The request is pending and addressed to Devon; the customer gets a "request received" email.
     const booking = await pub.call('public.createBooking', {

@@ -9,7 +9,7 @@ export default function CheckEmail() {
   const { email } = useLocalSearchParams<{ email?: string }>();
   return (
     <Screen title={t.auth.checkEmailTitle}>
-      <Body>{format(t.auth.checkEmailBody, { email: email ?? 'your inbox' })}</Body>
+      <Body>{format(t.auth.checkEmailBody, { email: email ?? t.auth.yourInbox })}</Body>
       <Link href="/sign-in">{t.auth.haveAccount}</Link>
     </Screen>
   );

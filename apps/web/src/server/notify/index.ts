@@ -22,6 +22,8 @@ import { formatWhen, renderEmail } from './templates';
  * | requested             | email               | assigned staff (owner if the staff has no account)  |
  * | accepted / declined   | email + SMS*        | —                                                   |
  * | cancelled_by_shop     | email + SMS*        | —                                                   |
+ * | rescheduled           | email + SMS*        | —                                                   |
+ * | reassigned            | —                   | the newly assigned staff (owner if no account)      |
  * | cancelled_by_customer | —                   | assigned staff (owner if no account)                |
  * | expired               | email               | assigned staff (owner if no account)                |
  * | escalated             | —                   | owner                                               |
@@ -41,6 +43,8 @@ export type AppointmentEvent =
   | 'declined'
   | 'cancelled_by_shop'
   | 'cancelled_by_customer'
+  | 'rescheduled'
+  | 'reassigned'
   | 'expired'
   | 'escalated'
   | 'showup_prompt'
@@ -48,7 +52,7 @@ export type AppointmentEvent =
   | 'review_request';
 
 const SELECT =
-  'id, business_id, starts_at, status, decision_note, cancel_reason, businesses(name, slug, timezone, address, owner_id, sms_enabled), staff(display_name, user_id), customers(name, email, phone, email_consent_at, sms_consent_at, locale), services(name)';
+  'id, business_id, staff_id, starts_at, status, decision_note, cancel_reason, businesses(name, slug, timezone, address, owner_id, sms_enabled), staff(display_name, user_id), customers(name, email, phone, email_consent_at, sms_consent_at, locale), services(name)';
 
 async function loadContext(db: Db, appointmentId: string) {
   const { data, error } = await db.from('appointments').select(SELECT).eq('id', appointmentId).single();
@@ -90,6 +94,7 @@ function inboxRecipients(event: AppointmentEvent, assignee: string, ownerId: str
     case 'cancelled_by_customer':
     case 'expired':
     case 'showup_prompt':
+    case 'reassigned':
       return [assignee];
     case 'escalated':
       return [ownerId];
@@ -107,14 +112,21 @@ export async function notifyAppointment(
   const b = a.businesses;
   // Checked before claiming, so a corrected answer (no-show → showed) can still send it once.
   if (event === 'review_request' && !(await wantsReviewRequest(db, a))) return;
-  // A reminder belongs to one start time: a rescheduled booking gets its own.
-  const key = event === 'reminder' ? `reminder:${a.id}:${a.starts_at}` : `${event}:${a.id}`;
+  // A reminder or a move belongs to one start time, and a reassignment to one staff member, so each later
+  // change sends again while a retry of the same one does not.
+  const key =
+    event === 'reminder' || event === 'rescheduled'
+      ? `${event}:${a.id}:${a.starts_at}`
+      : event === 'reassigned'
+        ? `${event}:${a.id}:${a.staff_id}`
+        : `${event}:${a.id}`;
   if (!(await claim(db, key, a.business_id))) return;
 
   const appUrl = serverEnv().NEXT_PUBLIC_APP_URL;
   const link = new URL(`/book/${b.slug}/manage/${a.id}#${manageTokenFor(a.id)}`, appUrl).toString();
   const bookLink = new URL(`/book/${b.slug}`, appUrl).toString();
-  const noteText = event === 'cancelled_by_shop' ? a.cancel_reason : a.decision_note;
+  const noteText =
+    event === 'cancelled_by_shop' ? a.cancel_reason : event === 'rescheduled' ? null : a.decision_note;
   // Placeholders for one language: the date and the note line are worded per locale.
   const valuesFor = (locale: Locale) => ({
     name: a.customers.name,
@@ -203,6 +215,13 @@ export async function notifyAppointment(
     case 'cancelled_by_shop':
       email((m) => [m.cancelledSubject, m.cancelledBody]);
       sms((m) => m.cancelled);
+      break;
+    case 'rescheduled':
+      email((m) => [m.rescheduledSubject, m.rescheduledBody]);
+      sms((m) => m.rescheduled);
+      break;
+    case 'reassigned':
+      inbox((m) => [m.reassignedTitle, m.reassignedBody]);
       break;
     case 'cancelled_by_customer':
       inbox((m) => [m.cancelledTitle, m.cancelledBody]);

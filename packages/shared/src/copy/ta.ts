@@ -52,6 +52,7 @@ export const ta: Messages = {
     updatePasswordCta: 'கடவுச்சொல்லைச் சேமி',
     passwordUpdated: 'கடவுச்சொல் புதுப்பிக்கப்பட்டது ✓',
     checkEmailTitle: 'உங்கள் மின்னஞ்சலைப் பாருங்கள்',
+    yourInbox: 'உங்கள் இன்பாக்ஸ்',
     checkEmailBody: '{email} க்கு உறுதிப்படுத்தல் இணைப்பை அனுப்பியுள்ளோம். கணக்கைச் செயல்படுத்த அதைத் திறங்கள்.',
     invalidCredentials: 'அந்த மின்னஞ்சலும் கடவுச்சொல்லும் பொருந்தவில்லை.',
     linkInvalid: 'அந்த இணைப்பு செல்லாதது அல்லது காலாவதியானது. புதியதைக் கேளுங்கள்.',
@@ -63,6 +64,7 @@ export const ta: Messages = {
     hint: 'இவை அனைத்தையும் பின்னர் அமைப்புகளில் மாற்றலாம்.',
     businessName: 'வணிகத்தின் பெயர்',
     username: 'முன்பதிவு இணைப்பின் பெயர்',
+    slugPlaceholder: 'your-shop',
     usernameHint: 'உங்கள் முன்பதிவுப் பக்கம் {url} ஆக இருக்கும்',
     address: 'முகவரி',
     phone: 'தொலைபேசி (விருப்பத்தேர்வு)',
@@ -1063,6 +1065,9 @@ export const ta: Messages = {
       acceptedSubject: 'உறுதியானது: {business} இல் {service}, {when}',
       acceptedBody:
         'வணக்கம் {name},\n\nமுன்பதிவானது: {when} அன்று {business} இல் {staff} உடன் {service}.{note}\n\nபார்க்க அல்லது ரத்து செய்ய: {link}',
+      rescheduledSubject: 'புதிய நேரம்: {business} இல் {service}, {when}',
+      rescheduledBody:
+        'வணக்கம் {name},\n\n{business} உங்கள் முன்பதிவை மாற்றியுள்ளது: {staff} உடன் {service} இப்போது {when} அன்று.{note}\n\nபார்க்க அல்லது ரத்து செய்ய: {link}',
       declinedSubject: '{business} உங்கள் முன்பதிவை ஏற்க முடியவில்லை',
       declinedBody:
         'வணக்கம் {name},\n\nமன்னிக்கவும், {when} அன்று {service} க்கான உங்கள் கோரிக்கையை {business} ஏற்க முடியவில்லை.{note}\n\nவேறு நேரத்தைத் தேர்ந்தெடுக்கலாம்: {bookLink}',
@@ -1089,6 +1094,7 @@ export const ta: Messages = {
     },
     sms: {
       accepted: '{business}: {service} உறுதியானது {when}. நிர்வகிக்க: {link}',
+      rescheduled: '{business}: உங்கள் {service} இப்போது {when}. நிர்வகிக்க: {link}',
       declined: '{business}: மன்னிக்கவும், {when} அன்று {service} க்கான உங்கள் கோரிக்கையை ஏற்க முடியவில்லை.',
       reminder: '{business}: நினைவூட்டல், {service} {when}. நிர்வகிக்க: {link}',
       cancelled: '{business}: {when} அன்று உங்கள் {service} ரத்து செய்யப்பட்டது.',
@@ -1096,6 +1102,8 @@ export const ta: Messages = {
     staff: {
       requestedTitle: 'புதிய முன்பதிவுக் கோரிக்கை',
       requestedBody: '{customer} · {service} · {when}',
+      reassignedTitle: 'உங்களுக்கு ஒதுக்கப்பட்ட முன்பதிவு',
+      reassignedBody: '{customer} · {service} · {when}',
       cancelledTitle: 'முன்பதிவு ரத்தானது',
       cancelledBody: '{customer} {service} ஐ ரத்து செய்தார் · {when}',
       expiredTitle: 'கோரிக்கை காலாவதியானது',

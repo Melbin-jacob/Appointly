@@ -76,7 +76,7 @@ export function OnboardingForm() {
           autoCapitalize="none"
           spellCheck={false}
           hint={format(t.onboarding.usernameHint, {
-            url: `${BRAND.domain}/book/${username || 'your-shop'}`,
+            url: `${BRAND.domain}/book/${username || t.onboarding.slugPlaceholder}`,
           })}
           error={formState.errors.username?.message}
           {...register('username')}

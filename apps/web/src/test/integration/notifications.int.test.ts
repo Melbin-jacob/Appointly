@@ -61,6 +61,7 @@ const publicBookings = await import('@/app/api/v1/public/bookings/route');
 const publicCancel = await import('@/app/api/v1/public/bookings/[id]/cancel/route');
 const availability = await import('@/app/api/v1/public/businesses/[slug]/availability/route');
 const decision = await import('@/app/api/v1/appointments/[id]/decision/route');
+const appointment = await import('@/app/api/v1/appointments/[id]/route');
 const showUp = await import('@/app/api/v1/appointments/[id]/show-up/route');
 const publicView = await import('@/app/api/v1/public/bookings/[id]/view/route');
 const publicReview = await import('@/app/api/v1/public/reviews/route');
@@ -117,7 +118,7 @@ async function book(
   });
   const code = /\b(\d{6})\b/.exec(outbox.filter((m) => m.to === email).at(-1)?.text ?? '')?.[1] ?? '';
   const v = await call<{ verificationToken: string }>(verifyCheck.POST, 'POST', '', {
-    body: { email, code },
+    body: { businessSlug: shop.slug, email, code },
   });
   const res = await call<{ appointmentId: string; manageToken: string }>(publicBookings.POST, 'POST', '', {
     body: {
@@ -289,6 +290,38 @@ describe('booking lifecycle notifications', () => {
     expect(after.body.items.find((n) => n.kind === 'cancelled_by_customer')?.title).toBe('Booking cancelled');
   });
 
+  it('a move tells the customer the new time and a new staff member gets the booking, once each', async () => {
+    const email = `n6-${String(Date.now())}@example.com`;
+    const b = await book(listedId, email, { n: 1 });
+    const start = await freeStart(devon.staffId, 6);
+    for (let i = 0; i < 2; i++) {
+      const res = await call(appointment.PATCH, 'PATCH', '', {
+        as: shop.owner,
+        params: { id: b.appointmentId },
+        businessId: shop.businessId,
+        body: { start, staffId: devon.staffId },
+      });
+      expect(res.status).toBe(200);
+    }
+    const moved = await waitFor(
+      () => mail(email, 'appointment-rescheduled'),
+      (m) => m.length > 0,
+    );
+    expect(moved[0]?.subject).toMatch(/^New time: Haircut at Integration Cuts, /);
+    expect(moved[0]?.text).toContain('with Devon K. is now on');
+    const inbox = await waitFor(
+      () =>
+        call<{ items: Notification[] }>(notifications.GET, 'GET', '/x', {
+          as: devon.user,
+          businessId: shop.businessId,
+        }),
+      (r) => r.body.items.some((n) => n.appointmentId === b.appointmentId && n.kind === 'reassigned'),
+    );
+    expect(inbox.body.items.find((n) => n.kind === 'reassigned')?.title).toBe('Booking assigned to you');
+    await new Promise((r) => setTimeout(r, 300));
+    expect(mail(email, 'appointment-rescheduled')).toHaveLength(1);
+  });
+
   it('an expired hold emails the customer (D-02)', async () => {
     const email = `n5-${String(Date.now())}@example.com`;
     const b = await book(devon.staffId, email, { n: 6 });
@@ -367,15 +400,25 @@ describe('review request', () => {
 
   it('no review email without email consent (a booking the shop entered) or for a no-show', async () => {
     const email = `r2-${String(Date.now())}@example.com`;
-    const { data: customer } = await admin
+    const consenting = `r3-${String(Date.now())}@example.com`;
+    // Two clients, so the second's consent cannot reach the first's review check, which runs in the background.
+    const { data: customers } = await admin
       .from('customers')
-      .insert({ business_id: shop.businessId, name: 'Walk-in Wes', email })
-      .select('id')
-      .single();
+      .insert([
+        { business_id: shop.businessId, name: 'Walk-in Wes', email },
+        {
+          business_id: shop.businessId,
+          name: 'Consenting Cy',
+          email: consenting,
+          email_consent_at: new Date().toISOString(),
+        },
+      ])
+      .select('id, email');
+    const idOf = (e: string) => customers?.find((c) => c.email === e)?.id ?? '';
     const start = Date.now() - 4 * 86_400_000; // clear of the first test's visit (same staff)
     const rows = [0, 1].map((i) => ({
       business_id: shop.businessId,
-      customer_id: customer?.id ?? '',
+      customer_id: idOf(i === 0 ? email : consenting),
       staff_id: devon.staffId,
       service_id: serviceId,
       starts_at: new Date(start - i * 86_400_000).toISOString(),
@@ -388,13 +431,10 @@ describe('review request', () => {
     expect((await answer(devon.user, showed?.id ?? '', true)).status).toBe(200);
 
     // A consenting customer who did not show up gets nothing either.
-    await admin
-      .from('customers')
-      .update({ email_consent_at: new Date().toISOString() })
-      .eq('id', customer?.id ?? '');
     expect((await answer(devon.user, noShow?.id ?? '', false)).status).toBe(200);
     await new Promise((r) => setTimeout(r, 500));
     expect(mail(email, 'appointment-review_request')).toHaveLength(0);
+    expect(mail(consenting, 'appointment-review_request')).toHaveLength(0);
   });
 });
 

@@ -1,6 +1,6 @@
 -- Public booking writes: secret key only; verification codes, bookings, manage link, waitlist, reviews.
 begin;
-select plan(33);
+select plan(35);
 
 insert into auth.users (id, email, email_confirmed_at) values
   ('ac130000-0000-4000-8000-000000000001', 'owner@pw.dev', now());
@@ -38,18 +38,25 @@ select is(public.start_email_verification('WRITE-SHOP', 'Ana@PW.dev', repeat('1'
   'a code starts (slug case-insensitive)');
 select throws_ok($$ select public.start_email_verification('nope', 'ana@pw.dev', repeat('1', 64)) $$,
   'P0001', 'BUSINESS_NOT_FOUND', 'unknown business');
-select is(public.check_email_verification('ana@pw.dev', repeat('9', 64)) ->> 'ok', 'false', 'a wrong code fails');
+select is(public.check_email_verification('write-shop', 'ana@pw.dev', repeat('9', 64)) ->> 'ok', 'false', 'a wrong code fails');
 reset role;
 select is((select attempts from public.email_verifications where email = 'ana@pw.dev'::extensions.citext), 1::smallint,
   'the failed attempt is counted');
 set local role service_role;
-select is(public.check_email_verification('ANA@pw.dev', repeat('1', 64)) ->> 'business_id',
+select is(public.check_email_verification('write-shop', 'ANA@pw.dev', repeat('1', 64)) ->> 'business_id',
   'ac130000-1111-4000-8000-000000000001', 'the right code passes (email case-insensitive) and names the business');
-select is(public.check_email_verification('ana@pw.dev', repeat('1', 64)) ->> 'ok', 'false', 'a code works once');
+select is(public.check_email_verification('write-shop', 'ana@pw.dev', repeat('1', 64)) ->> 'ok', 'false', 'a code works once');
 
 select public.start_email_verification('write-shop', 'bo@pw.dev', repeat('2', 64));
-select public.check_email_verification('bo@pw.dev', repeat('0', 64)) from generate_series(1, 5);
-select is(public.check_email_verification('bo@pw.dev', repeat('2', 64)) ->> 'ok', 'false', '5 wrong tries burn the code');
+select public.check_email_verification('write-shop', 'bo@pw.dev', repeat('0', 64)) from generate_series(1, 5);
+select is(public.check_email_verification('write-shop', 'bo@pw.dev', repeat('2', 64)) ->> 'ok', 'false', '5 wrong tries burn the code');
+-- Codes are per business: a code started at another shop neither replaces nor unlocks this one.
+select public.start_email_verification('write-shop', 'cy@pw.dev', repeat('4', 64));
+select public.start_email_verification('lapsed-write', 'cy@pw.dev', repeat('5', 64));
+select is(public.check_email_verification('lapsed-write', 'cy@pw.dev', repeat('4', 64)) ->> 'ok', 'false',
+  'a code does not work at another business');
+select is(public.check_email_verification('write-shop', 'cy@pw.dev', repeat('4', 64)) ->> 'ok', 'true',
+  'a code started at another business does not replace this one');
 select public.start_email_verification('write-shop', 'bo@pw.dev', repeat('3', 64)) from generate_series(1, 4);
 select throws_ok($$ select public.start_email_verification('write-shop', 'bo@pw.dev', repeat('3', 64)) $$,
   'P0001', 'RATE_LIMITED', 'at most 5 codes per email per hour');

@@ -53,6 +53,7 @@ export const pl: Messages = {
     updatePasswordCta: 'Zapisz hasło',
     passwordUpdated: 'Hasło zmienione ✓',
     checkEmailTitle: 'Sprawdź pocztę',
+    yourInbox: 'Twoją skrzynkę',
     checkEmailBody: 'Wysłaliśmy link potwierdzający na adres {email}. Otwórz go, aby aktywować konto.',
     invalidCredentials: 'Adres e-mail i hasło nie pasują do siebie.',
     linkInvalid: 'Ten link jest nieprawidłowy lub wygasł. Poproś o nowy.',
@@ -64,6 +65,7 @@ export const pl: Messages = {
     hint: 'Wszystko możesz później zmienić w Ustawieniach.',
     businessName: 'Nazwa firmy',
     username: 'Nazwa linku do rezerwacji',
+    slugPlaceholder: 'twoj-salon',
     usernameHint: 'Twoja strona rezerwacji będzie pod adresem {url}',
     address: 'Adres',
     phone: 'Telefon (opcjonalnie)',
@@ -1112,6 +1114,9 @@ export const pl: Messages = {
       acceptedSubject: 'Potwierdzono: {service} w {business}, {when}',
       acceptedBody:
         'Cześć, {name}!\n\nZarezerwowane: {service} u {staff}, {when}, {business}.{note}\n\nZobacz lub anuluj: {link}',
+      rescheduledSubject: 'Nowy termin: {service}, {business}, {when}',
+      rescheduledBody:
+        'Cześć, {name}!\n\n{business} przeniósł Twoją rezerwację: {service} u {staff} jest teraz {when}.{note}\n\nZobacz lub anuluj: {link}',
       declinedSubject: '{business} nie mógł przyjąć Twojej rezerwacji',
       declinedBody:
         'Cześć, {name}!\n\nNiestety {business} nie mógł przyjąć Twojej prośby: {service}, {when}.{note}\n\nMożesz wybrać inny termin: {bookLink}',
@@ -1138,6 +1143,7 @@ export const pl: Messages = {
     },
     sms: {
       accepted: '{business}: {service} potwierdzone {when}. Zarządzaj: {link}',
+      rescheduled: '{business}: Twoja usługa {service} jest teraz {when}. Zarządzaj: {link}',
       declined: '{business}: niestety nie mogliśmy przyjąć prośby ({service}, {when}).',
       reminder: '{business}: przypomnienie, {service} {when}. Zarządzaj: {link}',
       cancelled: '{business}: Twoja wizyta ({service}, {when}) została anulowana.',
@@ -1145,6 +1151,8 @@ export const pl: Messages = {
     staff: {
       requestedTitle: 'Nowa prośba o rezerwację',
       requestedBody: '{customer} · {service} · {when}',
+      reassignedTitle: 'Przypisano Ci rezerwację',
+      reassignedBody: '{customer} · {service} · {when}',
       cancelledTitle: 'Rezerwacja anulowana',
       cancelledBody: '{customer} anulował: {service} · {when}',
       expiredTitle: 'Prośba wygasła',

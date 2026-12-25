@@ -78,7 +78,9 @@ export default function Onboarding() {
       {text('username', t.onboarding.username, {
         autoCapitalize: 'none',
         autoCorrect: false,
-        hint: format(t.onboarding.usernameHint, { url: `${BRAND.domain}/book/${username || 'your-shop'}` }),
+        hint: format(t.onboarding.usernameHint, {
+          url: `${BRAND.domain}/book/${username || t.onboarding.slugPlaceholder}`,
+        }),
       })}
       {text('address', t.onboarding.address)}
       {text('phone', t.onboarding.phone, { keyboardType: 'phone-pad' })}

@@ -26,8 +26,9 @@ import {
   readVerificationToken,
   signVerificationToken,
 } from './public-tokens';
+import { clientKey } from './rate-limit';
 import { createAdminClient } from './supabase';
-import { clientIp, verifyTurnstile } from './turnstile';
+import { verifyTurnstile } from './turnstile';
 
 /**
  * Public (anonymous) writes. Visitors have no grants, so — like invite acceptance — these run with the
@@ -44,7 +45,8 @@ export async function startVerification(
   headers: Headers,
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<void> {
-  await verifyTurnstile(input.turnstileToken, clientIp(headers));
+  const ip = clientKey(headers);
+  await verifyTurnstile(input.turnstileToken, ip === 'unknown' ? null : ip);
   const code = generateEmailCode();
   const { data, error } = await createAdminClient().rpc('start_email_verification', {
     p_slug: input.businessSlug,
@@ -64,8 +66,13 @@ export async function startVerification(
   if (!sent && process.env.NODE_ENV === 'development') log('info', 'dev verification code', { code });
 }
 
-export async function checkVerification(input: { email: string; code: string }): Promise<string> {
+export async function checkVerification(input: {
+  businessSlug: string;
+  email: string;
+  code: string;
+}): Promise<string> {
   const { data, error } = await createAdminClient().rpc('check_email_verification', {
+    p_slug: input.businessSlug,
     p_email: normEmail(input.email),
     p_code_hash: hashEmailCode(input.email, input.code),
   });

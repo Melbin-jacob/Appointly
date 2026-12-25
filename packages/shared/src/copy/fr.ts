@@ -53,6 +53,7 @@ export const fr: Messages = {
     updatePasswordCta: 'Enregistrer le mot de passe',
     passwordUpdated: 'Mot de passe mis à jour ✓',
     checkEmailTitle: 'Vérifiez vos courriels',
+    yourInbox: 'votre boîte de réception',
     checkEmailBody:
       'Nous avons envoyé un lien de confirmation à {email}. Ouvrez-le pour activer votre compte.',
     invalidCredentials: 'Ce courriel et ce mot de passe ne correspondent pas.',
@@ -66,6 +67,7 @@ export const fr: Messages = {
     hint: 'Vous pourrez tout modifier plus tard dans les Paramètres.',
     businessName: 'Nom de l’entreprise',
     username: 'Nom du lien de réservation',
+    slugPlaceholder: 'votre-salon',
     usernameHint: 'Votre page de réservation sera {url}',
     address: 'Adresse',
     phone: 'Téléphone (facultatif)',
@@ -1084,6 +1086,9 @@ export const fr: Messages = {
       acceptedSubject: 'Confirmé : {service} chez {business}, {when}',
       acceptedBody:
         'Bonjour {name},\n\nC’est réservé : {service} avec {staff} le {when} chez {business}.{note}\n\nVoir ou annuler : {link}',
+      rescheduledSubject: 'Nouvelle heure : {service} chez {business}, {when}',
+      rescheduledBody:
+        'Bonjour {name},\n\n{business} a déplacé votre réservation : {service} avec {staff} est maintenant le {when}.{note}\n\nVoir ou annuler : {link}',
       declinedSubject: '{business} n’a pas pu accepter votre réservation',
       declinedBody:
         'Bonjour {name},\n\nDésolé, {business} n’a pas pu accepter votre demande pour {service} le {when}.{note}\n\nVous pouvez choisir une autre heure : {bookLink}',
@@ -1111,6 +1116,7 @@ export const fr: Messages = {
     },
     sms: {
       accepted: '{business} : {service} confirmé {when}. Gérer : {link}',
+      rescheduled: '{business} : votre {service} est maintenant le {when}. Gérer : {link}',
       declined: '{business} : désolé, nous n’avons pas pu accepter votre demande pour {service} le {when}.',
       reminder: '{business} : rappel, {service} {when}. Gérer : {link}',
       cancelled: '{business} : votre {service} du {when} a été annulé.',
@@ -1118,6 +1124,8 @@ export const fr: Messages = {
     staff: {
       requestedTitle: 'Nouvelle demande de réservation',
       requestedBody: '{customer} · {service} · {when}',
+      reassignedTitle: 'Réservation qui vous est attribuée',
+      reassignedBody: '{customer} · {service} · {when}',
       cancelledTitle: 'Réservation annulée',
       cancelledBody: '{customer} a annulé {service} · {when}',
       expiredTitle: 'Demande expirée',

@@ -56,6 +56,8 @@ export const en = {
     updatePasswordCta: 'Save new password',
     passwordUpdated: 'Password updated ✓',
     checkEmailTitle: 'Check your email',
+    /** Stands in for the address when the page has none. */
+    yourInbox: 'your inbox',
     checkEmailBody: 'We sent a confirmation link to {email}. Open it to activate your account.',
     invalidCredentials: 'That email and password don\u2019t match.',
     linkInvalid: 'That link is invalid or has expired. Request a new one.',
@@ -67,6 +69,8 @@ export const en = {
     hint: 'You can change all of this later in Settings.',
     businessName: 'Business name',
     username: 'Booking link name',
+    /** Example address part before a username is typed (keep it URL-safe). */
+    slugPlaceholder: 'your-shop',
     usernameHint: 'Your booking page will be {url}',
     address: 'Address',
     phone: 'Phone (optional)',
@@ -882,6 +886,9 @@ export const en = {
       acceptedSubject: 'Confirmed: {service} at {business}, {when}',
       acceptedBody:
         "Hi {name},\n\nYou're booked: {service} with {staff} on {when} at {business}.{note}\n\nView or cancel: {link}",
+      rescheduledSubject: 'New time: {service} at {business}, {when}',
+      rescheduledBody:
+        'Hi {name},\n\n{business} moved your booking: {service} with {staff} is now on {when}.{note}\n\nView or cancel: {link}',
       declinedSubject: "{business} couldn't take your booking",
       declinedBody:
         "Hi {name},\n\nSorry, {business} couldn't take your request for {service} on {when}.{note}\n\nYou can pick another time: {bookLink}",
@@ -908,6 +915,7 @@ export const en = {
     },
     sms: {
       accepted: '{business}: confirmed {service} {when}. Manage: {link}',
+      rescheduled: '{business}: your {service} is now {when}. Manage: {link}',
       declined: "{business}: sorry, we couldn't take your {service} request for {when}.",
       reminder: '{business}: reminder, {service} {when}. Manage: {link}',
       cancelled: '{business}: your {service} on {when} has been cancelled.',
@@ -915,6 +923,8 @@ export const en = {
     staff: {
       requestedTitle: 'New booking request',
       requestedBody: '{customer} · {service} · {when}',
+      reassignedTitle: 'Booking assigned to you',
+      reassignedBody: '{customer} · {service} · {when}',
       cancelledTitle: 'Booking cancelled',
       cancelledBody: '{customer} cancelled {service} · {when}',
       expiredTitle: 'Request expired',

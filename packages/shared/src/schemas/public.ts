@@ -113,6 +113,7 @@ export const verifyStartSchema = z.object({
   turnstileToken: z.string().min(1).max(2048),
 });
 export const verifyCheckSchema = z.object({
+  businessSlug: usernameSchema,
   email: emailSchema,
   code: z.string().regex(/^\d{6}$/, { error: V.enterCode }),
 });

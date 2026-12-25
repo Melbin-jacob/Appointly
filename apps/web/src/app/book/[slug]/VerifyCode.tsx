@@ -69,7 +69,8 @@ export function CodeStep({
     defaultValues: { code: '' },
   });
   const check = useMutation({
-    mutationFn: (code: string) => api.call('public.verifyCheck', { body: { email, code } }),
+    mutationFn: (code: string) =>
+      api.call('public.verifyCheck', { body: { businessSlug: slug, email, code } }),
     onSuccess: (r) => {
       onToken(r.verificationToken);
     },

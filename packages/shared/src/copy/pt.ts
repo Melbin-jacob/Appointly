@@ -52,6 +52,7 @@ export const pt: Messages = {
     updatePasswordCta: 'Salvar senha',
     passwordUpdated: 'Senha atualizada ✓',
     checkEmailTitle: 'Confira seu e-mail',
+    yourInbox: 'sua caixa de entrada',
     checkEmailBody: 'Enviamos um link de confirmação para {email}. Abra-o para ativar sua conta.',
     invalidCredentials: 'O e-mail e a senha não conferem.',
     linkInvalid: 'Esse link é inválido ou expirou. Peça um novo.',
@@ -63,6 +64,7 @@ export const pt: Messages = {
     hint: 'Você pode mudar tudo isso depois em Configurações.',
     businessName: 'Nome do negócio',
     username: 'Nome do link de reservas',
+    slugPlaceholder: 'seu-negocio',
     usernameHint: 'Sua página de reservas será {url}',
     address: 'Endereço',
     phone: 'Telefone (opcional)',
@@ -1073,6 +1075,9 @@ export const pt: Messages = {
       acceptedSubject: 'Confirmado: {service} em {business}, {when}',
       acceptedBody:
         'Olá, {name}!\n\nEstá agendado: {service} com {staff} em {when} em {business}.{note}\n\nVer ou cancelar: {link}',
+      rescheduledSubject: 'Novo horário: {service} em {business}, {when}',
+      rescheduledBody:
+        'Olá, {name}!\n\n{business} mudou seu agendamento: {service} com {staff} agora é em {when}.{note}\n\nVer ou cancelar: {link}',
       declinedSubject: '{business} não pôde aceitar sua reserva',
       declinedBody:
         'Olá, {name}!\n\nSentimos muito, {business} não pôde aceitar sua solicitação de {service} em {when}.{note}\n\nVocê pode escolher outro horário: {bookLink}',
@@ -1099,6 +1104,7 @@ export const pt: Messages = {
     },
     sms: {
       accepted: '{business}: {service} confirmado {when}. Gerenciar: {link}',
+      rescheduled: '{business}: seu {service} agora é em {when}. Gerenciar: {link}',
       declined: '{business}: sentimos muito, não pudemos aceitar sua solicitação de {service} em {when}.',
       reminder: '{business}: lembrete, {service} {when}. Gerenciar: {link}',
       cancelled: '{business}: seu {service} de {when} foi cancelado.',
@@ -1106,6 +1112,8 @@ export const pt: Messages = {
     staff: {
       requestedTitle: 'Nova solicitação de reserva',
       requestedBody: '{customer} · {service} · {when}',
+      reassignedTitle: 'Agendamento atribuído a você',
+      reassignedBody: '{customer} · {service} · {when}',
       cancelledTitle: 'Reserva cancelada',
       cancelledBody: '{customer} cancelou {service} · {when}',
       expiredTitle: 'Solicitação expirada',

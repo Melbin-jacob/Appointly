@@ -1270,7 +1270,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      check_email_verification: { Args: { p_code_hash: string; p_email: string }; Returns: Json };
+      check_email_verification: {
+        Args: { p_code_hash: string; p_email: string; p_slug: string };
+        Returns: Json;
+      };
       claim_due_reminders: {
         Args: { p_limit?: number };
         Returns: {

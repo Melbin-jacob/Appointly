@@ -52,6 +52,7 @@ export const hi: Messages = {
     updatePasswordCta: 'पासवर्ड सेव करें',
     passwordUpdated: 'पासवर्ड अपडेट हो गया ✓',
     checkEmailTitle: 'अपना ईमेल देखें',
+    yourInbox: 'आपका इनबॉक्स',
     checkEmailBody: 'हमने {email} पर कन्फ़र्मेशन लिंक भेजा है। खाता चालू करने के लिए उसे खोलें।',
     invalidCredentials: 'यह ईमेल और पासवर्ड मेल नहीं खाते।',
     linkInvalid: 'यह लिंक अमान्य है या इसकी समय-सीमा खत्म हो गई। नया लिंक माँगें।',
@@ -63,6 +64,7 @@ export const hi: Messages = {
     hint: 'यह सब आप बाद में सेटिंग्स में बदल सकते हैं।',
     businessName: 'बिज़नेस का नाम',
     username: 'बुकिंग लिंक का नाम',
+    slugPlaceholder: 'your-shop',
     usernameHint: 'आपका बुकिंग पेज {url} होगा',
     address: 'पता',
     phone: 'फ़ोन (वैकल्पिक)',
@@ -1048,6 +1050,9 @@ export const hi: Messages = {
       acceptedSubject: 'कन्फ़र्म: {business} में {service}, {when}',
       acceptedBody:
         'नमस्ते {name},\n\nआपकी बुकिंग हो गई: {business} में {when} को {staff} के साथ {service}।{note}\n\nदेखें या रद्द करें: {link}',
+      rescheduledSubject: 'नया समय: {business} में {service}, {when}',
+      rescheduledBody:
+        'नमस्ते {name},\n\n{business} ने आपकी बुकिंग बदल दी है: {staff} के साथ {service} अब {when} को है।{note}\n\nदेखें या रद्द करें: {link}',
       declinedSubject: '{business} आपकी बुकिंग स्वीकार नहीं कर सका',
       declinedBody:
         'नमस्ते {name},\n\nमाफ़ कीजिए, {business} {when} को {service} का आपका अनुरोध स्वीकार नहीं कर सका।{note}\n\nआप कोई और समय चुन सकते हैं: {bookLink}',
@@ -1074,6 +1079,7 @@ export const hi: Messages = {
     },
     sms: {
       accepted: '{business}: {service} कन्फ़र्म {when}। मैनेज करें: {link}',
+      rescheduled: '{business}: आपकी {service} अब {when} को है। मैनेज करें: {link}',
       declined: '{business}: माफ़ कीजिए, हम {when} को {service} का आपका अनुरोध स्वीकार नहीं कर सके।',
       reminder: '{business}: रिमाइंडर, {service} {when}। मैनेज करें: {link}',
       cancelled: '{business}: {when} की आपकी {service} रद्द कर दी गई है।',
@@ -1081,6 +1087,8 @@ export const hi: Messages = {
     staff: {
       requestedTitle: 'नया बुकिंग अनुरोध',
       requestedBody: '{customer} · {service} · {when}',
+      reassignedTitle: 'आपको बुकिंग सौंपी गई',
+      reassignedBody: '{customer} · {service} · {when}',
       cancelledTitle: 'बुकिंग रद्द',
       cancelledBody: '{customer} ने {service} रद्द की · {when}',
       expiredTitle: 'अनुरोध की समय-सीमा खत्म',

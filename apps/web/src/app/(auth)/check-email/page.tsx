@@ -19,7 +19,7 @@ export default async function CheckEmailPage({
   return (
     <AuthCard title={t.auth.checkEmailTitle}>
       <p className="text-ink-2">
-        {format(t.auth.checkEmailBody, { email: email?.slice(0, 254) ?? 'your inbox' })}
+        {format(t.auth.checkEmailBody, { email: email?.slice(0, 254) ?? t.auth.yourInbox })}
       </p>
     </AuthCard>
   );

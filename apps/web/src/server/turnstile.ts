@@ -36,8 +36,3 @@ export async function verifyTurnstile(token: string, ip: string | null): Promise
   }
   if (!ok) throw new ApiError('VERIFICATION_REQUIRED', 'Please complete the check and try again');
 }
-
-/** First hop of x-forwarded-for (Vercel sets it), for Turnstile's optional remoteip. */
-export function clientIp(headers: Headers): string | null {
-  return headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null;
-}

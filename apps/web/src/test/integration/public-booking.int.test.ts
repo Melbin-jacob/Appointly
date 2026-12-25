@@ -44,7 +44,7 @@ async function verify(email: string): Promise<string> {
   const mail = outbox.filter((m) => m.to === email).at(-1);
   const code = /\b(\d{6})\b/.exec(mail?.text ?? '')?.[1] ?? '';
   const res = await call<{ verificationToken: string }>(verifyCheck.POST, 'POST', '', {
-    body: { email, code },
+    body: { businessSlug: shop.slug, email, code },
   });
   expect(res.status).toBe(200);
   return res.body.verificationToken;
@@ -97,18 +97,20 @@ describe('email verification (D-14)', () => {
     const code = /\b(\d{6})\b/.exec(mail?.text ?? '')?.[1] ?? '';
 
     const wrong = await call<Err>(verifyCheck.POST, 'POST', '', {
-      body: { email, code: code === '000000' ? '111111' : '000000' },
+      body: { businessSlug: shop.slug, email, code: code === '000000' ? '111111' : '000000' },
     });
     expect(wrong.status).toBe(422);
     expect(wrong.body.error.code).toBe('VERIFICATION_REQUIRED');
 
     const ok = await call<{ verificationToken: string }>(verifyCheck.POST, 'POST', '', {
-      body: { email, code },
+      body: { businessSlug: shop.slug, email, code },
     });
     expect(ok.status).toBe(200);
     expect(ok.body.verificationToken).toMatch(/^v1\./);
 
-    const again = await call(verifyCheck.POST, 'POST', '', { body: { email, code } });
+    const again = await call(verifyCheck.POST, 'POST', '', {
+      body: { businessSlug: shop.slug, email, code },
+    });
     expect(again.status).toBe(422);
   });
 

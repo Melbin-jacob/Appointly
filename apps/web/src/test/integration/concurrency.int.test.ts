@@ -61,7 +61,7 @@ async function verify(email: string): Promise<string> {
   });
   const code = /\b(\d{6})\b/.exec(outbox.filter((m) => m.to === email).at(-1)?.text ?? '')?.[1] ?? '';
   const res = await call<{ verificationToken: string }>(verifyCheck.POST, 'POST', '', {
-    body: { email, code },
+    body: { businessSlug: shop.slug, email, code },
   });
   return res.body.verificationToken;
 }

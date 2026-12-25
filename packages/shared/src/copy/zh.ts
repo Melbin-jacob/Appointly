@@ -53,6 +53,7 @@ export const zh: Messages = {
     updatePasswordCta: '保存密码',
     passwordUpdated: '密码已更新 ✓',
     checkEmailTitle: '请查收邮件',
+    yourInbox: '您的收件箱',
     checkEmailBody: '我们已向 {email} 发送确认链接，打开它即可激活账户。',
     invalidCredentials: '邮箱和密码不匹配。',
     linkInvalid: '此链接无效或已过期，请重新获取。',
@@ -64,6 +65,7 @@ export const zh: Messages = {
     hint: '这些内容以后都可以在设置中修改。',
     businessName: '商家名称',
     username: '预约链接名称',
+    slugPlaceholder: 'your-shop',
     usernameHint: '您的预约页面将是 {url}',
     address: '地址',
     phone: '电话（选填）',
@@ -1041,6 +1043,9 @@ export const zh: Messages = {
       acceptedSubject: '已确认：{business} 的 {service}，{when}',
       acceptedBody:
         '{name}您好：\n\n预约成功：{when} 在 {business} 与 {staff} 的 {service}。{note}\n\n查看或取消：{link}',
+      rescheduledSubject: '时间已更改：{business} 的 {service}，{when}',
+      rescheduledBody:
+        '{name}您好：\n\n{business} 调整了您的预约：与 {staff} 的 {service} 改为 {when}。{note}\n\n查看或取消：{link}',
       declinedSubject: '{business} 无法接受您的预约',
       declinedBody:
         '{name}您好：\n\n很抱歉，{business} 无法接受您在 {when} 的 {service} 预约请求。{note}\n\n您可以另选时间：{bookLink}',
@@ -1067,6 +1072,7 @@ export const zh: Messages = {
     },
     sms: {
       accepted: '{business}：{service} 已确认 {when}。管理：{link}',
+      rescheduled: '{business}：您的 {service} 已改为 {when}。管理：{link}',
       declined: '{business}：很抱歉，无法接受您在 {when} 的 {service} 请求。',
       reminder: '{business}：提醒，{service} {when}。管理：{link}',
       cancelled: '{business}：您在 {when} 的 {service} 已取消。',
@@ -1074,6 +1080,8 @@ export const zh: Messages = {
     staff: {
       requestedTitle: '新预约请求',
       requestedBody: '{customer} · {service} · {when}',
+      reassignedTitle: '分配给您的预约',
+      reassignedBody: '{customer} · {service} · {when}',
       cancelledTitle: '预约已取消',
       cancelledBody: '{customer} 取消了 {service} · {when}',
       expiredTitle: '请求已过期',

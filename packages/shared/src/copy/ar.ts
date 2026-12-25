@@ -53,6 +53,7 @@ export const ar: Messages = {
     updatePasswordCta: 'حفظ كلمة المرور',
     passwordUpdated: 'تم تحديث كلمة المرور ✓',
     checkEmailTitle: 'تحقق من بريدك',
+    yourInbox: 'بريدك الوارد',
     checkEmailBody: 'أرسلنا رابط تأكيد إلى {email}. افتحه لتفعيل حسابك.',
     invalidCredentials: 'البريد الإلكتروني وكلمة المرور غير متطابقين.',
     linkInvalid: 'هذا الرابط غير صالح أو منتهي الصلاحية. اطلب رابطًا جديدًا.',
@@ -64,6 +65,7 @@ export const ar: Messages = {
     hint: 'يمكنك تغيير كل ذلك لاحقًا من الإعدادات.',
     businessName: 'اسم النشاط التجاري',
     username: 'اسم رابط الحجز',
+    slugPlaceholder: 'your-shop',
     usernameHint: 'ستكون صفحة الحجز الخاصة بك {url}',
     address: 'العنوان',
     phone: 'الهاتف (اختياري)',
@@ -1142,6 +1144,9 @@ export const ar: Messages = {
       acceptedSubject: 'تم التأكيد: {service} لدى {business}، {when}',
       acceptedBody:
         'مرحبًا {name}،\n\nتم الحجز: {service} مع {staff} في {when} لدى {business}.{note}\n\nللعرض أو الإلغاء: {link}',
+      rescheduledSubject: 'موعد جديد: {service} لدى {business}، {when}',
+      rescheduledBody:
+        'مرحبًا {name}،\n\nنقل {business} حجزك: أصبح موعد {service} مع {staff} في {when}.{note}\n\nللعرض أو الإلغاء: {link}',
       declinedSubject: 'لم يتمكن {business} من قبول حجزك',
       declinedBody:
         'مرحبًا {name}،\n\nنأسف، لم يتمكن {business} من قبول طلبك لخدمة {service} في {when}.{note}\n\nيمكنك اختيار وقت آخر: {bookLink}',
@@ -1168,6 +1173,7 @@ export const ar: Messages = {
     },
     sms: {
       accepted: '{business}: تم تأكيد {service} {when}. للإدارة: {link}',
+      rescheduled: '{business}: أصبح موعد {service} في {when}. للإدارة: {link}',
       declined: '{business}: نأسف، لم نتمكن من قبول طلبك لخدمة {service} في {when}.',
       reminder: '{business}: تذكير، {service} {when}. للإدارة: {link}',
       cancelled: '{business}: أُلغي موعد {service} في {when}.',
@@ -1175,6 +1181,8 @@ export const ar: Messages = {
     staff: {
       requestedTitle: 'طلب حجز جديد',
       requestedBody: '{customer} · {service} · {when}',
+      reassignedTitle: 'حجز أُسند إليك',
+      reassignedBody: '{customer} · {service} · {when}',
       cancelledTitle: 'تم إلغاء حجز',
       cancelledBody: 'ألغى {customer} {service} · {when}',
       expiredTitle: 'انتهت صلاحية طلب',
