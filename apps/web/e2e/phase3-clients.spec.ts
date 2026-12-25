@@ -1,5 +1,5 @@
 import type { Database } from '@appointly/db';
-import { en, format } from '@appointly/shared/copy';
+import { en, format, plural } from '@appointly/shared/copy';
 import { expect, test } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 
@@ -63,7 +63,7 @@ test('owner finds a client, reads their history and manages tags, notes and bloc
   await expect(list.getByRole('link')).toHaveCount(1);
   const riley = list.getByRole('link', { name: /Riley Risk/ });
   await expect(riley).toContainText('⚠ 2 no-shows');
-  await expect(riley).toContainText(format(en.clients.visits, { n: 3 }));
+  await expect(riley).toContainText(plural('en', en.clients.visits, 3));
   await page.getByRole('searchbox', { name: en.clients.search }).fill('nobody here');
   await expect(list.getByText(format(en.clients.noMatches, { q: 'nobody here' }))).toBeVisible();
 

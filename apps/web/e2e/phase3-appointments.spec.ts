@@ -1,5 +1,5 @@
 import type { Database } from '@appointly/db';
-import { en, format } from '@appointly/shared/copy';
+import { en, format, plural } from '@appointly/shared/copy';
 import { expect, test } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 
@@ -115,7 +115,7 @@ test('owner works through requests, show-up and cancellation', async ({ page }) 
   await page.getByRole('tab', { name: en.appointments.tabs.confirmed }).click();
   await expect(panel.getByRole('listitem')).toHaveCount(2);
   await expect(panel.getByRole('listitem').first()).toContainText('Riley Risk');
-  await expect(row('Riley Risk').getByText(format(en.dashboard.riskBadge, { n: 2 }))).toBeVisible();
+  await expect(row('Riley Risk').getByText(plural('en', en.dashboard.riskBadge, 2))).toBeVisible();
 
   // Drawer: record the show-up answer.
   await panel
@@ -123,7 +123,7 @@ test('owner works through requests, show-up and cancellation', async ({ page }) 
     .click();
   const drawer = page.getByRole('dialog', { name: 'Riley Risk' });
   await expect(drawer).toBeVisible();
-  await expect(drawer.getByText(format(en.appointments.drawer.riskHint, { n: 2 }))).toBeVisible();
+  await expect(drawer.getByText(plural('en', en.appointments.drawer.riskHint, 2))).toBeVisible();
   await expect(
     drawer.getByRole('heading', { name: format(en.appointments.showUp.ask, { client: 'Riley Risk' }) }),
   ).toBeVisible();

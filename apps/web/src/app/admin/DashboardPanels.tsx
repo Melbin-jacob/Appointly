@@ -1,7 +1,7 @@
 'use client';
 
 import { type Appointment, queryKeys } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format, plural } from '@appointly/shared/copy';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
@@ -11,6 +11,8 @@ import { StatCard } from '@/components/admin/StatCard';
 import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
 import { api } from '@/lib/api-client';
 import { dashboardWindows } from '@/lib/dashboard';
+import { useCopy } from '@/lib/i18n/client';
+import { numberFmt } from '@/lib/i18n/intl';
 import { useRovingTabs } from '@/lib/use-roving-tabs';
 
 const TABS = ['today', 'upcoming', 'pending'] as const;
@@ -20,6 +22,7 @@ const ACTIVE = ['pending', 'accepted', 'completed', 'no_show'] as const;
 
 /** Owner dashboard: today's figures and the Today / Upcoming / Pending lists (business time zone). */
 export function DashboardPanels() {
+  const t = useCopy();
   const { businessId, timezone } = useActiveBusiness();
   // One clock reading per mount: the windows stay stable across re-renders (refetch on focus refreshes data).
   const [w] = useState(() => dashboardWindows(new Date(), timezone));
@@ -68,7 +71,7 @@ export function DashboardPanels() {
   }, [services.data, staff.data]);
 
   const currency = profile.data?.business.currency ?? todayStats.data?.revenue.currency ?? 'CAD';
-  const money = new Intl.NumberFormat('en-CA', { style: 'currency', currency });
+  const money = numberFmt(t.locale, { style: 'currency', currency });
   const whole = (v: number) => String(Math.round(v));
   const counts = todayStats.data?.counts;
   const todayTotal = counts ? ACTIVE.reduce((n, s) => n + counts[s], 0) : 0;
@@ -84,9 +87,9 @@ export function DashboardPanels() {
   const tabs = useRovingTabs(TABS, tab, setTab);
 
   const panes: Record<Tab, { q: typeof today; empty: string; showDate: boolean }> = {
-    today: { q: today, empty: en.dashboard.empty.today, showDate: false },
-    upcoming: { q: upcoming, empty: en.dashboard.empty.upcoming, showDate: true },
-    pending: { q: pending, empty: en.dashboard.empty.pending, showDate: true },
+    today: { q: today, empty: t.dashboard.empty.today, showDate: false },
+    upcoming: { q: upcoming, empty: t.dashboard.empty.upcoming, showDate: true },
+    pending: { q: pending, empty: t.dashboard.empty.pending, showDate: true },
   };
   const pane = panes[tab];
   const statsError = todayStats.error ?? monthStats.error ?? profile.error;
@@ -95,45 +98,45 @@ export function DashboardPanels() {
     <div className="flex flex-col gap-6">
       <section aria-labelledby="stats-title">
         <h2 id="stats-title" className="sr-only">
-          {en.dashboard.statsLabel}
+          {t.dashboard.statsLabel}
         </h2>
         <ApiErrorNotice error={statsError} retry />
         {todayStats.data && monthStats.data && profile.data ? (
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <StatCard
-              label={en.dashboard.stats.revenueToday}
+              label={t.dashboard.stats.revenueToday}
               value={todayStats.data.revenue.amount}
               format={(v) => money.format(v)}
-              hint={en.dashboard.stats.revenueHint}
+              hint={t.dashboard.stats.revenueHint}
               tone="gold"
             />
             <StatCard
-              label={en.dashboard.stats.appointmentsToday}
+              label={t.dashboard.stats.appointmentsToday}
               value={todayTotal}
               format={whole}
-              hint={format(en.dashboard.stats.appointmentsHint, { n: stillToCome })}
+              hint={format(t.dashboard.stats.appointmentsHint, { n: stillToCome })}
             />
             <StatCard
-              label={en.dashboard.stats.noShowRate}
+              label={t.dashboard.stats.noShowRate}
               value={monthStats.data.noShowRate}
               format={(v) => `${whole(v)}%`}
-              hint={en.dashboard.stats.noShowHint}
+              hint={t.dashboard.stats.noShowHint}
               tone={monthStats.data.noShowRate >= 20 ? 'rose' : 'ink'}
             />
             <StatCard
-              label={en.dashboard.stats.rating}
+              label={t.dashboard.stats.rating}
               value={rating?.average ?? 0}
               format={(v) => (rating?.count ? `${v.toFixed(1)}★` : '—')}
               hint={
                 rating?.count
-                  ? format(en.dashboard.stats.ratingHint, { n: rating.count })
-                  : en.dashboard.stats.ratingNone
+                  ? plural(t.locale, t.dashboard.stats.ratingHint, rating.count)
+                  : t.dashboard.stats.ratingNone
               }
               tone="gold"
             />
           </dl>
         ) : statsError ? null : (
-          <p className="text-ink-3">{en.common.loading}</p>
+          <p className="text-ink-3">{t.common.loading}</p>
         )}
       </section>
 
@@ -143,30 +146,30 @@ export function DashboardPanels() {
       >
         <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b px-4 pt-3">
           <h2 id="appts-title" className="sr-only">
-            {en.dashboard.tabsLabel}
+            {t.dashboard.tabsLabel}
           </h2>
           <div role="tablist" aria-labelledby="appts-title" className="flex gap-1" onKeyDown={tabs.onKeyDown}>
-            {TABS.map((t) => (
+            {TABS.map((tabId) => (
               <button
-                key={t}
-                ref={tabs.ref(t)}
-                id={`tab-${t}`}
+                key={tabId}
+                ref={tabs.ref(tabId)}
+                id={`tab-${tabId}`}
                 role="tab"
                 type="button"
-                aria-selected={tab === t}
+                aria-selected={tab === tabId}
                 aria-controls="dash-panel"
-                tabIndex={tab === t ? 0 : -1}
+                tabIndex={tab === tabId ? 0 : -1}
                 onClick={() => {
-                  setTab(t);
+                  setTab(tabId);
                 }}
                 className={`-mb-px flex min-h-11 items-center gap-2 border-b-2 px-3 font-semibold ${
-                  tab === t ? 'border-gold text-ink' : 'text-ink-3 hover:text-ink border-transparent'
+                  tab === tabId ? 'border-gold text-ink' : 'text-ink-3 hover:text-ink border-transparent'
                 }`}
               >
-                {en.dashboard.tabs[t]}
-                {t === 'pending' && pendingItems.length > 0 ? (
+                {t.dashboard.tabs[tabId]}
+                {tabId === 'pending' && pendingItems.length > 0 ? (
                   <span
-                    aria-label={format(en.dashboard.pendingCount, { n: pendingLabel })}
+                    aria-label={format(t.dashboard.pendingCount, { n: pendingLabel })}
                     className="bg-amber text-on-gold rounded-full px-1.5 text-xs"
                   >
                     {pendingLabel}
@@ -182,7 +185,7 @@ export function DashboardPanels() {
               <ApiErrorNotice error={pane.q.error} retry />
             </div>
           ) : pane.q.isPending ? (
-            <p className="text-ink-3 p-4">{en.common.loading}</p>
+            <p className="text-ink-3 p-4">{t.common.loading}</p>
           ) : pane.q.data.items.length === 0 ? (
             <p className="text-ink-3 p-4">{pane.empty}</p>
           ) : (
@@ -199,7 +202,7 @@ export function DashboardPanels() {
                 ))}
               </ul>
               {pane.q.data.nextCursor ? (
-                <p className="text-ink-3 px-4 pb-3 text-sm">{format(en.dashboard.more, { n: LIST_LIMIT })}</p>
+                <p className="text-ink-3 px-4 pb-3 text-sm">{format(t.dashboard.more, { n: LIST_LIMIT })}</p>
               ) : null}
             </>
           )}

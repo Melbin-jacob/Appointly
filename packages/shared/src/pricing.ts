@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, intlLocale, type Locale } from './i18n';
+
 /**
  * Public pricing (D-12, D-17). Flat monthly prices, marketed as "$1/day": the business itself is one seat and
  * every listed team member (with or without a login) is another. Before tax; Stripe Tax adds HST/GST/QST.
@@ -23,9 +25,9 @@ export function monthlyPrice(staff: number): number {
   return PRICING.businessMonthly + n * PRICING.staffMonthly;
 }
 
-/** "$45" in CAD for the given locale (whole dollars). */
-export function formatPrice(amount: number, locale = 'en-CA'): string {
-  return new Intl.NumberFormat(locale, {
+/** "$45" (en) / "45 $" (fr) in CAD for the given app locale (whole dollars). */
+export function formatPrice(amount: number, locale: Locale = DEFAULT_LOCALE): string {
+  return new Intl.NumberFormat(intlLocale(locale), {
     style: 'currency',
     currency: PRICING.currency,
     currencyDisplay: 'narrowSymbol',

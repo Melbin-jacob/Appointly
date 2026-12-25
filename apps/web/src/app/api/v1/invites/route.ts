@@ -1,5 +1,6 @@
 import { createInviteResponseSchema, createInviteSchema, invitesResponseSchema } from '@appointly/shared';
 
+import { requestLocale } from '@/lib/i18n/server';
 import { createInvite, listInvites } from '@/server/queries/invites';
 import { mustMember, mustUser, withApi } from '@/server/with-api';
 
@@ -22,6 +23,6 @@ export const POST = withApi({
   body: createInviteSchema,
   response: createInviteResponseSchema,
   status: 201,
-  handler: async ({ db, user, membership, body }) =>
-    createInvite(db, mustMember(membership).businessId, mustUser(user).id, body),
+  handler: async ({ db, user, membership, body, req }) =>
+    createInvite(db, mustMember(membership).businessId, mustUser(user).id, body, requestLocale(req)),
 });

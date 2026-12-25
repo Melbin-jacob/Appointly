@@ -60,6 +60,8 @@ Brand values (product name, domain, bundle id, scheme, support emails) are **not
 - [ ] Auth → Email templates: paste `supabase/templates/{confirmation,recovery,email_change}.html` (same files the
       local stack uses via `config.jsonc`). They link to `<site>/auth/confirm?token_hash=…&type=…`, so links work
       when opened in another browser or device (no PKCE verifier needed). Custom SMTP via Resend.
+      Paste the **subjects** too, exactly as in `config.jsonc` (`auth.email.template.*.subject`): they and the
+      bodies branch on the account's language (`.Data.locale`, D-19).
 - [ ] Auth → Passwords: minimum length 10, "letters and digits" (matches `passwordSchema` and `config.jsonc`).
 - [ ] `pnpm supabase login && pnpm supabase link --project-ref <ref>`; `pnpm supabase db push`.
 - [ ] Storage buckets (created by migration): `logos` (public read), `staff-photos` (public read, owner/self

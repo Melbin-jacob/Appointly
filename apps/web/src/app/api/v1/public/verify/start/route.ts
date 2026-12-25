@@ -1,6 +1,7 @@
 import { verifyStartSchema } from '@appointly/shared';
 import { z } from 'zod';
 
+import { requestLocale } from '@/lib/i18n/server';
 import { startVerification } from '@/server/public-booking';
 import { RATE_LIMITS } from '@/server/rate-limit';
 import { corsPreflight, withApi } from '@/server/with-api';
@@ -16,7 +17,7 @@ export const POST = withApi({
   response: z.null(),
   status: 204,
   handler: async ({ body, req }) => {
-    await startVerification(body, req.headers);
+    await startVerification(body, req.headers, requestLocale(req));
     return null;
   },
 });

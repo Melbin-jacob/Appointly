@@ -5,6 +5,7 @@ import {
   publicBookingSchema,
 } from '@appointly/shared';
 
+import { requestLocale } from '@/lib/i18n/server';
 import { createPublicBooking } from '@/server/public-booking';
 import { corsPreflight, withApi } from '@/server/with-api';
 
@@ -23,7 +24,7 @@ export const POST = withApi({
   handler: async ({ body, req }) => {
     const key = idempotencyKeySchema.safeParse(req.headers.get('idempotency-key'));
     if (!key.success) throw new ApiError('VALIDATION', 'Idempotency-Key header is required');
-    return createPublicBooking(body, key.data);
+    return createPublicBooking(body, key.data, requestLocale(req));
   },
 });
 

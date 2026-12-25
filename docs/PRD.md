@@ -489,7 +489,7 @@ These are reproduced with the full execution plan in `CLAUDE.md` §7. Highest-im
 6. **Customer identity & reliability**: per-business records (recommended) vs shared network-wide no-show score (privacy/PIPEDA implications). Late-cancel counting rule (cancel < `hours_notice`?). Thresholds for badge colours (prototype: red at ≥2 no-shows).
 7. **Visual identity unification** (§5.2) and mobile theme.
 8. **Platforms**: one Expo app for owner+staff (role-based) vs separate? Is the customer experience web-only (PWA/widget) or also native?
-9. **Languages**: keep 9 locales + RTL for mobile; extend to web/admin? Which at launch?
+9. **Languages**: keep 9 locales + RTL for mobile; extend to web/admin? Which at launch? → **Decided (D-11, D-19):** all 9 on web and mobile with RTL; shipped in stages (French first); drafts pending native review; legal pages English until legal review.
 10. **Time zone & DST**: store UTC; per-business IANA zone (prototype uses naive local times and current year only).
 11. **Calendar scope**: add Sunday/any open day and day/month views; multi-location?
 12. **SMS**: stays opt-in/admin-enabled add-on? Twilio only? Cost pass-through?

@@ -1,7 +1,6 @@
 'use client';
 
 import { ApiError } from '@appointly/shared';
-import { en } from '@appointly/shared/copy';
 import { useMutation } from '@tanstack/react-query';
 import { useId, useRef, useState } from 'react';
 
@@ -9,6 +8,7 @@ import { ApiErrorNotice } from '@/components/admin/ApiErrorNotice';
 import { StaffAvatar } from '@/components/admin/StaffAvatar';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
+import { useCopy } from '@/lib/i18n/client';
 import { resizeToJpeg } from '@/lib/photo-upload';
 
 /**
@@ -28,6 +28,7 @@ export function PhotoField({
   onUpload: (jpeg: Blob) => Promise<string | null>;
   onClear: () => Promise<void>;
 }) {
+  const t = useCopy();
   const input = useRef<HTMLInputElement>(null);
   const hintId = useId();
   const [photoUrl, setPhotoUrl] = useState(initial);
@@ -50,14 +51,14 @@ export function PhotoField({
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="text-ink-2 mb-1 font-medium">{en.staff.form.photo}</legend>
+      <legend className="text-ink-2 mb-1 font-medium">{t.staff.form.photo}</legend>
       <div className="flex flex-wrap items-center gap-3">
         <StaffAvatar name={name} color={color} photoUrl={photoUrl} size="lg" />
         <input
           ref={input}
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          aria-label={en.staff.form.choosePhoto}
+          aria-label={t.staff.form.choosePhoto}
           aria-describedby={hintId}
           className="sr-only"
           onChange={(e) => {
@@ -67,7 +68,7 @@ export function PhotoField({
           }}
         />
         <Button type="button" variant="ghost" disabled={busy} onClick={() => input.current?.click()}>
-          {upload.isPending ? en.staff.form.uploading : en.staff.form.choosePhoto}
+          {upload.isPending ? t.staff.form.uploading : t.staff.form.choosePhoto}
         </Button>
         {photoUrl ? (
           <Button
@@ -78,15 +79,15 @@ export function PhotoField({
               clear.mutate();
             }}
           >
-            {en.staff.form.removePhoto}
+            {t.staff.form.removePhoto}
           </Button>
         ) : null}
       </div>
       <p id={hintId} className="text-ink-3 text-sm">
-        {en.staff.form.photoHint}
+        {t.staff.form.photoHint}
       </p>
       {decodeFailed ? (
-        <Notice tone="error">{en.staff.form.photoError}</Notice>
+        <Notice tone="error">{t.staff.form.photoError}</Notice>
       ) : (
         <ApiErrorNotice error={upload.error ?? clear.error} />
       )}

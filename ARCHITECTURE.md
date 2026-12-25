@@ -273,7 +273,7 @@ no-show or late cancel (`reliabilityBadge()`).
 ## 4. Shared logic strategy
 | Package | Contents | Used by |
 |---|---|---|
-| `packages/shared` | Zod schemas for every request/response above; `ENDPOINTS` registry + typed API client + OpenAPI builder; DTO types; `errors.ts` codes; `copy` microcopy; `brand.ts`; env schemas; constants (`SLOT_MINUTES`, `SHOWUP_DELAY_MIN=5`, `WEEKDAYS`); `query-keys.ts`; date/time helpers (`fmtMin`, `parseMin`); i18n keys (en, es, fr, ar, pt, hi, zh, ta, pl) | web, mobile, api, widget |
+| `packages/shared` | Zod schemas for every request/response above; `ENDPOINTS` registry + typed API client + OpenAPI builder; DTO types; `errors.ts` codes; `copy` microcopy; `brand.ts`; env schemas; constants (`SLOT_MINUTES`, `SHOWUP_DELAY_MIN=5`, `WEEKDAYS`); `query-keys.ts`; date/time helpers (`fmtMin`, `parseMin`); i18n (`i18n.ts`: `LOCALES`, `AVAILABLE_LOCALES`, `resolveLocale`, `dirFor`, `intlLocale`; `copy/<locale>.ts`, `getCopy`, `plural`, `translateValidation`; D-19) | web, mobile, api, widget |
 | `packages/availability` | `freeStarts()`, `validateBooking()`, `bizFor()` (special day > weekday), `staffWindow()`; pure, fully unit-tested (cases from PRD) | web, mobile, api |
 | `packages/widget` | Embeddable booking widget loader (`dist/widget.iife.js`, served at `/widget.js`) and the iframe `postMessage` protocol (D-15) | shops' websites, web |
 | `packages/ui-tokens` | colour/type/spacing, light+dark → CSS vars / Tailwind theme / RN theme | web, mobile |
@@ -290,6 +290,18 @@ Web admin UI: every `/admin` page renders inside `app/admin/layout.tsx` (auth + 
 `components/shell/AdminShell`). Client screens get the active business from `useActiveBusiness()` and pass its
 `businessId` to every `api.call` (sent as `X-Business-Id`; D-01: first membership in the MVP). Theme preference is
 UI-only (`localStorage`, applied before paint by `public/theme-init.js`); server data never goes there.
+
+Languages (D-19): the root layout resolves the request locale (`lib/i18n/server.ts`: `locale` cookie, else
+`Accept-Language`, limited to `AVAILABLE_LOCALES`) and sets `<html lang dir>`. Server components and metadata use
+`await getServerCopy()`; client components `useCopy()` (`CopyProvider` in `app/providers.tsx`, which also switches
+Zod's built-in messages). Forms wrap their resolver in `localized()` so the shared schemas' messages show translated;
+dates and numbers go through `dateFmt` / `numberFmt` (`lib/i18n/intl.ts`) or helpers that take the locale. The
+`LanguagePicker` sets the cookie and, signed in, `user_metadata.locale`, then reloads; the proxy and the sign-in form
+restore an account's saved language on a new browser. Route handlers take the locale from the request
+(`requestLocale(req)`): public booking stores it on the customer; invites go in the inviter's language. The
+notifications service words each message for its recipient (customer: `customers.locale`, else the owner's; team
+members: their saved language), including the `notifications` rows. Supabase's auth emails
+(`supabase/templates/*.html` and their subjects) branch on `.Data.locale`.
 Setup wizard: `/admin/setup/{hours,services,team,share}` reuse the same API calls as the later Settings / Services /
 Staff pages. The booking-link QR is rendered server-side from a module matrix (`lib/qr.ts`, `uqr`, no innerHTML) and
 offered as a download at `GET /admin/setup/qr` (session cookie, SVG).
@@ -359,7 +371,7 @@ All tables in `public`, RLS enabled on every table. Private helpers in schema `a
 - `staff` (business_id, user_id? unique per business, display_name, role_title, bio, photo_url, email, phone, color, permission_level, is_active)
 - `staff_hours`, `staff_time_off`, `services`, `staff_services`
 - `staff_invites` (token_hash, business_id, name, email, status, expires_at, …)
-- `customers` (business_id, name, email, phone; unique (business_id, lower(email)))
+- `customers` (business_id, name, email, phone, locale (D-19, nullable: language of the latest online request); unique (business_id, lower(email)))
 - `appointments` (business_id, customer_id, staff_id, service_id, starts_at, ends_at, status, hold_expires_at,
   decided_by/at, decision_note, price (snapshot), show_up_*, showup_prompted_at, reminder_sent, manage_token_hash, …) + `EXCLUDE no_double_booking`.
   Trigger `appointments_lock_schedule` takes a per-staff advisory lock before any write that claims time, so

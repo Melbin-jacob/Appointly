@@ -3,17 +3,22 @@ import '@fontsource/playfair-display/600.css';
 import '@fontsource/playfair-display/700.css';
 import './globals.css';
 
-import { BRAND } from '@appointly/shared';
+import { BRAND, dirFor } from '@appointly/shared';
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import type { ReactNode } from 'react';
 
+import { getLocale, getServerCopy } from '@/lib/i18n/server';
+
 import { Providers } from './providers';
 
-export const metadata: Metadata = {
-  title: { default: BRAND.name, template: `%s · ${BRAND.name}` },
-  description: 'Appointment booking for barbers, salons, vets and workshops.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getServerCopy();
+  return {
+    title: { default: BRAND.name, template: `%s · ${BRAND.name}` },
+    description: t.marketing.landing.heroBody,
+  };
+}
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -25,11 +30,13 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+/** Language and direction follow the request's locale (D-19): saved choice, else the browser's. */
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const locale = await getLocale();
   return (
     <html
-      lang="en"
-      dir="ltr"
+      lang={locale}
+      dir={dirFor(locale)}
       // public/theme-init.js may set data-theme before React hydrates.
       suppressHydrationWarning
       style={{
@@ -41,7 +48,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Script src="/theme-init.js" strategy="beforeInteractive" />
       </head>
       <body className="bg-paper text-ink min-h-dvh antialiased">
-        <Providers>{children}</Providers>
+        <Providers locale={locale}>{children}</Providers>
       </body>
     </html>
   );

@@ -1,4 +1,4 @@
-import { en, format } from '@appointly/shared/copy';
+import { en, format, plural } from '@appointly/shared/copy';
 import { expect, test } from '@playwright/test';
 
 import { admin, detailsAndCode, firstTime, pickDay, shopWithTeam, visitor } from './book-helpers';
@@ -164,9 +164,9 @@ test('a completed visit emails a review request; the customer rates it once on t
   await v.getByRole('button', { name: en.book.manage.review.submit }).click();
   await expect(v.getByText('Choose 1 to 5 stars')).toBeVisible();
   // The stars are a radio group: from the first star, arrow keys move and select.
-  await v.getByLabel(format(en.book.manage.review.star, { n: 1 })).focus();
+  await v.getByLabel(plural('en', en.book.manage.review.star, 1)).focus();
   for (let i = 0; i < 3; i++) await v.keyboard.press('ArrowRight');
-  await expect(v.getByLabel(format(en.book.manage.review.star, { n: 4 }))).toBeChecked();
+  await expect(v.getByLabel(plural('en', en.book.manage.review.star, 4))).toBeChecked();
   await v.getByLabel(en.book.manage.review.comment).fill('Sharp lines, quick service.');
   await v.getByRole('button', { name: en.book.manage.review.submit }).click();
   await expect(v.getByText(en.book.manage.review.thanks)).toBeVisible();

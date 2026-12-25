@@ -1,11 +1,12 @@
 'use client';
 
 import type { Appointment } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format } from '@appointly/shared/copy';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import type { PendingRouting } from '@/lib/appointments';
+import { useCopy } from '@/lib/i18n/client';
 import type { useAppointmentActions } from '@/lib/use-appointment-actions';
 
 import { ApiErrorNotice } from './ApiErrorNotice';
@@ -31,16 +32,17 @@ export function PendingDecision({
   /** Optional message to the client (the drawer has a field for it). */
   note?: string;
 }) {
+  const t = useCopy();
   const [overriding, setOverriding] = useState(false);
   const busy = decide.isPending && decide.variables.id === appt.id;
   const failed = decide.isError && decide.variables.id === appt.id ? decide.error : null;
 
-  if (routing === 'lapsed') return <p className="text-ink-3 text-sm">{en.appointments.lapsed}</p>;
+  if (routing === 'lapsed') return <p className="text-ink-3 text-sm">{t.appointments.lapsed}</p>;
 
   if (routing === 'waiting' && !overriding) {
     return (
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <span className="text-ink-2">{format(en.appointments.waitingFor, { name: staffName })}</span>
+        <span className="text-ink-2">{format(t.appointments.waitingFor, { name: staffName })}</span>
         <button
           type="button"
           onClick={() => {
@@ -48,7 +50,7 @@ export function PendingDecision({
           }}
           className="text-ink min-h-11 font-semibold underline underline-offset-4"
         >
-          {en.appointments.decideMyself}
+          {t.appointments.decideMyself}
         </button>
       </p>
     );
@@ -59,30 +61,30 @@ export function PendingDecision({
     <div className="flex flex-col gap-2">
       {routing === 'escalated' ? (
         <p className="bg-amber-bg text-ink rounded-control px-3 py-2 text-sm font-semibold">
-          {format(en.appointments.escalated, { name: staffName })}
+          {format(t.appointments.escalated, { name: staffName })}
         </p>
       ) : null}
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
           disabled={busy}
-          aria-label={format(en.appointments.acceptLabel, { client })}
+          aria-label={format(t.appointments.acceptLabel, { client })}
           onClick={() => {
             decide.mutate({ id: appt.id, accepted: true, ...(note ? { note } : {}) });
           }}
         >
-          {en.appointments.accept}
+          {t.appointments.accept}
         </Button>
         <Button
           type="button"
           variant="ghost"
           disabled={busy}
-          aria-label={format(en.appointments.declineLabel, { client })}
+          aria-label={format(t.appointments.declineLabel, { client })}
           onClick={() => {
             decide.mutate({ id: appt.id, accepted: false, ...(note ? { note } : {}) });
           }}
         >
-          {en.appointments.decline}
+          {t.appointments.decline}
         </Button>
       </div>
       <ApiErrorNotice error={failed} />

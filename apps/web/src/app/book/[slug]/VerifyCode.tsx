@@ -1,7 +1,7 @@
 'use client';
 
 import { type BookingCodeForm, bookingCodeFormSchema } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -12,6 +12,8 @@ import { Turnstile } from '@/components/book/Turnstile';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { api } from '@/lib/api-client';
+import { useCopy } from '@/lib/i18n/client';
+import { localized } from '@/lib/i18n/resolver';
 
 /** Without a Turnstile site key (local dev, tests) the server skips the check; any token will do. */
 const NO_CAPTCHA_TOKEN = 'no-captcha';
@@ -20,13 +22,14 @@ export const card = 'rounded-card border-border bg-card shadow-card flex flex-co
 
 /** Turnstile when configured; otherwise a placeholder token (the server skips the check outside production). */
 export function useCaptcha(siteKey: string | null) {
+  const t = useCopy();
   const [token, setToken] = useState<string | null>(null);
   const [resetKey, setResetKey] = useState(0);
   return {
     token: siteKey ? token : NO_CAPTCHA_TOKEN,
     widget: siteKey ? (
       <div className="flex flex-col gap-1">
-        <span className="text-ink-3 text-sm">{en.book.captcha}</span>
+        <span className="text-ink-3 text-sm">{t.book.captcha}</span>
         <Turnstile siteKey={siteKey} onToken={setToken} resetKey={resetKey} />
       </div>
     ) : null,
@@ -45,7 +48,7 @@ export function CodeStep({
   busy,
   submitError,
   turnstileSiteKey,
-  submitLabel = en.book.submit,
+  submitLabel,
   onToken,
 }: {
   email: string;
@@ -59,8 +62,10 @@ export function CodeStep({
   submitLabel?: string;
   onToken: (verificationToken: string) => void;
 }) {
+  const t = useCopy();
+  const submitLabelText = submitLabel ?? t.book.submit;
   const form = useForm<BookingCodeForm>({
-    resolver: zodResolver(bookingCodeFormSchema),
+    resolver: localized(zodResolver(bookingCodeFormSchema), t),
     defaultValues: { code: '' },
   });
   const check = useMutation({
@@ -89,11 +94,11 @@ export function CodeStep({
       }}
     >
       <h2 id="book-code" ref={headingRef} tabIndex={-1} className="text-2xl outline-none">
-        {en.book.codeTitle}
+        {t.book.codeTitle}
       </h2>
-      <p className="[overflow-wrap:anywhere]">{format(en.book.codeSent, { email })}</p>
+      <p className="[overflow-wrap:anywhere]">{format(t.book.codeSent, { email })}</p>
       <TextField
-        label={en.book.code}
+        label={t.book.code}
         inputMode="numeric"
         autoComplete="one-time-code"
         maxLength={6}
@@ -102,11 +107,11 @@ export function CodeStep({
       />
       <ApiErrorNotice error={failure} />
       <p role="status" className="text-success font-semibold empty:hidden">
-        {resend.isSuccess ? en.book.resent : ''}
+        {resend.isSuccess ? t.book.resent : ''}
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={check.isPending || busy}>
-          {check.isPending || busy ? en.common.loading : submitLabel}
+          {check.isPending || busy ? t.common.loading : submitLabelText}
         </Button>
         <Button
           type="button"
@@ -116,7 +121,7 @@ export function CodeStep({
             if (captcha.token) resend.mutate(captcha.token);
           }}
         >
-          {en.book.resend}
+          {t.book.resend}
         </Button>
       </div>
       {captcha.widget}

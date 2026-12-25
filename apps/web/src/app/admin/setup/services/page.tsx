@@ -1,7 +1,7 @@
 'use client';
 
 import { type CreateServiceInput, createServiceSchema, queryKeys, type Service } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { type Copy, format } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -12,19 +12,23 @@ import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/SelectField';
 import { TextField } from '@/components/ui/text-field';
 import { api } from '@/lib/api-client';
+import { useCopy } from '@/lib/i18n/client';
+import { numberFmt } from '@/lib/i18n/intl';
+import { localized } from '@/lib/i18n/resolver';
 
 import { stepNeighbours } from '../SetupSteps';
 import { StepFooter } from '../StepFooter';
 
 const DURATIONS = [15, 30, 45, 60, 75, 90, 120, 150, 180, 240];
 
-function summary(s: Service): string {
-  if (s.price === null) return format(en.setup.services.summary, { duration: s.durationMins });
-  const price = new Intl.NumberFormat('en-CA', { style: 'currency', currency: s.currency }).format(s.price);
-  return format(en.setup.services.summaryPrice, { duration: s.durationMins, price });
+function summary(s: Service, t: Copy): string {
+  if (s.price === null) return format(t.setup.services.summary, { duration: s.durationMins });
+  const price = numberFmt(t.locale, { style: 'currency', currency: s.currency }).format(s.price);
+  return format(t.setup.services.summaryPrice, { duration: s.durationMins, price });
 }
 
 export default function ServicesStep() {
+  const t = useCopy();
   const { businessId } = useActiveBusiness();
   const qc = useQueryClient();
   const key = queryKeys.services(businessId);
@@ -33,7 +37,7 @@ export default function ServicesStep() {
     queryFn: ({ signal }) => api.call('services.list', { businessId, signal }),
   });
   const { register, handleSubmit, reset, formState } = useForm<CreateServiceInput>({
-    resolver: zodResolver(createServiceSchema),
+    resolver: localized(zodResolver(createServiceSchema), t),
     defaultValues: { name: '', durationMins: 30, price: null, staffMode: 'any' },
   });
   const add = useMutation({
@@ -54,9 +58,9 @@ export default function ServicesStep() {
   return (
     <section aria-labelledby="step-title" className="flex flex-col gap-4">
       <h2 id="step-title" className="text-2xl">
-        {en.setup.services.title}
+        {t.setup.services.title}
       </h2>
-      <p className="text-ink-2">{en.setup.services.intro}</p>
+      <p className="text-ink-2">{t.setup.services.intro}</p>
       <ApiErrorNotice error={services.error ?? add.error ?? remove.error} retry={Boolean(services.error)} />
 
       <form
@@ -69,23 +73,23 @@ export default function ServicesStep() {
         className="rounded-card border-border bg-card grid gap-4 border p-4 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-start"
       >
         <TextField
-          label={en.setup.services.name}
+          label={t.setup.services.name}
           error={formState.errors.name?.message}
           {...register('name')}
         />
         <SelectField
-          label={en.setup.services.duration}
+          label={t.setup.services.duration}
           options={DURATIONS.map((n) => ({
             value: n,
-            label: format(en.setup.services.durationOption, { n }),
+            label: format(t.setup.services.durationOption, { n }),
           }))}
           error={formState.errors.durationMins?.message}
           {...register('durationMins', { valueAsNumber: true })}
         />
         <TextField
-          label={en.setup.services.price}
+          label={t.setup.services.price}
           inputMode="decimal"
-          hint={en.setup.services.priceHint}
+          hint={t.setup.services.priceHint}
           error={formState.errors.price?.message}
           {...register('price', {
             setValueAs: (v: unknown) => {
@@ -95,17 +99,17 @@ export default function ServicesStep() {
           })}
         />
         <Button type="submit" disabled={add.isPending} className="sm:mt-7">
-          {add.isPending ? en.common.loading : en.setup.services.add}
+          {add.isPending ? t.common.loading : t.setup.services.add}
         </Button>
       </form>
 
-      <h3 className="text-lg">{en.setup.services.listLabel}</h3>
+      <h3 className="text-lg">{t.setup.services.listLabel}</h3>
       {services.isPending ? (
-        <p className="text-ink-3">{en.common.loading}</p>
+        <p className="text-ink-3">{t.common.loading}</p>
       ) : items.length === 0 ? (
-        <p className="text-ink-3">{en.setup.services.empty}</p>
+        <p className="text-ink-3">{t.setup.services.empty}</p>
       ) : (
-        <ul aria-label={en.setup.services.listLabel} className="flex flex-col gap-2">
+        <ul aria-label={t.setup.services.listLabel} className="flex flex-col gap-2">
           {items.map((s) => (
             <li
               key={s.id}
@@ -113,11 +117,11 @@ export default function ServicesStep() {
             >
               <span className="min-w-0 [overflow-wrap:anywhere]">
                 <span className="font-semibold">{s.name}</span>{' '}
-                <span className="text-ink-3 text-sm">{summary(s)}</span>
+                <span className="text-ink-3 text-sm">{summary(s, t)}</span>
               </span>
               <button
                 type="button"
-                aria-label={format(en.setup.services.remove, { name: s.name })}
+                aria-label={format(t.setup.services.remove, { name: s.name })}
                 onClick={() => {
                   remove.mutate(s.id);
                 }}

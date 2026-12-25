@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { validationCopy as V } from '../copy/validation';
 import {
   calendarDateSchema,
   emailSchema,
@@ -20,14 +21,14 @@ export const staffDayHoursSchema = z
     startMin: minuteOfDaySchema,
     endMin: minuteOfDaySchema,
   })
-  .refine((d) => d.startMin < d.endMin, { error: 'Start must be before end', path: ['endMin'] });
+  .refine((d) => d.startMin < d.endMin, { error: V.startBeforeEnd, path: ['endMin'] });
 export type StaffDayHours = z.infer<typeof staffDayHoursSchema>;
 
 export const staffHoursSchema = z.object({
   weekdays: z
     .array(staffDayHoursSchema)
     .length(7)
-    .refine((days) => new Set(days.map((d) => d.weekday)).size === 7, { error: 'One entry per weekday' }),
+    .refine((days) => new Set(days.map((d) => d.weekday)).size === 7, { error: V.onePerWeekday }),
 });
 export type StaffHours = z.infer<typeof staffHoursSchema>;
 
@@ -76,7 +77,7 @@ export const updateStaffSchema = z
     permissionLevel: z.number().int().min(1).max(5),
   })
   .partial()
-  .refine((v) => Object.keys(v).length > 0, { error: 'Nothing to update' });
+  .refine((v) => Object.keys(v).length > 0, { error: V.nothingToUpdate });
 export type UpdateStaffInput = z.infer<typeof updateStaffSchema>;
 
 /**
@@ -121,7 +122,7 @@ export const updateMyStaffSchema = z
   .object(profileFields)
   .partial()
   .strict()
-  .refine((v) => Object.keys(v).length > 0, { error: 'Nothing to update' });
+  .refine((v) => Object.keys(v).length > 0, { error: V.nothingToUpdate });
 export type UpdateMyStaffInput = z.infer<typeof updateMyStaffSchema>;
 
 // ── Time off / services ────────────────────────────────────────────────────────────────────────────
@@ -135,7 +136,7 @@ export type TimeOff = z.infer<typeof timeOffSchema>;
 export const createTimeOffSchema = z
   .object({ fromDay: calendarDateSchema, toDay: calendarDateSchema, reason: optionalText(200) })
   .refine((v) => v.toDay >= v.fromDay, {
-    error: 'End date must be on or after the start date',
+    error: V.endOnOrAfterStart,
     path: ['toDay'],
   });
 export type CreateTimeOffInput = z.infer<typeof createTimeOffSchema>;
@@ -168,7 +169,7 @@ export type CreateInviteInput = z.infer<typeof createInviteSchema>;
 export const createInviteResponseSchema = z.object({ id: uuidSchema, expiresAt: z.string(), link: z.url() });
 
 /** Invite tokens are 32 random bytes, base64url (43 chars). */
-export const inviteTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/, { error: 'Invalid invite link' });
+export const inviteTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/, { error: V.invalidInviteLink });
 export const inviteLookupSchema = z.object({ token: inviteTokenSchema });
 export const inviteLookupResponseSchema = z.object({
   name: z.string(),
@@ -197,7 +198,7 @@ export const timeOffFormSchema = z
     reason: z.string().trim().max(200),
   })
   .refine((v) => v.toDay === '' || v.toDay >= v.fromDay, {
-    error: 'End date must be on or after the start date',
+    error: V.endOnOrAfterStart,
     path: ['toDay'],
   });
 export type TimeOffForm = z.infer<typeof timeOffFormSchema>;

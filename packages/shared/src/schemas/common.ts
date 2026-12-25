@@ -1,16 +1,13 @@
 import { z } from 'zod';
 
+import { validationCopy as V } from '../copy/validation';
 import { isValidTimeZone } from '../time';
 
 export const uuidSchema = z.uuid();
 export const isoDateTimeSchema = z.iso.datetime({ offset: true });
 export const calendarDateSchema = z.iso.date();
 
-export const timezoneSchema = z
-  .string()
-  .min(1)
-  .max(64)
-  .refine(isValidTimeZone, { error: 'Unknown time zone' });
+export const timezoneSchema = z.string().min(1).max(64).refine(isValidTimeZone, { error: V.unknownTimeZone });
 
 /** Business username / booking slug: 3–40 chars, lowercase letters, digits and single hyphens. */
 export const usernameSchema = z
@@ -19,22 +16,22 @@ export const usernameSchema = z
   .toLowerCase()
   .min(3)
   .max(40)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, { error: 'Use lowercase letters, numbers and hyphens' });
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, { error: V.usernameChars });
 
 export const phoneSchema = z
   .string()
   .trim()
   .max(32)
-  .regex(/^\+?[0-9 ()\-.]{7,32}$/, { error: 'Enter a valid phone number' });
+  .regex(/^\+?[0-9 ()\-.]{7,32}$/, { error: V.validPhone });
 
 export const emailSchema = z.email().trim().toLowerCase().max(254);
 
 /** Passwords: Supabase enforces its own policy too; we require length + mixed character classes. */
 export const passwordSchema = z
   .string()
-  .min(10, { error: 'Use at least 10 characters' })
+  .min(10, { error: V.minPassword })
   .max(128)
-  .refine((v) => /[a-z]/i.test(v) && /\d/.test(v), { error: 'Use letters and numbers' });
+  .refine((v) => /[a-z]/i.test(v) && /\d/.test(v), { error: V.lettersAndNumbers });
 
 // ── Building blocks for resource schemas (ARCHITECTURE §2) ─────────────────────────────────────────
 /** Minutes after midnight in the business time zone; 1440 = end of day (closing time only). */
@@ -42,9 +39,9 @@ export const minuteOfDaySchema = z.number().int().min(0).max(1440);
 /** 0 = Monday … 6 = Sunday. */
 export const weekdaySchema = z.number().int().min(0).max(6);
 export const slotMinutesSchema = z.union([z.literal(15), z.literal(30), z.literal(45), z.literal(60)]);
-export const currencySchema = z.string().regex(/^[A-Z]{3}$/, { error: 'Use a 3-letter currency code' });
+export const currencySchema = z.string().regex(/^[A-Z]{3}$/, { error: V.currencyFormat });
 export const moneySchema = z.number().min(0).max(99_999_999.99).multipleOf(0.01);
-export const hexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, { error: 'Use a colour like #B8862B' });
+export const hexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, { error: V.colourFormat });
 export const personNameSchema = z.string().trim().min(1).max(100);
 export const httpsUrlSchema = z.url({ protocol: /^https$/ }).max(500);
 

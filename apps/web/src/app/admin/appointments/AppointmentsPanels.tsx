@@ -1,7 +1,7 @@
 'use client';
 
 import { type Appointment, queryKeys } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format } from '@appointly/shared/copy';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { api } from '@/lib/api-client';
 import { APPOINTMENT_TABS, type AppointmentTab, pendingRouting, TAB_QUERY } from '@/lib/appointments';
+import { useCopy } from '@/lib/i18n/client';
 import { useAppointmentActions } from '@/lib/use-appointment-actions';
 import { useBusinessLookups } from '@/lib/use-business-lookups';
 import { useRovingTabs } from '@/lib/use-roving-tabs';
@@ -23,6 +24,7 @@ const PAGE_SIZE = 25;
 
 /** Appointments by status (PRD §5.2): tabs, "Load more" paging, pending routing and the detail drawer. */
 export function AppointmentsPanels() {
+  const t = useCopy();
   const { businessId, timezone, staffId: myStaffId } = useActiveBusiness();
   const [tab, setTab] = useState<AppointmentTab>('pending');
   const [opened, setOpened] = useState<Appointment | null>(null);
@@ -31,8 +33,8 @@ export function AppointmentsPanels() {
   const tabs = useRovingTabs(APPOINTMENT_TABS, tab, setTab);
   const { decide } = useAppointmentActions(businessId);
 
-  const listQuery = (t: AppointmentTab) => {
-    const { status, order } = TAB_QUERY[t];
+  const listQuery = (tabId: AppointmentTab) => {
+    const { status, order } = TAB_QUERY[tabId];
     return {
       queryKey: queryKeys.appointments(businessId, { view: 'paged', status, order, limit: PAGE_SIZE }),
       initialPageParam: null as string | null,
@@ -77,36 +79,36 @@ export function AppointmentsPanels() {
             setCreating(true);
           }}
         >
-          {en.bookingForm.open}
+          {t.bookingForm.open}
         </Button>
       </div>
       <section aria-labelledby="appts-tabs" className="rounded-card border-border bg-card shadow-card border">
         <h2 id="appts-tabs" className="sr-only">
-          {en.appointments.tabsLabel}
+          {t.appointments.tabsLabel}
         </h2>
         <div className="border-border overflow-x-auto border-b px-4 pt-3">
           <div role="tablist" aria-labelledby="appts-tabs" className="flex gap-1" onKeyDown={tabs.onKeyDown}>
-            {APPOINTMENT_TABS.map((t) => (
+            {APPOINTMENT_TABS.map((tabId) => (
               <button
-                key={t}
-                ref={tabs.ref(t)}
-                id={`appts-tab-${t}`}
+                key={tabId}
+                ref={tabs.ref(tabId)}
+                id={`appts-tab-${tabId}`}
                 role="tab"
                 type="button"
-                aria-selected={tab === t}
+                aria-selected={tab === tabId}
                 aria-controls="appts-panel"
-                tabIndex={tab === t ? 0 : -1}
+                tabIndex={tab === tabId ? 0 : -1}
                 onClick={() => {
-                  setTab(t);
+                  setTab(tabId);
                 }}
                 className={`-mb-px flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 font-semibold whitespace-nowrap ${
-                  tab === t ? 'border-gold text-ink' : 'text-ink-3 hover:text-ink border-transparent'
+                  tab === tabId ? 'border-gold text-ink' : 'text-ink-3 hover:text-ink border-transparent'
                 }`}
               >
-                {en.appointments.tabs[t]}
-                {t === 'pending' && pendingItems.length > 0 ? (
+                {t.appointments.tabs[tabId]}
+                {tabId === 'pending' && pendingItems.length > 0 ? (
                   <span
-                    aria-label={format(en.dashboard.pendingCount, { n: pendingLabel })}
+                    aria-label={format(t.dashboard.pendingCount, { n: pendingLabel })}
                     className="bg-amber text-on-gold rounded-full px-1.5 text-xs"
                   >
                     {pendingLabel}
@@ -123,9 +125,9 @@ export function AppointmentsPanels() {
               <ApiErrorNotice error={q.error} retry />
             </div>
           ) : q.isPending ? (
-            <p className="text-ink-3 p-4">{en.common.loading}</p>
+            <p className="text-ink-3 p-4">{t.common.loading}</p>
           ) : items.length === 0 ? (
-            <p className="text-ink-3 p-4">{en.appointments.empty[tab]}</p>
+            <p className="text-ink-3 p-4">{t.appointments.empty[tab]}</p>
           ) : (
             <>
               <ul>
@@ -144,7 +146,7 @@ export function AppointmentsPanels() {
                         <PendingDecision
                           appt={a}
                           routing={pendingRouting(a, staffById.get(a.staffId), myStaffId, now)}
-                          staffName={staffById.get(a.staffId)?.name ?? en.dashboard.unknownStaff}
+                          staffName={staffById.get(a.staffId)?.name ?? t.dashboard.unknownStaff}
                           decide={decide}
                         />
                       ) : undefined
@@ -160,7 +162,7 @@ export function AppointmentsPanels() {
                     disabled={q.isFetchingNextPage}
                     onClick={() => void q.fetchNextPage()}
                   >
-                    {q.isFetchingNextPage ? en.common.loading : en.appointments.loadMore}
+                    {q.isFetchingNextPage ? t.common.loading : t.appointments.loadMore}
                   </Button>
                 </div>
               ) : null}
@@ -197,7 +199,7 @@ export function AppointmentsPanels() {
             setCreating(false);
           }}
           onSaved={(appt) => {
-            setBooked(format(en.bookingForm.created, { client: appt.client.name }));
+            setBooked(format(t.bookingForm.created, { client: appt.client.name }));
             setTab('confirmed');
           }}
         />

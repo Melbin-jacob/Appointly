@@ -1,5 +1,6 @@
 'use client';
 
+import type { Locale } from '@appointly/shared';
 import {
   MAX_SPECIAL_DAYS,
   queryKeys,
@@ -9,7 +10,7 @@ import {
   toSpecialDay,
   zonedParts,
 } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format, plural } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -20,21 +21,26 @@ import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { api } from '@/lib/api-client';
+import { useCopy } from '@/lib/i18n/client';
+import { dateFmt } from '@/lib/i18n/intl';
+import { localized } from '@/lib/i18n/resolver';
 import { minToTimeInput, timeInputToMin } from '@/lib/time-input';
 
 import { SavedNote, SettingsCard } from './SettingsPanels';
 
-const dayFmt = new Intl.DateTimeFormat('en-CA', { dateStyle: 'full', timeZone: 'UTC' });
-const timeFmt = new Intl.DateTimeFormat('en-CA', { timeStyle: 'short', timeZone: 'UTC' });
 /** "YYYY-MM-DD" (a calendar date, not an instant) → "Wednesday, January 1, 2027". */
-function dayLabel(day: string): string {
+function dayLabel(day: string, locale: Locale): string {
   const [y, m, d] = day.split('-').map(Number);
-  return dayFmt.format(new Date(Date.UTC(y ?? 2000, (m ?? 1) - 1, d ?? 1)));
+  return dateFmt(locale, { dateStyle: 'full', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(y ?? 2000, (m ?? 1) - 1, d ?? 1)),
+  );
 }
-const minLabel = (min: number) => timeFmt.format(new Date(Date.UTC(2000, 0, 1, 0, min)));
+const minLabel = (min: number, locale: Locale) =>
+  dateFmt(locale, { timeStyle: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, 0, 1, 0, min)));
 
 /** PRD §2.1 special days: date, closed or custom hours, note. A special day beats weekday hours. */
 export function SpecialDaysSection({ businessId }: { businessId: string }) {
+  const t = useCopy();
   const { timezone } = useActiveBusiness();
   const qc = useQueryClient();
   const key = queryKeys.specialDays(businessId);
@@ -56,7 +62,7 @@ export function SpecialDaysSection({ businessId }: { businessId: string }) {
   const items = days.data?.items ?? [];
 
   return (
-    <SettingsCard id="special-days" title={en.settings.special.title} intro={en.settings.special.intro}>
+    <SettingsCard id="special-days" title={t.settings.special.title} intro={t.settings.special.intro}>
       <ApiErrorNotice error={days.error ?? remove.error} retry={Boolean(days.error)} />
       <SpecialDayFormView
         businessId={businessId}
@@ -65,11 +71,11 @@ export function SpecialDaysSection({ businessId }: { businessId: string }) {
         onSaved={refresh}
       />
       {days.isPending ? (
-        <p className="text-ink-3">{en.common.loading}</p>
+        <p className="text-ink-3">{t.common.loading}</p>
       ) : items.length === 0 ? (
-        <p className="text-ink-3">{en.settings.special.empty}</p>
+        <p className="text-ink-3">{t.settings.special.empty}</p>
       ) : (
-        <ul aria-label={en.settings.special.listLabel} className="flex flex-col gap-2">
+        <ul aria-label={t.settings.special.listLabel} className="flex flex-col gap-2">
           {items.map((d) => (
             <SpecialDayRow
               key={d.day}
@@ -98,11 +104,15 @@ function SpecialDayRow({
   disabled: boolean;
   onRemove: () => void;
 }) {
-  const label = dayLabel(day.day);
+  const t = useCopy();
+  const label = dayLabel(day.day, t.locale);
   const hours =
     day.isClosed || day.openMin === null || day.closeMin === null
-      ? en.settings.special.closedRow
-      : format(en.settings.special.hoursRow, { open: minLabel(day.openMin), close: minLabel(day.closeMin) });
+      ? t.settings.special.closedRow
+      : format(t.settings.special.hoursRow, {
+          open: minLabel(day.openMin, t.locale),
+          close: minLabel(day.closeMin, t.locale),
+        });
   return (
     <li
       className={`rounded-control border-border flex items-center gap-3 border px-3 py-2 ${past ? 'text-ink-3' : ''}`}
@@ -111,11 +121,11 @@ function SpecialDayRow({
         <span className="font-semibold">{label}</span>
         <span className={day.isClosed ? 'text-rose' : 'text-ink-2'}> · {hours}</span>
         {day.note ? <span className="text-ink-3"> · {day.note}</span> : null}
-        {past ? <span className="text-ink-3 text-sm"> · {en.settings.special.past}</span> : null}
+        {past ? <span className="text-ink-3 text-sm"> · {t.settings.special.past}</span> : null}
       </span>
       <button
         type="button"
-        aria-label={format(en.settings.special.remove, { day: label })}
+        aria-label={format(t.settings.special.remove, { day: label })}
         disabled={disabled}
         onClick={onRemove}
         className="rounded-control text-ink-3 hover:bg-rose-bg hover:text-rose flex size-11 shrink-0 items-center justify-center"
@@ -137,8 +147,9 @@ function SpecialDayFormView({
   atLimit: boolean;
   onSaved: () => Promise<unknown>;
 }) {
+  const t = useCopy();
   const form = useForm<SpecialDayForm>({
-    resolver: zodResolver(specialDayFormSchema),
+    resolver: localized(zodResolver(specialDayFormSchema), t),
     defaultValues: { day: '', isClosed: true, openMin: 9 * 60, closeMin: 17 * 60, note: '' },
   });
   const errors = form.formState.errors;
@@ -165,22 +176,22 @@ function SpecialDayFormView({
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField
-          label={en.settings.special.day}
+          label={t.settings.special.day}
           type="date"
           min={today}
           error={errors.day?.message}
           {...form.register('day')}
         />
         <TextField
-          label={en.settings.special.note}
-          placeholder={en.settings.special.notePlaceholder}
+          label={t.settings.special.note}
+          placeholder={t.settings.special.notePlaceholder}
           error={errors.note?.message}
           {...form.register('note')}
         />
       </div>
       <label className="flex min-h-11 items-center gap-3">
         <input type="checkbox" className="accent-gold size-5" {...form.register('isClosed')} />
-        {en.settings.special.closed}
+        {t.settings.special.closed}
       </label>
       {isClosed ? null : (
         <div className="flex flex-wrap gap-3">
@@ -192,7 +203,7 @@ function SpecialDayFormView({
               render={({ field }) => (
                 <label className="flex flex-col gap-1">
                   <span className="text-ink-2 font-medium">
-                    {name === 'openMin' ? en.settings.special.opens : en.settings.special.closes}
+                    {name === 'openMin' ? t.settings.special.opens : t.settings.special.closes}
                   </span>
                   <input
                     type="time"
@@ -217,12 +228,12 @@ function SpecialDayFormView({
         </div>
       )}
       {atLimit ? (
-        <p className="text-amber text-sm">{format(en.settings.special.limit, { n: MAX_SPECIAL_DAYS })}</p>
+        <p className="text-amber text-sm">{plural(t.locale, t.settings.special.limit, MAX_SPECIAL_DAYS)}</p>
       ) : null}
       <ApiErrorNotice error={save.error} />
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={save.isPending || atLimit}>
-          {save.isPending ? en.common.loading : en.settings.special.add}
+          {save.isPending ? t.common.loading : t.settings.special.add}
         </Button>
         <SavedNote show={save.isSuccess && !form.formState.isDirty} />
       </div>

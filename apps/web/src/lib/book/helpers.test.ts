@@ -50,17 +50,17 @@ describe('booking page helpers', () => {
   });
 
   it('formats calendar dates without shifting the day', () => {
-    expect(dayLabel('2027-03-11')).toMatch(/Thu.*Mar.*11/);
-    expect(dayLabel('2027-03-11', true)).toMatch(/Thursday.*March 11.*2027/);
+    expect(dayLabel('2027-03-11', 'en')).toMatch(/Thu.*Mar.*11/);
+    expect(dayLabel('2027-03-11', 'en', true)).toMatch(/Thursday.*March 11.*2027/);
   });
 
   it('shows an instant on the business clock', () => {
     // 15:00Z is 10:00 in Toronto before DST starts (March 14, 2027).
-    expect(whenLabel('2027-03-11T15:00:00Z', 'America/Toronto')).toMatch(/March 11.*10:00/);
+    expect(whenLabel('2027-03-11T15:00:00Z', 'America/Toronto', 'en')).toMatch(/March 11.*10:00/);
   });
 
   it('formats prices in the service currency', () => {
-    expect(priceLabel(45, 'CAD')).toBe('$45.00');
-    expect(priceLabel(null, 'CAD')).toBeNull();
+    expect(priceLabel(45, 'CAD', 'en')).toBe('$45.00');
+    expect(priceLabel(null, 'CAD', 'en')).toBeNull();
   });
 });

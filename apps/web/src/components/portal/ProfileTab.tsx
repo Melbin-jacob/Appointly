@@ -7,7 +7,7 @@ import {
   type Staff,
   toMyStaffUpdate,
 } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -17,29 +17,33 @@ import { PhotoField } from '@/components/admin/PhotoField';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { TextAreaField } from '@/components/ui/TextAreaField';
+import { useCopy } from '@/lib/i18n/client';
+import { localized } from '@/lib/i18n/resolver';
 
 import { usePortal, usePortalQuery, usePortalWrite } from './PortalContext';
 
 export function ProfileTab({ email }: { email: string | null }) {
+  const t = useCopy();
   const me = usePortalQuery('me', (s) => s.me);
   return (
     <section aria-labelledby="profile-title" className="flex flex-col gap-3">
       <div>
         <h2 id="profile-title" className="text-2xl">
-          {en.portal.profile.title}
+          {t.portal.profile.title}
         </h2>
-        {email ? <p className="text-ink-2">{format(en.portal.profile.signedInAs, { email })}</p> : null}
+        {email ? <p className="text-ink-2">{format(t.portal.profile.signedInAs, { email })}</p> : null}
       </div>
       <ApiErrorNotice error={me.error} retry />
-      {me.data ? <ProfileForm me={me.data} /> : <p className="text-ink-3">{en.common.loading}</p>}
+      {me.data ? <ProfileForm me={me.data} /> : <p className="text-ink-3">{t.common.loading}</p>}
     </section>
   );
 }
 
 function ProfileForm({ me }: { me: Staff }) {
+  const t = useCopy();
   const { source, say } = usePortal();
   const form = useForm<MyProfileFormValues, unknown, MyProfileFormOutput>({
-    resolver: zodResolver(myProfileFormSchema),
+    resolver: localized(zodResolver(myProfileFormSchema), t),
     defaultValues: {
       displayName: me.displayName,
       role: me.role ?? '',
@@ -52,15 +56,15 @@ function ProfileForm({ me }: { me: Staff }) {
   const save = usePortalWrite(
     'me',
     (s, v: MyProfileFormOutput) => s.updateMe(toMyStaffUpdate(v)),
-    () => en.portal.profile.saved,
+    () => t.portal.profile.saved,
   );
   const qc = useQueryClient();
   const photoSaved = async () => {
     await Promise.all(source.affected('me').map((queryKey) => qc.invalidateQueries({ queryKey })));
     say(
       source.preview
-        ? `${en.portal.profile.photoSaved} ${en.portal.preview.notSaved}`
-        : en.portal.profile.photoSaved,
+        ? `${t.portal.profile.photoSaved} ${t.portal.preview.notSaved}`
+        : t.portal.profile.photoSaved,
     );
   };
 
@@ -91,31 +95,31 @@ function ProfileForm({ me }: { me: Staff }) {
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <TextField
-            label={en.staff.form.name}
+            label={t.staff.form.name}
             error={errors.displayName?.message}
             {...form.register('displayName')}
           />
-          <TextField label={en.staff.form.role} error={errors.role?.message} {...form.register('role')} />
+          <TextField label={t.staff.form.role} error={errors.role?.message} {...form.register('role')} />
           <TextField
-            label={en.staff.form.email}
+            label={t.staff.form.email}
             type="email"
             autoComplete="email"
             error={errors.email?.message}
             {...form.register('email')}
           />
           <TextField
-            label={en.staff.form.phone}
+            label={t.staff.form.phone}
             type="tel"
             autoComplete="tel"
             error={errors.phone?.message}
             {...form.register('phone')}
           />
         </div>
-        <TextAreaField label={en.staff.form.bio} error={errors.bio?.message} {...form.register('bio')} />
+        <TextAreaField label={t.staff.form.bio} error={errors.bio?.message} {...form.register('bio')} />
         <ApiErrorNotice error={save.error} />
         <div>
           <Button type="submit" disabled={save.isPending}>
-            {save.isPending ? en.common.loading : en.portal.profile.save}
+            {save.isPending ? t.common.loading : t.portal.profile.save}
           </Button>
         </div>
       </form>

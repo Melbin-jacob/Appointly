@@ -1,5 +1,5 @@
 import type { Database } from '@appointly/db';
-import { en, format } from '@appointly/shared/copy';
+import { en, format, plural } from '@appointly/shared/copy';
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 
@@ -101,7 +101,11 @@ test('a new person joins from the invite link: sign up, confirm, profile + hours
   await joiner.goto(joinPath);
   await expect(joiner.getByRole('heading', { name: en.errors.INVITE_NOT_FOUND })).toBeVisible();
   await page.goto('/admin/staff');
-  await expect(page.getByText(format(en.staff.summary, { active: 1, invited: 0 }))).toBeVisible();
+  await expect(
+    page.getByText(
+      `${plural('en', en.staff.summaryActive, 1)} · ${plural('en', en.staff.summaryInvited, 0)}`,
+    ),
+  ).toBeVisible();
   await joiner.context().close();
 });
 

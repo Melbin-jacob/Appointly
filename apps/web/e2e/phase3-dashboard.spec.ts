@@ -1,6 +1,6 @@
 import type { Database } from '@appointly/db';
 import { localDayRange, zonedParts } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { en, format, plural } from '@appointly/shared/copy';
 import { expect, test } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 
@@ -99,7 +99,7 @@ test('the dashboard shows today’s figures, the lists and the risk badge', asyn
   // Upcoming: today's pending one and Riley, flagged after two no-shows.
   await expect(panel.getByRole('listitem')).toHaveCount(2);
   await expect(panel.getByText('Riley Risk')).toBeVisible();
-  await expect(panel.getByText(format(en.dashboard.riskBadge, { n: 2 }))).toBeVisible();
+  await expect(panel.getByText(plural('en', en.dashboard.riskBadge, 2))).toBeVisible();
 
   await page.keyboard.press('ArrowRight');
   await expect(pendingTab).toHaveAttribute('aria-selected', 'true');

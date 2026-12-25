@@ -4,6 +4,7 @@ export * from './constants';
 export * from './copy';
 export * from './endpoints';
 export * from './errors';
+export * from './i18n';
 export * from './openapi';
 export * from './pricing';
 export * from './query-keys';

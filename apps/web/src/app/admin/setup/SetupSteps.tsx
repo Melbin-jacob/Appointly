@@ -1,11 +1,13 @@
 'use client';
 
-import { en, format } from '@appointly/shared/copy';
+import { type Copy, format } from '@appointly/shared/copy';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-export const SETUP_STEPS: { key: keyof typeof en.setup.steps; href: Route }[] = [
+import { useCopy } from '@/lib/i18n/client';
+
+export const SETUP_STEPS: { key: keyof Copy['setup']['steps']; href: Route }[] = [
   { key: 'hours', href: '/admin/setup/hours' },
   { key: 'services', href: '/admin/setup/services' },
   { key: 'team', href: '/admin/setup/team' },
@@ -17,13 +19,14 @@ export const SETUP_STEPS: { key: keyof typeof en.setup.steps; href: Route }[] = 
  * are shown as visited, not "done" — skipping is allowed, and the share step says what is still missing.
  */
 export function SetupSteps() {
+  const t = useCopy();
   const pathname = usePathname();
   const current = SETUP_STEPS.findIndex((s) => pathname.startsWith(s.href));
   return (
-    <nav aria-label={en.setup.stepsLabel} className="mb-6">
+    <nav aria-label={t.setup.stepsLabel} className="mb-6">
       {current >= 0 ? (
         <p className="text-ink-3 mb-2 text-sm">
-          {format(en.setup.stepOf, { n: current + 1, total: SETUP_STEPS.length })}
+          {format(t.setup.stepOf, { n: current + 1, total: SETUP_STEPS.length })}
         </p>
       ) : null}
       <ol className="flex flex-wrap gap-2">
@@ -48,7 +51,7 @@ export function SetupSteps() {
                 >
                   {i + 1}
                 </span>
-                {en.setup.steps[s.key]}
+                {t.setup.steps[s.key]}
               </Link>
             </li>
           );

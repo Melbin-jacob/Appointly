@@ -299,6 +299,9 @@ export const legalCopy = {
   contents: 'On this page',
   questions: 'Questions: {email}',
   nav: { terms: 'Terms', privacy: 'Privacy', cancellation: 'Cancellation and refunds' },
+  // Shown in other languages: the documents stay in English until the legal review (D-19).
+  englishOnly:
+    'This document is available in English only for now. Translations will follow after legal review.',
   agreeSignup: 'By creating an account you agree to the {terms} and the {privacy}.',
   termsLink: 'Terms of Service',
   privacyLink: 'Privacy Policy',

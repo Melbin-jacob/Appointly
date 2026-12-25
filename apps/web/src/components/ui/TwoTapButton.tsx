@@ -1,7 +1,8 @@
 'use client';
 
-import { en } from '@appointly/shared/copy';
 import { useEffect, useState } from 'react';
+
+import { useCopy } from '@/lib/i18n/client';
 
 import { Button } from './button';
 
@@ -19,14 +20,15 @@ export function TwoTapButton({
   disabled: boolean;
   onConfirm: () => void;
 }) {
+  const t = useCopy();
   const [armed, setArmed] = useState(false);
   useEffect(() => {
     if (!armed) return;
-    const t = window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
       setArmed(false);
     }, ARM_MS);
     return () => {
-      window.clearTimeout(t);
+      window.clearTimeout(timer);
     };
   }, [armed]);
   return (
@@ -42,7 +44,7 @@ export function TwoTapButton({
         } else setArmed(true);
       }}
     >
-      <span aria-live="polite">{armed ? en.common.tapAgain : label}</span>
+      <span aria-live="polite">{armed ? t.common.tapAgain : label}</span>
     </Button>
   );
 }

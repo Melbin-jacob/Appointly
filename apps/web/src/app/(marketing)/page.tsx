@@ -1,19 +1,23 @@
 import { formatPrice, PRICING } from '@appointly/shared';
-import { en } from '@appointly/shared/copy';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { getServerCopy } from '@/lib/i18n/server';
 import { primaryLink, secondaryLink, site } from '@/lib/site';
 
-const l = en.marketing.landing;
-
-export const metadata: Metadata = {
-  title: { absolute: site('{product} — ' + l.metaTitle) },
-  description: site(l.metaDescription),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getServerCopy();
+  const l = t.marketing.landing;
+  return {
+    title: { absolute: site('{product} — ' + l.metaTitle, t.locale) },
+    description: site(l.metaDescription, t.locale),
+  };
+}
 
 /** Marketing landing page (static). */
-export default function Landing() {
+export default async function Landing() {
+  const t = await getServerCopy();
+  const l = t.marketing.landing;
   return (
     <>
       <section className="mx-auto flex max-w-5xl flex-col gap-6 px-4 pt-14 pb-12 sm:pt-20">
@@ -21,13 +25,13 @@ export default function Landing() {
         <p className="text-ink-2 max-w-2xl text-lg">{l.heroBody}</p>
         <div className="flex flex-wrap gap-3">
           <Link href="/signup" className={primaryLink}>
-            {en.marketing.nav.startTrial}
+            {t.marketing.nav.startTrial}
           </Link>
           <Link href="/pricing" className={secondaryLink}>
             {l.seePricing}
           </Link>
         </div>
-        <p className="text-ink-3 text-sm">{site(l.trialNote)}</p>
+        <p className="text-ink-3 text-sm">{site(l.trialNote, t.locale)}</p>
       </section>
 
       <section aria-labelledby="features" className="bg-card border-border border-y">
@@ -90,9 +94,9 @@ export default function Landing() {
             {l.pricingTitle}
           </h2>
           <p className="text-lg">
-            {site(l.pricingBody, {
-              business: formatPrice(PRICING.businessMonthly),
-              staff: formatPrice(PRICING.staffMonthly),
+            {site(l.pricingBody, t.locale, {
+              business: formatPrice(PRICING.businessMonthly, t.locale),
+              staff: formatPrice(PRICING.staffMonthly, t.locale),
             })}
           </p>
           <div>
@@ -105,11 +109,11 @@ export default function Landing() {
 
       <section aria-labelledby="cta" className="mx-auto max-w-5xl px-4 pt-12 text-center">
         <h2 id="cta" className="text-3xl">
-          {site(l.ctaTitle)}
+          {site(l.ctaTitle, t.locale)}
         </h2>
         <p className="text-ink-2 mx-auto mt-2 max-w-xl">{l.ctaBody}</p>
         <Link href="/signup" className={`${primaryLink} mt-6`}>
-          {en.marketing.nav.startTrial}
+          {t.marketing.nav.startTrial}
         </Link>
       </section>
     </>

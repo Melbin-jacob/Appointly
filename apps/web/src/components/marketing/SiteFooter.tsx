@@ -1,13 +1,15 @@
 import { BRAND } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format } from '@appointly/shared/copy';
 import Link from 'next/link';
 
+import { LanguagePicker } from '@/components/ui/LanguagePicker';
+import { getServerCopy } from '@/lib/i18n/server';
 import { site } from '@/lib/site';
 
-const f = en.marketing.footer;
-
 /** Marketing / legal footer: product and legal links, contacts, company. */
-export function SiteFooter() {
+export async function SiteFooter() {
+  const t = await getServerCopy();
+  const f = t.marketing.footer;
   const heading = 'text-ink mb-2 font-semibold';
   const link = 'text-ink-2 hover:text-ink inline-block py-1 underline-offset-2 hover:underline';
   return (
@@ -20,17 +22,17 @@ export function SiteFooter() {
           <ul>
             <li>
               <Link href="/pricing" className={link}>
-                {en.marketing.nav.pricing}
+                {t.marketing.nav.pricing}
               </Link>
             </li>
             <li>
               <Link href="/signup" className={link}>
-                {en.marketing.nav.startTrial}
+                {t.marketing.nav.startTrial}
               </Link>
             </li>
             <li>
               <Link href="/login" className={link}>
-                {en.marketing.nav.signIn}
+                {t.marketing.nav.signIn}
               </Link>
             </li>
           </ul>
@@ -42,17 +44,17 @@ export function SiteFooter() {
           <ul>
             <li>
               <Link href="/legal/terms" className={link}>
-                {en.legal.pages.terms.title}
+                {t.legal.pages.terms.title}
               </Link>
             </li>
             <li>
               <Link href="/legal/privacy" className={link}>
-                {en.legal.pages.privacy.title}
+                {t.legal.pages.privacy.title}
               </Link>
             </li>
             <li>
               <Link href="/legal/cancellation" className={link}>
-                {en.legal.pages.cancellation.title}
+                {t.legal.pages.cancellation.title}
               </Link>
             </li>
           </ul>
@@ -71,8 +73,11 @@ export function SiteFooter() {
               {BRAND.emails.privacy}
             </a>
           </p>
-          <p className="mt-4">{site(f.copyright, { year: new Date().getFullYear() })}</p>
+          <p className="mt-4">{site(f.copyright, t.locale, { year: new Date().getFullYear() })}</p>
           <p>{f.madeIn}</p>
+          <div className="mt-4">
+            <LanguagePicker />
+          </div>
         </div>
       </div>
     </footer>

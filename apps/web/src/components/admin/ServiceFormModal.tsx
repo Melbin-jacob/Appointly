@@ -9,7 +9,7 @@ import {
   type Staff,
   toServiceInput,
 } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useRef } from 'react';
@@ -21,6 +21,8 @@ import { SelectField } from '@/components/ui/SelectField';
 import { TextField } from '@/components/ui/text-field';
 import { TextAreaField } from '@/components/ui/TextAreaField';
 import { api } from '@/lib/api-client';
+import { useCopy } from '@/lib/i18n/client';
+import { localized } from '@/lib/i18n/resolver';
 
 const DURATIONS = [15, 30, 45, 60, 75, 90, 120, 150, 180, 240];
 const BUFFERS = [0, 5, 10, 15, 30];
@@ -44,6 +46,7 @@ interface Props {
 
 /** Add / edit a service (PRD §2.1 Services): name, icon, category, duration, clean-up, price, who can do it. */
 export function ServiceFormModal({ businessId, team, service, onClose, onSaved }: Props) {
+  const t = useCopy();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = dialog.current;
@@ -55,7 +58,7 @@ export function ServiceFormModal({ businessId, team, service, onClose, onSaved }
   const staffErrorId = useId();
 
   const form = useForm<ServiceFormValues, unknown, ServiceFormOutput>({
-    resolver: zodResolver(serviceFormSchema),
+    resolver: localized(zodResolver(serviceFormSchema), t),
     defaultValues: {
       name: service?.name ?? '',
       description: service?.description ?? '',
@@ -94,12 +97,12 @@ export function ServiceFormModal({ businessId, team, service, onClose, onSaved }
     >
       <div className="border-border flex items-center gap-3 border-b p-4">
         <h2 id={titleId} className="min-w-0 flex-1 text-2xl [overflow-wrap:anywhere]">
-          {service ? format(en.services.form.editTitle, { name: service.name }) : en.services.form.addTitle}
+          {service ? format(t.services.form.editTitle, { name: service.name }) : t.services.form.addTitle}
         </h2>
         <button
           type="button"
           onClick={close}
-          aria-label={en.services.form.close}
+          aria-label={t.services.form.close}
           className="rounded-control flex size-11 shrink-0 items-center justify-center text-xl hover:bg-black/5"
         >
           <span aria-hidden="true">✕</span>
@@ -116,53 +119,53 @@ export function ServiceFormModal({ businessId, team, service, onClose, onSaved }
       >
         <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
           <TextField
-            label={en.services.form.name}
-            placeholder={en.services.form.namePlaceholder}
+            label={t.services.form.name}
+            placeholder={t.services.form.namePlaceholder}
             error={errors.name?.message}
             {...form.register('name')}
           />
           <TextField
-            label={en.services.form.icon}
-            hint={en.services.form.iconHint}
+            label={t.services.form.icon}
+            hint={t.services.form.iconHint}
             error={errors.icon?.message}
             {...form.register('icon')}
           />
         </div>
         <TextField
-          label={en.services.form.category}
-          placeholder={en.services.form.categoryPlaceholder}
+          label={t.services.form.category}
+          placeholder={t.services.form.categoryPlaceholder}
           error={errors.category?.message}
           {...form.register('category')}
         />
         <div className="grid gap-3 sm:grid-cols-3">
           <SelectField
-            label={en.services.form.duration}
+            label={t.services.form.duration}
             options={withCurrent(DURATIONS, service?.durationMins).map((n) => ({
               value: n,
-              label: format(en.services.form.durationOption, { n }),
+              label: format(t.services.form.durationOption, { n }),
             }))}
             error={errors.durationMins?.message}
             {...form.register('durationMins', { valueAsNumber: true })}
           />
           <SelectField
-            label={en.services.form.buffer}
+            label={t.services.form.buffer}
             options={withCurrent(BUFFERS, service?.bufferMins).map((n) => ({
               value: n,
-              label: n === 0 ? en.services.form.bufferNone : format(en.services.form.bufferOption, { n }),
+              label: n === 0 ? t.services.form.bufferNone : format(t.services.form.bufferOption, { n }),
             }))}
             error={errors.bufferMins?.message}
             {...form.register('bufferMins', { valueAsNumber: true })}
           />
           <TextField
-            label={en.services.form.price}
+            label={t.services.form.price}
             inputMode="decimal"
-            hint={en.services.form.priceHint}
+            hint={t.services.form.priceHint}
             error={errors.price?.message}
             {...form.register('price')}
           />
         </div>
         <TextAreaField
-          label={en.services.form.description}
+          label={t.services.form.description}
           error={errors.description?.message}
           {...form.register('description')}
         />
@@ -171,7 +174,7 @@ export function ServiceFormModal({ businessId, team, service, onClose, onSaved }
           className="flex flex-col gap-2"
           aria-describedby={errors.staffIds ? staffErrorId : undefined}
         >
-          <legend className="text-ink-2 mb-1 font-medium">{en.services.form.staffLegend}</legend>
+          <legend className="text-ink-2 mb-1 font-medium">{t.services.form.staffLegend}</legend>
           {(['any', 'selected'] as const).map((mode) => (
             <label key={mode} className="flex min-h-11 items-center gap-3">
               <input
@@ -180,12 +183,12 @@ export function ServiceFormModal({ businessId, team, service, onClose, onSaved }
                 className="size-5 accent-current"
                 {...form.register('staffMode')}
               />
-              {mode === 'any' ? en.services.form.staffAny : en.services.form.staffSelected}
+              {mode === 'any' ? t.services.form.staffAny : t.services.form.staffSelected}
             </label>
           ))}
           {staffMode === 'selected' ? (
             team.length === 0 ? (
-              <p className="text-ink-3 ps-8 text-sm">{en.services.form.noTeam}</p>
+              <p className="text-ink-3 ps-8 text-sm">{t.services.form.noTeam}</p>
             ) : (
               <div className="flex flex-col ps-8">
                 {team.map((s) => (
@@ -207,10 +210,10 @@ export function ServiceFormModal({ businessId, team, service, onClose, onSaved }
         <ApiErrorNotice error={save.error} />
         <div className="flex flex-wrap justify-end gap-2">
           <Button type="button" variant="ghost" onClick={close}>
-            {en.services.form.cancel}
+            {t.services.form.cancel}
           </Button>
           <Button type="submit" disabled={save.isPending}>
-            {save.isPending ? en.common.loading : en.services.form.save}
+            {save.isPending ? t.common.loading : t.services.form.save}
           </Button>
         </div>
       </form>

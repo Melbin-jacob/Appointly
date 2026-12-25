@@ -1,6 +1,9 @@
 import type { Appointment } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format, plural } from '@appointly/shared/copy';
 import type { ReactNode } from 'react';
+
+import { useCopy } from '@/lib/i18n/client';
+import { dateFmt } from '@/lib/i18n/intl';
 
 import { StatusPill } from './StatusPill';
 
@@ -33,10 +36,11 @@ export function AppointmentRow({
   /** Staff portal: every booking is the viewer's own, so the staff chip adds nothing. */
   hideStaff?: boolean;
 }) {
+  const t = useCopy();
   const start = new Date(appt.start);
   const minutes = Math.round((Date.parse(appt.end) - start.getTime()) / 60_000);
-  const time = new Intl.DateTimeFormat('en-CA', { timeStyle: 'short', timeZone }).format(start);
-  const day = new Intl.DateTimeFormat('en-CA', {
+  const time = dateFmt(t.locale, { timeStyle: 'short', timeZone }).format(start);
+  const day = dateFmt(t.locale, {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -52,7 +56,7 @@ export function AppointmentRow({
         <p className="font-semibold">
           <time dateTime={appt.start}>{time}</time>
         </p>
-        <p className="text-ink-3 text-xs">{format(en.dashboard.duration, { n: minutes })}</p>
+        <p className="text-ink-3 text-xs">{format(t.dashboard.duration, { n: minutes })}</p>
       </div>
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-2 font-semibold [overflow-wrap:anywhere]">
@@ -61,7 +65,7 @@ export function AppointmentRow({
               type="button"
               onClick={onOpen}
               aria-haspopup="dialog"
-              aria-label={format(en.appointments.openDetails, { client: appt.client.name })}
+              aria-label={format(t.appointments.openDetails, { client: appt.client.name })}
               className="text-start underline-offset-4 hover:underline"
             >
               {appt.client.name}
@@ -71,12 +75,12 @@ export function AppointmentRow({
           )}
           {badge === 'red' ? (
             <span className="bg-rose-bg text-rose rounded-control px-1.5 text-xs font-semibold">
-              ⚠ {format(en.dashboard.riskBadge, { n: noShows })}
+              ⚠ {plural(t.locale, t.dashboard.riskBadge, noShows)}
             </span>
           ) : null}
         </p>
         <p className="text-ink-2 text-sm [overflow-wrap:anywhere]">
-          {lookups.serviceName(appt.serviceId) ?? en.dashboard.unknownService}
+          {lookups.serviceName(appt.serviceId) ?? t.dashboard.unknownService}
         </p>
       </div>
       {hideStaff ? null : (
@@ -86,7 +90,7 @@ export function AppointmentRow({
             className="size-2.5 shrink-0 rounded-full"
             style={{ backgroundColor: staff?.color ?? 'var(--gold)' }}
           />
-          <span className="[overflow-wrap:anywhere]">{staff?.name ?? en.dashboard.unknownStaff}</span>
+          <span className="[overflow-wrap:anywhere]">{staff?.name ?? t.dashboard.unknownStaff}</span>
         </span>
       )}
       <StatusPill status={appt.status} />

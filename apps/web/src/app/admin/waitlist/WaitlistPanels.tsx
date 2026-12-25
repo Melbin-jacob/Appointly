@@ -1,7 +1,8 @@
 'use client';
 
+import type { Locale } from '@appointly/shared';
 import { queryKeys, type WaitlistEntry, type WaitlistQuery, type WaitlistStatus } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format } from '@appointly/shared/copy';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -10,13 +11,16 @@ import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
 import { Button } from '@/components/ui/button';
 import { TwoTapButton } from '@/components/ui/TwoTapButton';
 import { api } from '@/lib/api-client';
+import { useCopy } from '@/lib/i18n/client';
+import { dateFmt } from '@/lib/i18n/intl';
 import { wantedDates } from '@/lib/waitlist';
 
 type View = WaitlistQuery['view'];
 
-const joinedFmt = new Intl.DateTimeFormat('en-CA', { dateStyle: 'medium' });
+const joinedFmt = (locale: Locale) => dateFmt(locale, { dateStyle: 'medium' });
 
 export function WaitlistPanels() {
+  const t = useCopy();
   const { businessId } = useActiveBusiness();
   const [view, setView] = useState<View>('open');
   const [status, setStatus] = useState('');
@@ -30,9 +34,9 @@ export function WaitlistPanels() {
       api.call('waitlist.update', { params: { id: a.entry.id }, body: { status: a.status }, businessId }),
     onSuccess: async (r) => {
       setStatus(
-        format(en.waitlist.saved, {
+        format(t.waitlist.saved, {
           name: r.entry.customer.name,
-          status: en.waitlist.status[r.entry.status],
+          status: t.waitlist.status[r.entry.status],
         }),
       );
       await qc.invalidateQueries({ queryKey: queryKeys.waitlist(businessId) });
@@ -46,7 +50,7 @@ export function WaitlistPanels() {
   const items = list.data?.items ?? [];
   return (
     <div className="flex flex-col gap-4">
-      <div role="group" aria-label={en.waitlist.viewsLabel} className="flex gap-2">
+      <div role="group" aria-label={t.waitlist.viewsLabel} className="flex gap-2">
         {(['open', 'closed'] as const).map((v) => (
           <Button
             key={v}
@@ -58,7 +62,7 @@ export function WaitlistPanels() {
               setStatus('');
             }}
           >
-            {en.waitlist[v]}
+            {t.waitlist[v]}
           </Button>
         ))}
       </div>
@@ -67,11 +71,11 @@ export function WaitlistPanels() {
       </p>
       <ApiErrorNotice error={list.error ?? update.error} retry={Boolean(list.error)} />
       {list.isPending ? (
-        <p className="text-ink-3">{en.common.loading}</p>
+        <p className="text-ink-3">{t.common.loading}</p>
       ) : items.length === 0 ? (
-        <p className="text-ink-2">{view === 'open' ? en.waitlist.empty : en.waitlist.emptyClosed}</p>
+        <p className="text-ink-2">{view === 'open' ? t.waitlist.empty : t.waitlist.emptyClosed}</p>
       ) : (
-        <ul aria-label={en.waitlist.listLabel} className="flex flex-col gap-3">
+        <ul aria-label={t.waitlist.listLabel} className="flex flex-col gap-3">
           {items.map((e) => (
             <li
               key={e.id}
@@ -81,17 +85,17 @@ export function WaitlistPanels() {
                 <p className="flex flex-wrap items-center gap-2 font-semibold">
                   {e.customer.name}
                   <span className="rounded-control bg-paper border-border border px-2 py-0.5 text-xs">
-                    {en.waitlist.status[e.status]}
+                    {t.waitlist.status[e.status]}
                   </span>
                 </p>
                 <p className="text-ink-2 text-sm">
-                  {format(en.waitlist.wants, {
-                    service: e.serviceName ?? en.waitlist.anyService,
-                    staff: e.staffName ?? en.waitlist.anyone,
+                  {format(t.waitlist.wants, {
+                    service: e.serviceName ?? t.waitlist.anyService,
+                    staff: e.staffName ?? t.waitlist.anyone,
                   })}
                 </p>
                 <p className="text-sm">
-                  {wantedDates(e)}
+                  {wantedDates(e, t)}
                   {e.preferredTime ? ` · ${e.preferredTime}` : ''}
                 </p>
                 <p className="flex flex-wrap gap-x-3 text-sm">
@@ -110,7 +114,7 @@ export function WaitlistPanels() {
                   ) : null}
                 </p>
                 <p className="text-ink-3 text-xs">
-                  {format(en.waitlist.joined, { date: joinedFmt.format(new Date(e.createdAt)) })}
+                  {format(t.waitlist.joined, { date: joinedFmt(t.locale).format(new Date(e.createdAt)) })}
                 </p>
               </div>
               <div className="flex shrink-0 flex-wrap gap-2">
@@ -121,35 +125,35 @@ export function WaitlistPanels() {
                         type="button"
                         variant="ghost"
                         disabled={update.isPending}
-                        aria-label={format(en.waitlist.actionLabel, {
-                          action: en.waitlist.contacted,
+                        aria-label={format(t.waitlist.actionLabel, {
+                          action: t.waitlist.contacted,
                           name: e.customer.name,
                         })}
                         onClick={() => {
                           set(e, 'notified');
                         }}
                       >
-                        {en.waitlist.contacted}
+                        {t.waitlist.contacted}
                       </Button>
                     ) : null}
                     <Button
                       type="button"
                       variant="ghost"
                       disabled={update.isPending}
-                      aria-label={format(en.waitlist.actionLabel, {
-                        action: en.waitlist.booked,
+                      aria-label={format(t.waitlist.actionLabel, {
+                        action: t.waitlist.booked,
                         name: e.customer.name,
                       })}
                       onClick={() => {
                         set(e, 'booked');
                       }}
                     >
-                      {en.waitlist.booked}
+                      {t.waitlist.booked}
                     </Button>
                     <TwoTapButton
-                      label={en.waitlist.remove}
-                      ariaLabel={format(en.waitlist.actionLabel, {
-                        action: en.waitlist.remove,
+                      label={t.waitlist.remove}
+                      ariaLabel={format(t.waitlist.actionLabel, {
+                        action: t.waitlist.remove,
                         name: e.customer.name,
                       })}
                       disabled={update.isPending}
@@ -163,15 +167,15 @@ export function WaitlistPanels() {
                     type="button"
                     variant="ghost"
                     disabled={update.isPending}
-                    aria-label={format(en.waitlist.actionLabel, {
-                      action: en.waitlist.restore,
+                    aria-label={format(t.waitlist.actionLabel, {
+                      action: t.waitlist.restore,
                       name: e.customer.name,
                     })}
                     onClick={() => {
                       set(e, 'waiting');
                     }}
                   >
-                    {en.waitlist.restore}
+                    {t.waitlist.restore}
                   </Button>
                 )}
               </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { queryKeys } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format, plural } from '@appointly/shared/copy';
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useDeferredValue, useState } from 'react';
@@ -12,6 +12,7 @@ import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { api } from '@/lib/api-client';
+import { useCopy } from '@/lib/i18n/client';
 
 const PAGE_SIZE = 25;
 
@@ -27,6 +28,7 @@ function downloadText(text: string, filename: string, type: string) {
 
 /** Clients by name: search (name, email or phone), reliability badge, tags, blocked; CSV export (owner). */
 export function ClientsPanels() {
+  const t = useCopy();
   const { businessId, role } = useActiveBusiness();
   const [q, setQ] = useState('');
   const term = useDeferredValue(q.trim());
@@ -58,8 +60,8 @@ export function ClientsPanels() {
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-0 flex-1 sm:max-w-sm">
           <TextField
-            label={en.clients.search}
-            hint={en.clients.searchHint}
+            label={t.clients.search}
+            hint={t.clients.searchHint}
             type="search"
             autoComplete="off"
             value={q}
@@ -77,14 +79,14 @@ export function ClientsPanels() {
               exportCsv.mutate();
             }}
           >
-            {en.clients.export}
+            {t.clients.export}
           </Button>
         ) : null}
       </div>
       <ApiErrorNotice error={exportCsv.error} />
 
       <section
-        aria-label={en.clients.title}
+        aria-label={t.clients.title}
         aria-busy={list.isFetching}
         className="rounded-card border-border bg-card shadow-card border"
       >
@@ -93,10 +95,10 @@ export function ClientsPanels() {
             <ApiErrorNotice error={list.error} retry />
           </div>
         ) : list.isPending ? (
-          <p className="text-ink-3 p-4">{en.common.loading}</p>
+          <p className="text-ink-3 p-4">{t.common.loading}</p>
         ) : items.length === 0 ? (
           <p className="text-ink-3 p-4">
-            {term ? format(en.clients.noMatches, { q: term }) : en.clients.empty}
+            {term ? format(t.clients.noMatches, { q: term }) : t.clients.empty}
           </p>
         ) : (
           <>
@@ -115,7 +117,7 @@ export function ClientsPanels() {
                           <ReliabilityBadge reliability={c.reliability} />
                           {c.isBlocked ? (
                             <span className="bg-ink text-paper rounded-control px-1.5 text-xs font-semibold">
-                              {en.clients.blocked}
+                              {t.clients.blocked}
                             </span>
                           ) : null}
                         </span>
@@ -125,17 +127,15 @@ export function ClientsPanels() {
                       </span>
                       {c.tags.length ? (
                         <span className="flex flex-wrap gap-1">
-                          {c.tags.map((t) => (
-                            <span key={t} className="bg-gold-lt text-ink-2 rounded-full px-2 text-xs">
-                              {t}
+                          {c.tags.map((tag) => (
+                            <span key={tag} className="bg-gold-lt text-ink-2 rounded-full px-2 text-xs">
+                              {tag}
                             </span>
                           ))}
                         </span>
                       ) : null}
                       <span className="text-ink-3 text-sm whitespace-nowrap">
-                        {c.reliability.total === 1
-                          ? en.clients.visitsOne
-                          : format(en.clients.visits, { n: c.reliability.total })}
+                        {plural(t.locale, t.clients.visits, c.reliability.total)}
                       </span>
                     </Link>
                   </li>
@@ -150,7 +150,7 @@ export function ClientsPanels() {
                   disabled={list.isFetchingNextPage}
                   onClick={() => void list.fetchNextPage()}
                 >
-                  {list.isFetchingNextPage ? en.common.loading : en.clients.loadMore}
+                  {list.isFetchingNextPage ? t.common.loading : t.clients.loadMore}
                 </Button>
               </div>
             ) : null}

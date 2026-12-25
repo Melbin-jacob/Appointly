@@ -1,9 +1,10 @@
 'use client';
 
 import type { StaffDayHours } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format } from '@appointly/shared/copy';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 
+import { useCopy } from '@/lib/i18n/client';
 import { minToTimeInput, timeInputToMin } from '@/lib/time-input';
 
 /** Any form with a `weekdays` array of staff day hours (portal Hours tab, join screen). */
@@ -16,12 +17,13 @@ export interface WeekdaysShape {
  * `FormProvider` whose values include `weekdays` sorted Monday first.
  */
 export function WeekdayHoursFields() {
+  const t = useCopy();
   const { control, register, formState } = useFormContext<WeekdaysShape>();
   const days = useWatch({ control, name: 'weekdays' });
   return (
     <ul className="flex flex-col gap-2">
       {days.map((d, i) => {
-        const dayName = en.weekdayNames[d.weekday] ?? '';
+        const dayName = t.weekdayNames[d.weekday] ?? '';
         const err = formState.errors.weekdays?.[i];
         const msg = err?.message ?? err?.endMin?.message ?? err?.startMin?.message;
         return (
@@ -33,7 +35,7 @@ export function WeekdayHoursFields() {
               <input
                 type="checkbox"
                 className="accent-gold size-5"
-                aria-label={format(en.portal.hours.workOn, { day: dayName })}
+                aria-label={format(t.portal.hours.workOn, { day: dayName })}
                 {...register(`weekdays.${i}.isWorking`)}
               />
               <span>{dayName}</span>
@@ -49,7 +51,7 @@ export function WeekdayHoursFields() {
                       <input
                         type="time"
                         step={300}
-                        aria-label={`${dayName} ${field === 'startMin' ? en.portal.hours.starts : en.portal.hours.ends}`}
+                        aria-label={`${dayName} ${field === 'startMin' ? t.portal.hours.starts : t.portal.hours.ends}`}
                         value={Number.isNaN(f.value) ? '' : minToTimeInput(f.value)}
                         onChange={(e) => {
                           f.onChange(timeInputToMin(e.target.value));
@@ -63,7 +65,7 @@ export function WeekdayHoursFields() {
                 ))}
               </div>
             ) : (
-              <span className="text-ink-3">{en.portal.hours.off}</span>
+              <span className="text-ink-3">{t.portal.hours.off}</span>
             )}
             {msg ? (
               <p role="alert" className="text-rose w-full text-sm">

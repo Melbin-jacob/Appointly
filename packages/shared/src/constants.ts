@@ -27,7 +27,3 @@ export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number];
 
 export const MEMBER_ROLES = ['owner', 'staff'] as const;
 export type MemberRole = (typeof MEMBER_ROLES)[number];
-
-export const SUPPORTED_LOCALES = ['en', 'es', 'fr', 'ar', 'pt', 'hi', 'zh', 'ta', 'pl'] as const;
-export type Locale = (typeof SUPPORTED_LOCALES)[number];
-export const RTL_LOCALES: readonly Locale[] = ['ar'];

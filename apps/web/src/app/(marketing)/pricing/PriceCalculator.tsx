@@ -1,13 +1,15 @@
 'use client';
 
 import { formatPrice, monthlyPrice, PRICING } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format } from '@appointly/shared/copy';
 import { useId, useState } from 'react';
 
-const p = en.marketing.pricing;
+import { useCopy } from '@/lib/i18n/client';
 
 /** Team-size calculator: pure arithmetic in the browser, nothing is sent anywhere. */
 export function PriceCalculator() {
+  const t = useCopy();
+  const p = t.marketing.pricing;
   const [staff, setStaff] = useState(1);
   const id = useId();
   const set = (n: number) => {
@@ -66,12 +68,12 @@ export function PriceCalculator() {
       </div>
       <p aria-live="polite" className="mt-4">
         <span className="font-heading block text-3xl font-bold">
-          {format(p.calculatorResult, { price: formatPrice(monthlyPrice(staff)) })}
+          {format(p.calculatorResult, { price: formatPrice(monthlyPrice(staff), t.locale) })}
         </span>
         <span className="text-ink-2 text-sm">
           {format(p.calculatorBreakdown, {
-            business: formatPrice(PRICING.businessMonthly),
-            staff: formatPrice(PRICING.staffMonthly),
+            business: formatPrice(PRICING.businessMonthly, t.locale),
+            staff: formatPrice(PRICING.staffMonthly, t.locale),
             n: staff,
           })}
         </span>

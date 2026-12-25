@@ -1,13 +1,15 @@
 'use client';
 
 import type { Appointment } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format, plural } from '@appointly/shared/copy';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { TextField } from '@/components/ui/text-field';
 import { canCancel, pendingRouting, showUpAction } from '@/lib/appointments';
+import { useCopy } from '@/lib/i18n/client';
+import { dateFmt } from '@/lib/i18n/intl';
 import { useAppointmentActions } from '@/lib/use-appointment-actions';
 
 import { ApiErrorNotice } from './ApiErrorNotice';
@@ -52,6 +54,7 @@ export function AppointmentDrawer({
   businessId: string;
   onClose: () => void;
 }) {
+  const t = useCopy();
   const dialog = useRef<HTMLDialogElement>(null);
   const [appt, setAppt] = useState(initial);
   const [now] = useState(() => Date.now());
@@ -67,12 +70,12 @@ export function AppointmentDrawer({
     const client = next.client.name;
     setDone(
       next.status === 'accepted'
-        ? format(en.appointments.accepted, { client })
+        ? format(t.appointments.accepted, { client })
         : next.status === 'declined'
-          ? format(en.appointments.declined, { client })
+          ? format(t.appointments.declined, { client })
           : next.status === 'cancelled'
-            ? format(en.appointments.cancel.done, { client })
-            : en.appointments.showUp.saved,
+            ? format(t.appointments.cancel.done, { client })
+            : t.appointments.showUp.saved,
     );
   });
 
@@ -81,10 +84,10 @@ export function AppointmentDrawer({
     if (d && !d.open) d.showModal();
   }, []);
 
-  const dateTime = new Intl.DateTimeFormat('en-CA', { dateStyle: 'full', timeStyle: 'short', timeZone });
+  const dateTime = dateFmt(t.locale, { dateStyle: 'full', timeStyle: 'short', timeZone });
   const minutes = Math.round((Date.parse(appt.end) - Date.parse(appt.start)) / 60_000);
   const st = staff(appt.staffId);
-  const staffName = st?.name ?? en.dashboard.unknownStaff;
+  const staffName = st?.name ?? t.dashboard.unknownStaff;
   const { reliability: rel } = appt.client;
   const client = appt.client.name;
   const showUp = showUpAction(appt, now);
@@ -111,7 +114,7 @@ export function AppointmentDrawer({
               <StatusPill status={appt.status} />
               {rel.badge === 'red' ? (
                 <span className="bg-rose-bg text-rose rounded-control px-1.5 text-xs font-semibold">
-                  ⚠ {format(en.dashboard.riskBadge, { n: rel.noShows })}
+                  ⚠ {plural(t.locale, t.dashboard.riskBadge, rel.noShows)}
                 </span>
               ) : null}
             </div>
@@ -119,7 +122,7 @@ export function AppointmentDrawer({
           <button
             type="button"
             onClick={() => dialog.current?.close()}
-            aria-label={en.appointments.drawer.close}
+            aria-label={t.appointments.drawer.close}
             className="rounded-control flex size-11 shrink-0 items-center justify-center text-xl hover:bg-black/5"
           >
             <span aria-hidden="true">✕</span>
@@ -130,30 +133,30 @@ export function AppointmentDrawer({
           {done ? <Notice tone="success">{done}</Notice> : null}
 
           <dl className="grid gap-3">
-            <Field label={en.appointments.drawer.when}>
+            <Field label={t.appointments.drawer.when}>
               <time dateTime={appt.start}>{dateTime.format(new Date(appt.start))}</time>
-              <span className="text-ink-3"> · {format(en.dashboard.duration, { n: minutes })}</span>
+              <span className="text-ink-3"> · {format(t.dashboard.duration, { n: minutes })}</span>
             </Field>
-            <Field label={en.appointments.drawer.service}>
-              {lookups.serviceName(appt.serviceId) ?? en.dashboard.unknownService}
+            <Field label={t.appointments.drawer.service}>
+              {lookups.serviceName(appt.serviceId) ?? t.dashboard.unknownService}
             </Field>
-            <Field label={en.appointments.drawer.staff}>{staffName}</Field>
+            <Field label={t.appointments.drawer.staff}>{staffName}</Field>
           </dl>
 
           <section aria-labelledby="appt-client" className="flex flex-col gap-2">
             <h3 id="appt-client" className="text-lg">
-              {en.appointments.drawer.client}
+              {t.appointments.drawer.client}
             </h3>
             <dl className="grid gap-3">
               {appt.client.phone ? (
-                <Field label={en.appointments.drawer.phone}>
+                <Field label={t.appointments.drawer.phone}>
                   <a className="underline underline-offset-4" href={`tel:${appt.client.phone}`}>
                     {appt.client.phone}
                   </a>
                 </Field>
               ) : null}
               {appt.client.email ? (
-                <Field label={en.appointments.drawer.email}>
+                <Field label={t.appointments.drawer.email}>
                   <a className="underline underline-offset-4" href={`mailto:${appt.client.email}`}>
                     {appt.client.email}
                   </a>
@@ -161,14 +164,14 @@ export function AppointmentDrawer({
               ) : null}
             </dl>
             <p className="text-ink-2 text-sm">
-              {format(en.appointments.drawer.history, {
-                total: rel.total,
-                noShows: rel.noShows,
-                lateCancels: rel.lateCancels,
-              })}
+              {[
+                plural(t.locale, t.clients.visits, rel.total),
+                plural(t.locale, t.clients.noShows, rel.noShows),
+                plural(t.locale, t.clients.lateCancels, rel.lateCancels),
+              ].join(' · ')}
               {rel.lastVisit
-                ? ` · ${format(en.appointments.drawer.lastVisit, {
-                    date: new Intl.DateTimeFormat('en-CA', { dateStyle: 'medium', timeZone }).format(
+                ? ` · ${format(t.appointments.drawer.lastVisit, {
+                    date: dateFmt(t.locale, { dateStyle: 'medium', timeZone }).format(
                       new Date(rel.lastVisit),
                     ),
                   })}`
@@ -176,29 +179,29 @@ export function AppointmentDrawer({
             </p>
             {rel.badge === 'red' ? (
               <p className="text-rose text-sm">
-                {format(en.appointments.drawer.riskHint, { n: rel.noShows })}
+                {plural(t.locale, t.appointments.drawer.riskHint, rel.noShows)}
               </p>
             ) : null}
           </section>
 
           {appt.note || appt.decisionNote || appt.cancelledAt ? (
             <dl className="grid gap-3">
-              {appt.note ? <Field label={en.appointments.drawer.clientNote}>{appt.note}</Field> : null}
+              {appt.note ? <Field label={t.appointments.drawer.clientNote}>{appt.note}</Field> : null}
               {appt.decisionNote ? (
-                <Field label={en.appointments.drawer.decisionNote}>{appt.decisionNote}</Field>
+                <Field label={t.appointments.drawer.decisionNote}>{appt.decisionNote}</Field>
               ) : null}
               {appt.cancelledAt ? (
                 <Field
-                  label={format(en.appointments.drawer.cancelled, {
+                  label={format(t.appointments.drawer.cancelled, {
                     when: dateTime.format(new Date(appt.cancelledAt)),
                   })}
                 >
                   {appt.cancelReason
-                    ? format(en.appointments.drawer.cancelReason, { reason: appt.cancelReason })
+                    ? format(t.appointments.drawer.cancelReason, { reason: appt.cancelReason })
                     : '—'}
                   {appt.lateCancel ? (
                     <span className="bg-rose-bg text-rose rounded-control ms-2 px-1.5 text-xs font-semibold">
-                      {en.appointments.drawer.lateCancel}
+                      {t.appointments.drawer.lateCancel}
                     </span>
                   ) : null}
                 </Field>
@@ -209,17 +212,17 @@ export function AppointmentDrawer({
           {appt.status === 'pending' ? (
             <section aria-labelledby="appt-decide" className="flex flex-col gap-3">
               <h3 id="appt-decide" className="text-lg">
-                {en.appointments.drawer.decisionTitle}
+                {t.appointments.drawer.decisionTitle}
               </h3>
               {appt.holdExpiresAt ? (
                 <p className="text-ink-2 text-sm">
-                  {format(en.appointments.drawer.holdUntil, {
+                  {format(t.appointments.drawer.holdUntil, {
                     when: dateTime.format(new Date(appt.holdExpiresAt)),
                   })}
                 </p>
               ) : null}
               <TextField
-                label={en.appointments.drawer.note}
+                label={t.appointments.drawer.note}
                 value={note}
                 maxLength={500}
                 onChange={(e) => {
@@ -240,8 +243,8 @@ export function AppointmentDrawer({
             <section aria-labelledby="appt-showup" className="flex flex-col gap-3">
               <h3 id="appt-showup" className="text-lg">
                 {showUp === 'ask'
-                  ? format(en.appointments.showUp.ask, { client })
-                  : en.appointments.showUp.correctTitle}
+                  ? format(t.appointments.showUp.ask, { client })
+                  : t.appointments.showUp.correctTitle}
               </h3>
               <div className="flex flex-wrap gap-2">
                 {showUp === 'ask' ? (
@@ -249,23 +252,23 @@ export function AppointmentDrawer({
                     <Button
                       type="button"
                       disabled={showUpBusy}
-                      aria-label={format(en.appointments.showUp.showedLabel, { client })}
+                      aria-label={format(t.appointments.showUp.showedLabel, { client })}
                       onClick={() => {
                         actions.showUp.mutate({ id: appt.id, showed: true });
                       }}
                     >
-                      {en.appointments.showUp.showed}
+                      {t.appointments.showUp.showed}
                     </Button>
                     <Button
                       type="button"
                       variant="ghost"
                       disabled={showUpBusy}
-                      aria-label={format(en.appointments.showUp.noShowLabel, { client })}
+                      aria-label={format(t.appointments.showUp.noShowLabel, { client })}
                       onClick={() => {
                         actions.showUp.mutate({ id: appt.id, showed: false });
                       }}
                     >
-                      {en.appointments.showUp.noShow}
+                      {t.appointments.showUp.noShow}
                     </Button>
                   </>
                 ) : (
@@ -278,8 +281,8 @@ export function AppointmentDrawer({
                     }}
                   >
                     {appt.status === 'no_show'
-                      ? en.appointments.showUp.markDone
-                      : en.appointments.showUp.markNoShow}
+                      ? t.appointments.showUp.markDone
+                      : t.appointments.showUp.markNoShow}
                   </Button>
                 )}
               </div>
@@ -298,12 +301,12 @@ export function AppointmentDrawer({
                 setEditing(true);
               }}
             >
-              {en.bookingForm.edit}
+              {t.bookingForm.edit}
             </Button>
           ) : null}
 
           {canCancel(appt, now) ? (
-            <section aria-label={en.appointments.cancel.open} className="flex flex-col gap-3">
+            <section aria-label={t.appointments.cancel.open} className="flex flex-col gap-3">
               {cancelling ? (
                 <form
                   className="rounded-card border-border flex flex-col gap-3 border p-3"
@@ -312,9 +315,9 @@ export function AppointmentDrawer({
                     actions.cancel.mutate({ id: appt.id, reason, lateCancel });
                   }}
                 >
-                  <h3 className="text-lg">{en.appointments.cancel.title}</h3>
+                  <h3 className="text-lg">{t.appointments.cancel.title}</h3>
                   <TextField
-                    label={en.appointments.cancel.reason}
+                    label={t.appointments.cancel.reason}
                     value={reason}
                     maxLength={500}
                     onChange={(e) => {
@@ -330,11 +333,11 @@ export function AppointmentDrawer({
                         setLateCancel(e.target.checked);
                       }}
                     />
-                    {en.appointments.cancel.lateCancel}
+                    {t.appointments.cancel.lateCancel}
                   </label>
                   <div className="flex flex-wrap gap-2">
                     <Button type="submit" variant="danger" disabled={actions.cancel.isPending}>
-                      {en.appointments.cancel.confirm}
+                      {t.appointments.cancel.confirm}
                     </Button>
                     <Button
                       type="button"
@@ -343,7 +346,7 @@ export function AppointmentDrawer({
                         setCancelling(false);
                       }}
                     >
-                      {en.appointments.cancel.back}
+                      {t.appointments.cancel.back}
                     </Button>
                   </div>
                   <ApiErrorNotice error={actions.cancel.error} />
@@ -357,7 +360,7 @@ export function AppointmentDrawer({
                     setCancelling(true);
                   }}
                 >
-                  {en.appointments.cancel.open}
+                  {t.appointments.cancel.open}
                 </Button>
               )}
             </section>
@@ -374,7 +377,7 @@ export function AppointmentDrawer({
           }}
           onSaved={(next) => {
             setAppt(next);
-            setDone(en.bookingForm.saved);
+            setDone(t.bookingForm.saved);
           }}
         />
       ) : null}

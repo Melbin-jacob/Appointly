@@ -1,26 +1,27 @@
-import { en } from '@appointly/shared/copy';
+import type { Copy } from '@appointly/shared/copy';
 
 /** Supabase Auth error → user copy. Unknown errors get a generic message (never raw server text). */
 export function authErrorMessage(
   error: { code?: string | undefined; status?: number | undefined } | null,
+  t: Copy,
 ): string {
-  if (!error) return en.errors.INTERNAL;
+  if (!error) return t.errors.INTERNAL;
   switch (error.code) {
     case 'invalid_credentials':
-      return en.auth.invalidCredentials;
+      return t.auth.invalidCredentials;
     case 'email_not_confirmed':
-      return en.errors.EMAIL_NOT_CONFIRMED;
+      return t.errors.EMAIL_NOT_CONFIRMED;
     case 'over_request_rate_limit':
     case 'over_email_send_rate_limit':
-      return en.errors.RATE_LIMITED;
+      return t.errors.RATE_LIMITED;
     case 'weak_password':
-      return 'Choose a stronger password: at least 10 characters with letters and numbers.';
+      return t.auth.weakPassword;
     case 'same_password':
-      return 'Choose a password you haven\u2019t used before.';
+      return t.auth.samePassword;
     case 'otp_expired':
     case 'flow_state_expired':
-      return en.auth.linkInvalid;
+      return t.auth.linkInvalid;
     default:
-      return error.status === 429 ? en.errors.RATE_LIMITED : en.errors.INTERNAL;
+      return error.status === 429 ? t.errors.RATE_LIMITED : t.errors.INTERNAL;
   }
 }

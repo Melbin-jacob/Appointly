@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { BRAND, en, format } from '@appointly/shared';
+import { BRAND, type Copy, DEFAULT_LOCALE, format, getCopy, isLocale, type Locale } from '@appointly/shared';
 import { after } from 'next/server';
 
 import { sendEmail } from '../email';
@@ -8,6 +8,7 @@ import { serverEnv } from '../env';
 import { log } from '../log';
 import { manageTokenFor } from '../public-tokens';
 import { createAdminClient, type Db } from '../supabase';
+import { userLocales } from './locales';
 import { sendPush } from './push';
 import { sendSms, smsRecipient } from './sms';
 import { formatWhen, renderEmail } from './templates';
@@ -47,7 +48,7 @@ export type AppointmentEvent =
   | 'review_request';
 
 const SELECT =
-  'id, business_id, starts_at, status, decision_note, cancel_reason, businesses(name, slug, timezone, address, owner_id, sms_enabled), staff(display_name, user_id), customers(name, email, phone, email_consent_at, sms_consent_at), services(name)';
+  'id, business_id, starts_at, status, decision_note, cancel_reason, businesses(name, slug, timezone, address, owner_id, sms_enabled), staff(display_name, user_id), customers(name, email, phone, email_consent_at, sms_consent_at, locale), services(name)';
 
 async function loadContext(db: Db, appointmentId: string) {
   const { data, error } = await db.from('appointments').select(SELECT).eq('id', appointmentId).single();
@@ -82,6 +83,21 @@ async function claim(db: Db, key: string, businessId: string): Promise<boolean> 
   return data.length > 0;
 }
 
+/** Who gets the in-app row + push for an event (see the matrix above). */
+function inboxRecipients(event: AppointmentEvent, assignee: string, ownerId: string): string[] {
+  switch (event) {
+    case 'requested':
+    case 'cancelled_by_customer':
+    case 'expired':
+    case 'showup_prompt':
+      return [assignee];
+    case 'escalated':
+      return [ownerId];
+    default:
+      return [];
+  }
+}
+
 export async function notifyAppointment(
   event: AppointmentEvent,
   appointmentId: string,
@@ -96,99 +112,117 @@ export async function notifyAppointment(
   if (!(await claim(db, key, a.business_id))) return;
 
   const appUrl = serverEnv().NEXT_PUBLIC_APP_URL;
-  const when = formatWhen(a.starts_at, b.timezone);
   const link = new URL(`/book/${b.slug}/manage/${a.id}#${manageTokenFor(a.id)}`, appUrl).toString();
   const bookLink = new URL(`/book/${b.slug}`, appUrl).toString();
   const noteText = event === 'cancelled_by_shop' ? a.cancel_reason : a.decision_note;
-  const values = {
+  // Placeholders for one language: the date and the note line are worded per locale.
+  const valuesFor = (locale: Locale) => ({
     name: a.customers.name,
     customer: a.customers.name,
     business: b.name,
     service: a.services.name,
     staff: a.staff.display_name,
-    when,
+    when: formatWhen(a.starts_at, b.timezone, locale),
     address: b.address,
     link,
     bookLink,
-    note: noteText ? format(en.notify.customer.noteLine, { business: b.name, note: noteText }) : '',
-  };
+    note: noteText
+      ? format(getCopy(locale).notify.customer.noteLine, { business: b.name, note: noteText })
+      : '',
+  });
+
+  const assignee = a.staff.user_id ?? b.owner_id;
+  // D-19: the customer gets the language they booked in (else the owner's); team members get their own.
+  const saved = await userLocales(db, inboxRecipients(event, assignee, b.owner_id).concat(b.owner_id));
+  const ownerLocale = saved.get(b.owner_id) ?? DEFAULT_LOCALE;
+  const customerLocale = isLocale(a.customers.locale) ? a.customers.locale : ownerLocale;
+  const customerValues = valuesFor(customerLocale);
+  const c = getCopy(customerLocale).notify;
 
   const tasks: Promise<unknown>[] = [];
-  const c = en.notify.customer;
-  const email = (subject: string, body: string) => {
+  const email = (pick: (m: Copy['notify']['customer']) => [string, string]) => {
     if (!a.customers.email) return;
-    const r = renderEmail(subject, body, values);
+    const [subject, body] = pick(c.customer);
+    const r = renderEmail(subject, body, customerValues, customerLocale);
     tasks.push(sendEmail({ to: a.customers.email, ...r, kind: `appointment-${event}` }));
   };
-  const sms = (template: string) => {
+  const sms = (pick: (m: Copy['notify']['sms']) => string) => {
     const to = smsRecipient({
       businessEnabled: b.sms_enabled,
       consented: a.customers.sms_consent_at !== null,
       phone: a.customers.phone,
     });
-    if (to) tasks.push(sendSms(to, format(template, values), `appointment-${event}`));
+    if (to) tasks.push(sendSms(to, format(pick(c.sms), customerValues), `appointment-${event}`));
   };
-  const inbox = (userIds: (string | null)[], title: string, body: string) => {
-    const ids = [...new Set(userIds.filter((u): u is string => u !== null))];
+  /** In-app row + push per recipient, worded in that person's saved language. */
+  const inbox = (pick: (m: Copy['notify']['staff']) => [string, string]) => {
+    const ids = [...new Set(inboxRecipients(event, assignee, b.owner_id))];
     if (ids.length === 0) return;
-    const t = format(title, values);
-    const m = format(body, values);
-    tasks.push(
-      (async () => {
-        const { error } = await db.from('notifications').insert(
-          ids.map((recipient_user_id) => ({
-            business_id: a.business_id,
-            recipient_user_id,
-            appointment_id: a.id,
-            kind: event,
-            title: t,
-            body: m,
-          })),
-        );
-        if (error) log('error', 'notification row insert failed', { kind: event, code: error.code });
-        await sendPush(ids, { title: t, body: m, data: { appointmentId: a.id, kind: event } }, db);
-      })(),
-    );
+    const byLocale = new Map<Locale, string[]>();
+    for (const id of ids) {
+      const l = saved.get(id) ?? DEFAULT_LOCALE;
+      byLocale.set(l, [...(byLocale.get(l) ?? []), id]);
+    }
+    for (const [locale, group] of byLocale) {
+      const [title, body] = pick(getCopy(locale).notify.staff);
+      const v = valuesFor(locale);
+      const t = format(title, v);
+      const m = format(body, v);
+      tasks.push(
+        (async () => {
+          const { error } = await db.from('notifications').insert(
+            group.map((recipient_user_id) => ({
+              business_id: a.business_id,
+              recipient_user_id,
+              appointment_id: a.id,
+              kind: event,
+              title: t,
+              body: m,
+            })),
+          );
+          if (error) log('error', 'notification row insert failed', { kind: event, code: error.code });
+          await sendPush(group, { title: t, body: m, data: { appointmentId: a.id, kind: event } }, db);
+        })(),
+      );
+    }
   };
-  const assignee = a.staff.user_id ?? b.owner_id;
-  const s = en.notify.staff;
 
   switch (event) {
     case 'requested':
-      email(c.requestedSubject, c.requestedBody);
-      inbox([assignee], s.requestedTitle, s.requestedBody);
+      email((m) => [m.requestedSubject, m.requestedBody]);
+      inbox((m) => [m.requestedTitle, m.requestedBody]);
       break;
     case 'accepted':
-      email(c.acceptedSubject, c.acceptedBody);
-      sms(en.notify.sms.accepted);
+      email((m) => [m.acceptedSubject, m.acceptedBody]);
+      sms((m) => m.accepted);
       break;
     case 'declined':
-      email(c.declinedSubject, c.declinedBody);
-      sms(en.notify.sms.declined);
+      email((m) => [m.declinedSubject, m.declinedBody]);
+      sms((m) => m.declined);
       break;
     case 'cancelled_by_shop':
-      email(c.cancelledSubject, c.cancelledBody);
-      sms(en.notify.sms.cancelled);
+      email((m) => [m.cancelledSubject, m.cancelledBody]);
+      sms((m) => m.cancelled);
       break;
     case 'cancelled_by_customer':
-      inbox([assignee], s.cancelledTitle, s.cancelledBody);
+      inbox((m) => [m.cancelledTitle, m.cancelledBody]);
       break;
     case 'expired':
-      email(c.expiredSubject, c.expiredBody);
-      inbox([assignee], s.expiredTitle, s.expiredBody);
+      email((m) => [m.expiredSubject, m.expiredBody]);
+      inbox((m) => [m.expiredTitle, m.expiredBody]);
       break;
     case 'escalated':
-      inbox([b.owner_id], s.escalatedTitle, s.escalatedBody);
+      inbox((m) => [m.escalatedTitle, m.escalatedBody]);
       break;
     case 'showup_prompt':
-      inbox([assignee], s.showupTitle, s.showupBody);
+      inbox((m) => [m.showupTitle, m.showupBody]);
       break;
     case 'reminder':
-      email(c.reminderSubject, c.reminderBody);
-      sms(en.notify.sms.reminder);
+      email((m) => [m.reminderSubject, m.reminderBody]);
+      sms((m) => m.reminder);
       break;
     case 'review_request':
-      email(c.reviewSubject, c.reviewBody);
+      email((m) => [m.reviewSubject, m.reviewBody]);
       break;
   }
   await Promise.allSettled(tasks);
@@ -200,7 +234,8 @@ export async function notifyTrialEnded(
   db: Db = createAdminClient(),
 ): Promise<void> {
   if (!(await claim(db, `trial_ended:${t.businessId}`, t.businessId))) return;
-  const o = en.notify.owner;
+  const locale = (await userLocales(db, [t.ownerId])).get(t.ownerId) ?? DEFAULT_LOCALE;
+  const o = getCopy(locale).notify.owner;
   const values = {
     business: t.name,
     product: BRAND.name,
@@ -213,7 +248,7 @@ export async function notifyTrialEnded(
     tasks.push(
       sendEmail({
         to: t.ownerEmail,
-        ...renderEmail(o.trialEndedSubject, o.trialEndedEmail, values),
+        ...renderEmail(o.trialEndedSubject, o.trialEndedEmail, values, locale),
         kind: 'trial-ended',
       }),
     );

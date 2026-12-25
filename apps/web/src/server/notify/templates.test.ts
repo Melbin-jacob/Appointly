@@ -29,4 +29,12 @@ describe('email templates', () => {
     expect(s).toContain('January 12, 2027');
     expect(s).toMatch(/9:30/);
   });
+
+  it('words dates and marks the language per recipient (D-19)', () => {
+    const s = formatWhen('2027-01-12T14:30:00Z', 'America/Toronto', 'fr');
+    expect(s).toContain('12 janvier 2027');
+    expect(s).toMatch(/9 h 30/);
+    expect(renderEmail('s', 'b', {}, 'fr').html).toContain('<html lang="fr" dir="ltr">');
+    expect(renderEmail('s', 'b', {}, 'ar').html).toContain('<html lang="ar" dir="rtl">');
+  });
 });

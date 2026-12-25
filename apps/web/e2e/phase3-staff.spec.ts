@@ -1,4 +1,4 @@
-import { en, format } from '@appointly/shared/copy';
+import { en, format, plural } from '@appointly/shared/copy';
 import { expect, test } from '@playwright/test';
 
 import { newOwnerWithBusiness } from './helpers';
@@ -65,7 +65,11 @@ test('owner manages the team: add, edit with photo, invite, resend, revoke, remo
   );
   await invite.getByRole('button', { name: en.staff.inviteModal.done }).click();
   await expect(invite).toBeHidden();
-  await expect(page.getByText(format(en.staff.summary, { active: 1, invited: 1 }))).toBeVisible();
+  await expect(
+    page.getByText(
+      `${plural('en', en.staff.summaryActive, 1)} · ${plural('en', en.staff.summaryInvited, 1)}`,
+    ),
+  ).toBeVisible();
 
   // Resend → new link; revoke.
   const invites = page.getByRole('list', { name: en.staff.invitesLabel });

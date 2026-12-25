@@ -1,22 +1,23 @@
-import { formatPrice, monthlyPrice, PRICING } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { formatPrice, type Locale, monthlyPrice, PRICING } from '@appointly/shared';
+import { format, plural } from '@appointly/shared/copy';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { numberFmt } from '@/lib/i18n/intl';
+import { getServerCopy } from '@/lib/i18n/server';
 import { primaryLink, site } from '@/lib/site';
 
 import { PriceCalculator } from './PriceCalculator';
 
-const p = en.marketing.pricing;
-
-export const metadata: Metadata = {
-  title: p.metaTitle,
-  description: site(p.metaDescription),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getServerCopy();
+  const p = t.marketing.pricing;
+  return { title: p.metaTitle, description: site(p.metaDescription, t.locale) };
+}
 
 /** "About $1 a day" for a monthly price (30-day month). */
-function perDay(monthly: number): string {
-  return new Intl.NumberFormat('en-CA', {
+function perDay(monthly: number, locale: Locale): string {
+  return numberFmt(locale, {
     style: 'currency',
     currency: PRICING.currency,
     currencyDisplay: 'narrowSymbol',
@@ -24,7 +25,9 @@ function perDay(monthly: number): string {
   }).format(monthly / 30);
 }
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const t = await getServerCopy();
+  const p = t.marketing.pricing;
   const cards = [
     { title: p.businessTitle, price: PRICING.businessMonthly, hint: p.businessHint },
     { title: p.staffTitle, price: PRICING.staffMonthly, hint: p.staffHint },
@@ -34,7 +37,7 @@ export default function PricingPage() {
       <div>
         <h1 className="text-4xl">{p.title}</h1>
         <p className="text-ink-2 mt-2 max-w-2xl text-lg">{p.intro}</p>
-        <p className="text-ink-3 mt-2 text-sm">{site(en.marketing.landing.trialNote)}</p>
+        <p className="text-ink-3 mt-2 text-sm">{site(t.marketing.landing.trialNote, t.locale)}</p>
       </div>
 
       <ul className="grid gap-4 sm:grid-cols-2">
@@ -45,10 +48,10 @@ export default function PricingPage() {
           >
             <h2 className="text-xl font-semibold">{c.title}</h2>
             <p>
-              <span className="font-heading text-4xl font-bold">{formatPrice(c.price)}</span>{' '}
+              <span className="font-heading text-4xl font-bold">{formatPrice(c.price, t.locale)}</span>{' '}
               <span className="text-ink-2">{p.perMonth}</span>
             </p>
-            <p className="text-ink-2 text-sm">{format(c.hint, { perDay: perDay(c.price) })}</p>
+            <p className="text-ink-2 text-sm">{format(c.hint, { perDay: perDay(c.price, t.locale) })}</p>
           </li>
         ))}
       </ul>
@@ -76,9 +79,9 @@ export default function PricingPage() {
               {PRICING.examples.map((n) => (
                 <tr key={n} className="border-border border-b">
                   <th scope="row" className="py-2 text-start font-normal">
-                    {n === 0 ? p.teamSoloLabel : n === 1 ? p.teamSizeOne : format(p.teamSize, { n })}
+                    {n === 0 ? p.teamSoloLabel : plural(t.locale, p.teamSize, n)}
                   </th>
-                  <td className="py-2 text-end font-semibold">{formatPrice(monthlyPrice(n))}</td>
+                  <td className="py-2 text-end font-semibold">{formatPrice(monthlyPrice(n), t.locale)}</td>
                 </tr>
               ))}
             </tbody>
@@ -110,7 +113,7 @@ export default function PricingPage() {
           {p.faq.map((f) => (
             <div key={f.q}>
               <dt className="font-semibold">{f.q}</dt>
-              <dd className="text-ink-2">{site(f.a)}</dd>
+              <dd className="text-ink-2">{site(f.a, t.locale)}</dd>
             </div>
           ))}
         </dl>
@@ -123,7 +126,7 @@ export default function PricingPage() {
 
       <div className="text-center">
         <Link href="/signup" className={primaryLink}>
-          {en.marketing.nav.startTrial}
+          {t.marketing.nav.startTrial}
         </Link>
       </div>
     </div>

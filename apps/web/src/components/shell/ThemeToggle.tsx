@@ -1,19 +1,20 @@
 'use client';
 
-import { en } from '@appointly/shared/copy';
 import { useSyncExternalStore } from 'react';
 
+import { useCopy } from '@/lib/i18n/client';
 import { applyThemePref, readThemePref, subscribeThemePref, THEME_PREFS, type ThemePref } from '@/lib/theme';
 
 const serverPref = (): ThemePref => 'system';
 
 /** System / Light / Dark segmented control (radio group: arrow keys move between options natively). */
 export function ThemeToggle({ name }: { name: string }) {
+  const t = useCopy();
   const pref = useSyncExternalStore(subscribeThemePref, () => readThemePref(), serverPref);
 
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1 text-xs tracking-wide text-white/60 uppercase">{en.shell.theme.label}</legend>
+      <legend className="mb-1 text-xs tracking-wide text-white/60 uppercase">{t.shell.theme.label}</legend>
       <div className="rounded-control flex gap-1 bg-white/5 p-1">
         {THEME_PREFS.map((p) => (
           <label
@@ -30,7 +31,7 @@ export function ThemeToggle({ name }: { name: string }) {
               }}
               className="sr-only"
             />
-            {en.shell.theme[p]}
+            {t.shell.theme[p]}
           </label>
         ))}
       </div>

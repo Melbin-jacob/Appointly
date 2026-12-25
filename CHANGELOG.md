@@ -4,10 +4,18 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Fixed
+- The calendar grid's horizontal scroll area is keyboard-focusable (it had no focusable content on an empty week).
 - Flaky integration test "an expired hold emails the customer": it now waits for the booking's background
   notification, whose FK lock made the expiry job's `SKIP LOCKED` pass over the hold.
 
 ### Added
+- Languages, stage 1 (D-19): the web app, booking pages, marketing site and every message we send now work in
+  English and French (draft, pending native review). The language follows the browser until someone picks one in
+  the new language menu; the choice is kept in this browser and on the account. Customers get their codes,
+  confirmations and reminders in the language they booked in (new `customers.locale` column); staff and owners get
+  alerts in their own language; Supabase sign-up, reset and email-change emails follow the account. Counts use
+  proper plural forms and dates, times and prices follow the language (e.g. "45,00 $", "9 h 00"). Legal pages stay
+  in English for now, with a note. Validation messages from the shared schemas are translated too.
 - Phase 3 gate checks: an end-to-end journey test (owner signs up and runs the setup wizard → invites a barber who
   joins → client books online → barber accepts → two no-shows → the next request shows "2 no-shows" to the barber
   and the owner) and Lighthouse on `/book` (performance and accessibility ≥ 90, mobile and desktop presets) as a

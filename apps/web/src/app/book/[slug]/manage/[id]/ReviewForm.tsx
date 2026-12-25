@@ -6,7 +6,7 @@ import {
   type ReviewFormValues,
   toPublicReview,
 } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format, plural } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useId } from 'react';
@@ -17,6 +17,8 @@ import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { TextAreaField } from '@/components/ui/TextAreaField';
 import { api } from '@/lib/api-client';
+import { useCopy } from '@/lib/i18n/client';
+import { localized } from '@/lib/i18n/resolver';
 
 const STARS = ['1', '2', '3', '4', '5'] as const;
 
@@ -35,8 +37,9 @@ export function ReviewForm({
   businessName: string;
   onDone: () => void;
 }) {
+  const t = useCopy();
   const form = useForm<ReviewFormValues, unknown, ReviewFormOutput>({
-    resolver: zodResolver(reviewFormSchema),
+    resolver: localized(zodResolver(reviewFormSchema), t),
     defaultValues: { comment: '' },
   });
   // Unset until a star is picked: Number(undefined) is NaN, read as 0.
@@ -50,7 +53,7 @@ export function ReviewForm({
   const errorId = useId();
   const error = form.formState.errors.rating?.message;
 
-  if (send.isSuccess) return <Notice tone="success">{en.book.manage.review.thanks}</Notice>;
+  if (send.isSuccess) return <Notice tone="success">{t.book.manage.review.thanks}</Notice>;
 
   return (
     <form
@@ -64,16 +67,16 @@ export function ReviewForm({
       }}
     >
       <h2 id={legendId} className="text-xl">
-        {en.book.manage.review.title}
+        {t.book.manage.review.title}
       </h2>
-      <p className="text-ink-2">{format(en.book.manage.review.intro, { business: businessName })}</p>
+      <p className="text-ink-2">{format(t.book.manage.review.intro, { business: businessName })}</p>
       <fieldset aria-describedby={error ? errorId : undefined} aria-invalid={error ? true : undefined}>
-        <legend className="mb-1 font-semibold">{en.book.manage.review.stars}</legend>
+        <legend className="mb-1 font-semibold">{t.book.manage.review.stars}</legend>
         <div className="flex gap-1">
           {STARS.map((n) => (
             <label key={n} className="relative cursor-pointer">
               <input type="radio" value={n} className="peer sr-only" {...form.register('rating')} />
-              <span className="sr-only">{format(en.book.manage.review.star, { n })}</span>
+              <span className="sr-only">{plural(t.locale, t.book.manage.review.star, Number(n))}</span>
               <span
                 aria-hidden="true"
                 className={`peer-focus-visible:ring-gold-ring rounded-control flex size-11 items-center justify-center text-3xl leading-none peer-focus-visible:ring-2 ${
@@ -91,11 +94,11 @@ export function ReviewForm({
           </p>
         ) : null}
       </fieldset>
-      <TextAreaField label={en.book.manage.review.comment} maxLength={2000} {...form.register('comment')} />
+      <TextAreaField label={t.book.manage.review.comment} maxLength={2000} {...form.register('comment')} />
       <ApiErrorNotice error={send.error} />
       <div>
         <Button type="submit" disabled={send.isPending}>
-          {send.isPending ? en.common.loading : en.book.manage.review.submit}
+          {send.isPending ? t.common.loading : t.book.manage.review.submit}
         </Button>
       </div>
     </form>

@@ -1,7 +1,7 @@
 'use client';
 
 import { type Invite, queryKeys, type Staff } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format, plural } from '@appointly/shared/copy';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -15,12 +15,15 @@ import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
 import { Button } from '@/components/ui/button';
 import { TwoTapButton } from '@/components/ui/TwoTapButton';
 import { api } from '@/lib/api-client';
+import { useCopy } from '@/lib/i18n/client';
+import { dateFmt } from '@/lib/i18n/intl';
 import { hoursSummary } from '@/lib/staff';
 
 type Modal = { kind: 'invite' } | { kind: 'add' } | { kind: 'edit'; staff: Staff } | null;
 
 /** PRD §2.3 staff page: team list, add/edit (with photo), invites (resend/revoke), remove access. */
 export function StaffPanels() {
+  const t = useCopy();
   const { businessId, name: businessName, role, staffId, timezone } = useActiveBusiness();
   const isOwner = role === 'owner';
   const [modal, setModal] = useState<Modal>(null);
@@ -45,7 +48,7 @@ export function StaffPanels() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-ink-2 w-full font-semibold sm:w-auto sm:flex-1">
-          {format(en.staff.summary, { active: active.length, invited: pending.length })}
+          {`${plural(t.locale, t.staff.summaryActive, active.length)} · ${plural(t.locale, t.staff.summaryInvited, pending.length)}`}
         </p>
         {isOwner ? (
           <>
@@ -53,7 +56,7 @@ export function StaffPanels() {
               href="/admin/staff/preview"
               className="rounded-control border-border bg-card hover:bg-paper flex min-h-11 items-center border px-4 font-semibold"
             >
-              {en.portal.preview.open}
+              {t.portal.preview.open}
             </Link>
             <Button
               type="button"
@@ -62,7 +65,7 @@ export function StaffPanels() {
                 setModal({ kind: 'add' });
               }}
             >
-              {en.staff.add}
+              {t.staff.add}
             </Button>
             <Button
               type="button"
@@ -70,7 +73,7 @@ export function StaffPanels() {
                 setModal({ kind: 'invite' });
               }}
             >
-              {en.staff.invite}
+              {t.staff.invite}
             </Button>
           </>
         ) : null}
@@ -82,10 +85,10 @@ export function StaffPanels() {
 
       <section aria-labelledby="team-title" className="flex flex-col gap-2">
         <h2 id="team-title" className="text-xl">
-          {en.staff.teamLabel}
+          {t.staff.teamLabel}
         </h2>
         {staff.isPending ? (
-          <p className="text-ink-3">{en.common.loading}</p>
+          <p className="text-ink-3">{t.common.loading}</p>
         ) : (
           <ul aria-labelledby="team-title" className="flex flex-col gap-2">
             {active.map((s) => (
@@ -99,7 +102,7 @@ export function StaffPanels() {
                   setModal({ kind: 'edit', staff: s });
                 }}
                 onRemoved={() => {
-                  setStatus(en.staff.removed);
+                  setStatus(t.staff.removed);
                 }}
               />
             ))}
@@ -110,12 +113,12 @@ export function StaffPanels() {
       {isOwner ? (
         <section aria-labelledby="invites-title" className="flex flex-col gap-2">
           <h2 id="invites-title" className="text-xl">
-            {en.staff.invitesLabel}
+            {t.staff.invitesLabel}
           </h2>
           {invites.isPending ? (
-            <p className="text-ink-3">{en.common.loading}</p>
+            <p className="text-ink-3">{t.common.loading}</p>
           ) : pending.length === 0 ? (
-            <p className="text-ink-3">{en.staff.empty}</p>
+            <p className="text-ink-3">{t.staff.empty}</p>
           ) : (
             <ul aria-labelledby="invites-title" className="flex flex-col gap-2">
               {pending.map((i) => (
@@ -136,7 +139,7 @@ export function StaffPanels() {
       {former.length > 0 ? (
         <section aria-labelledby="former-title" className="flex flex-col gap-2">
           <h2 id="former-title" className="text-ink-2 text-lg">
-            {en.staff.formerLabel}
+            {t.staff.formerLabel}
           </h2>
           <ul aria-labelledby="former-title" className="text-ink-3 flex flex-col gap-1">
             {former.map((s) => (
@@ -192,6 +195,7 @@ function StaffRow({
   onEdit: () => void;
   onRemoved: () => void;
 }) {
+  const t = useCopy();
   const qc = useQueryClient();
   const remove = useMutation({
     mutationFn: () => api.call('staff.remove', { params: { id: staff.id }, businessId }),
@@ -204,7 +208,7 @@ function StaffRow({
       ]);
     },
   });
-  const hours = hoursSummary(staff.schedule) ?? en.staff.hoursShop;
+  const hours = hoursSummary(staff.schedule, t.locale) ?? t.staff.hoursShop;
 
   return (
     <li className="rounded-card border-border bg-card flex flex-col gap-3 border p-3 sm:flex-row sm:items-center">
@@ -217,7 +221,7 @@ function StaffRow({
           </p>
           <p className="text-ink-3 text-sm">{hours}</p>
           <p className={`text-sm ${staff.hasLogin ? 'text-success' : 'text-ink-3'}`}>
-            {staff.hasLogin ? en.staff.activeChip : en.staff.listedChip}
+            {staff.hasLogin ? t.staff.activeChip : t.staff.listedChip}
           </p>
         </div>
       </div>
@@ -227,14 +231,14 @@ function StaffRow({
             type="button"
             variant="ghost"
             onClick={onEdit}
-            aria-label={format(en.staff.editLabel, { name: staff.displayName })}
+            aria-label={format(t.staff.editLabel, { name: staff.displayName })}
           >
-            {en.staff.edit}
+            {t.staff.edit}
           </Button>
           {isSelf ? null : (
             <TwoTapButton
-              label={en.staff.removeAccess}
-              ariaLabel={format(en.staff.removeLabel, { name: staff.displayName })}
+              label={t.staff.removeAccess}
+              ariaLabel={format(t.staff.removeLabel, { name: staff.displayName })}
               disabled={remove.isPending}
               onConfirm={() => {
                 remove.mutate();
@@ -265,25 +269,24 @@ function InviteRow({
   timeZone: string;
   onStatus: (s: string) => void;
 }) {
+  const t = useCopy();
   const qc = useQueryClient();
   const invitesKey = queryKeys.invites(businessId);
   const resend = useMutation({
     mutationFn: () => api.call('invites.resend', { params: { id: invite.id }, businessId }),
     onSuccess: () => {
-      onStatus(format(en.staff.resent, { name: invite.name }));
+      onStatus(format(t.staff.resent, { name: invite.name }));
       return qc.invalidateQueries({ queryKey: invitesKey });
     },
   });
   const revoke = useMutation({
     mutationFn: () => api.call('invites.revoke', { params: { id: invite.id }, businessId }),
     onSuccess: () => {
-      onStatus(en.staff.revoked);
+      onStatus(t.staff.revoked);
       return qc.invalidateQueries({ queryKey: invitesKey });
     },
   });
-  const expires = new Intl.DateTimeFormat('en-CA', { dateStyle: 'medium', timeZone }).format(
-    new Date(invite.expiresAt),
-  );
+  const expires = dateFmt(t.locale, { dateStyle: 'medium', timeZone }).format(new Date(invite.expiresAt));
 
   return (
     <li className="rounded-card border-border bg-card flex flex-col gap-3 border p-3">
@@ -295,7 +298,7 @@ function InviteRow({
           </p>
           <p className="text-ink-3 text-sm">{invite.email}</p>
           <p className="text-amber text-sm">
-            {en.staff.invitePending} · {format(en.staff.inviteExpires, { date: expires })}
+            {t.staff.invitePending} · {format(t.staff.inviteExpires, { date: expires })}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -306,9 +309,9 @@ function InviteRow({
             onClick={() => {
               resend.mutate();
             }}
-            aria-label={format(en.staff.resendLabel, { name: invite.name })}
+            aria-label={format(t.staff.resendLabel, { name: invite.name })}
           >
-            {en.staff.resend}
+            {t.staff.resend}
           </Button>
           <Button
             type="button"
@@ -317,9 +320,9 @@ function InviteRow({
             onClick={() => {
               revoke.mutate();
             }}
-            aria-label={format(en.staff.revokeLabel, { name: invite.name })}
+            aria-label={format(t.staff.revokeLabel, { name: invite.name })}
           >
-            {en.staff.revoke}
+            {t.staff.revoke}
           </Button>
         </div>
       </div>

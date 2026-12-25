@@ -1,6 +1,7 @@
 import { createInviteResponseSchema, uuidSchema } from '@appointly/shared';
 import { z } from 'zod';
 
+import { requestLocale } from '@/lib/i18n/server';
 import { resendInvite } from '@/server/queries/invites';
 import { mustMember, withApi } from '@/server/with-api';
 
@@ -12,6 +13,6 @@ export const POST = withApi({
   roles: ['owner'],
   params: z.object({ id: uuidSchema }),
   response: createInviteResponseSchema,
-  handler: async ({ db, membership, params: { id } }) =>
-    resendInvite(db, mustMember(membership).businessId, id),
+  handler: async ({ db, membership, params: { id }, req }) =>
+    resendInvite(db, mustMember(membership).businessId, id, requestLocale(req)),
 });

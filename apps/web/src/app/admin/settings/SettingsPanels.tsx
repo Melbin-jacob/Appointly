@@ -1,9 +1,8 @@
 'use client';
 
-import { en } from '@appointly/shared/copy';
-
 import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
 import { Notice } from '@/components/ui/notice';
+import { useCopy } from '@/lib/i18n/client';
 
 import { HoursSection } from './HoursSection';
 import { PolicySection } from './PolicySection';
@@ -12,21 +11,22 @@ import { SmsSection } from './SmsSection';
 import { SpecialDaysSection } from './SpecialDaysSection';
 
 const SECTIONS = [
-  { id: 'profile', label: en.settings.profile.title },
-  { id: 'hours', label: en.settings.hours.title },
-  { id: 'special-days', label: en.settings.special.title },
-  { id: 'policy', label: en.settings.policy.title },
-  { id: 'sms', label: en.settings.sms.title },
-] as const;
+  { id: 'profile', key: 'profile' },
+  { id: 'hours', key: 'hours' },
+  { id: 'special-days', key: 'special' },
+  { id: 'policy', key: 'policy' },
+  { id: 'sms', key: 'sms' },
+] as const satisfies readonly { id: string; key: 'profile' | 'hours' | 'special' | 'policy' | 'sms' }[];
 
 /** One page, a card per section; each saves on its own. Owner only (the API enforces it too). */
 export function SettingsPanels() {
+  const t = useCopy();
   const { businessId, role } = useActiveBusiness();
-  if (role !== 'owner') return <Notice tone="info">{en.settings.ownerOnly}</Notice>;
+  if (role !== 'owner') return <Notice tone="info">{t.settings.ownerOnly}</Notice>;
 
   return (
     <div className="flex flex-col gap-6">
-      <nav aria-label={en.settings.sectionsLabel}>
+      <nav aria-label={t.settings.sectionsLabel}>
         <ul className="flex flex-wrap gap-2">
           {SECTIONS.map((s) => (
             <li key={s.id}>
@@ -34,7 +34,7 @@ export function SettingsPanels() {
                 href={`#${s.id}`}
                 className="rounded-control border-border bg-card hover:bg-paper flex min-h-11 items-center border px-3 text-sm font-semibold"
               >
-                {s.label}
+                {t.settings[s.key].title}
               </a>
             </li>
           ))}
@@ -80,9 +80,10 @@ export function SettingsCard({
 
 /** "Saved" next to a save button; announced politely. */
 export function SavedNote({ show }: { show: boolean }) {
+  const t = useCopy();
   return (
     <span role="status" className="text-success font-semibold">
-      {show ? en.settings.saved : ''}
+      {show ? t.settings.saved : ''}
     </span>
   );
 }

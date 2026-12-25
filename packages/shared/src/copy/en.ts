@@ -1,6 +1,7 @@
 import type { ErrorCode } from '../errors';
 import { legalCopy } from './legal';
 import { marketingCopy } from './marketing';
+import { validationCopy } from './validation';
 import { widgetCopy } from './widget';
 
 /**
@@ -8,6 +9,7 @@ import { widgetCopy } from './widget';
  * Brand name is interpolated from `BRAND`, never written here.
  */
 export const en = {
+  locale: 'en',
   errors: {
     VALIDATION: 'Some details need fixing. Check the highlighted fields.',
     UNAUTHENTICATED: 'Please sign in to continue.',
@@ -57,6 +59,8 @@ export const en = {
     checkEmailBody: 'We sent a confirmation link to {email}. Open it to activate your account.',
     invalidCredentials: 'That email and password don\u2019t match.',
     linkInvalid: 'That link is invalid or has expired. Request a new one.',
+    weakPassword: 'Choose a stronger password: at least 10 characters with letters and numbers.',
+    samePassword: 'Choose a password you haven’t used before.',
   },
   onboarding: {
     title: 'Set up your business',
@@ -87,7 +91,7 @@ export const en = {
       noShowRate: 'No-show rate',
       noShowHint: 'Last 30 days',
       rating: 'Rating',
-      ratingHint: '{n} reviews',
+      ratingHint: { one: '{n} review', other: '{n} reviews' },
       ratingNone: 'No reviews yet',
     },
     tabs: { today: 'Today', upcoming: 'Upcoming', pending: 'Pending' },
@@ -100,10 +104,11 @@ export const en = {
     },
     more: 'Showing the first {n}.',
     duration: '{n} min',
-    riskBadge: '{n} no-shows',
+    riskBadge: { one: '{n} no-show', other: '{n} no-shows' },
     unknownService: 'Service',
     unknownStaff: 'Staff',
   },
+  validation: validationCopy,
   widget: widgetCopy,
   marketing: marketingCopy,
   legal: legalCopy,
@@ -196,7 +201,7 @@ export const en = {
     callUs: 'Call {phone}',
     hours: 'Opening hours',
     closedAllWeek: 'Hours not set',
-    rating: '★ {avg} · {n} reviews',
+    rating: { one: '★ {avg} · {n} review', other: '★ {avg} · {n} reviews' },
     tzNote: 'Times are in the shop’s time zone ({tz}).',
     directions: 'Directions',
     slotGone: 'That time was just taken. Pick another time.',
@@ -205,7 +210,7 @@ export const en = {
         title: 'How was your visit?',
         intro: 'Rate your visit to {business}. Your rating helps others choose.',
         stars: 'Your rating',
-        star: '{n} of 5 stars',
+        star: { one: '{n} of 5 stars', other: '{n} of 5 stars' },
         comment: 'Anything to add? (optional)',
         submit: 'Send rating',
         thanks: 'Thanks for your rating ✓',
@@ -230,6 +235,7 @@ export const en = {
     },
   },
   join: {
+    metaTitle: 'Join your team',
     checking: 'Checking your invitation…',
     title: 'Join {business}',
     intro:
@@ -402,7 +408,10 @@ export const en = {
       hoursRow: '{open}–{close}',
       past: 'Past',
       remove: 'Remove {day}',
-      limit: 'You can keep up to {n} special days. Remove past ones to add more.',
+      limit: {
+        one: 'You can keep up to {n} special day. Remove past ones to add more.',
+        other: 'You can keep up to {n} special days. Remove past ones to add more.',
+      },
     },
     policy: {
       title: 'Cancellation policy',
@@ -476,7 +485,9 @@ export const en = {
     title: 'Staff',
     intro: 'Who takes bookings, their hours and their access.',
     // PRD §5.4 team card + invite microcopy.
-    summary: '{active} active · {invited} invited',
+    // Joined with " · ": "3 active · 1 invited".
+    summaryActive: { one: '{n} active', other: '{n} active' },
+    summaryInvited: { one: '{n} invited', other: '{n} invited' },
     invite: '✉️ Invite Staff',
     add: 'Add without login',
     empty: 'No one has been invited yet. Use “Invite Staff” to send a personal sign-up link.',
@@ -544,13 +555,10 @@ export const en = {
     loadMore: 'Load more',
     export: 'Download CSV',
     blocked: 'Blocked',
-    visits: '{n} visits',
-    visitsOne: '1 visit',
+    visits: { one: '{n} visit', other: '{n} visits' },
     // PRD §2.3 badge, e.g. "⚠ 2 no-shows · 1 late cancel".
-    noShows: '{n} no-shows',
-    noShowsOne: '1 no-show',
-    lateCancels: '{n} late cancels',
-    lateCancelsOne: '1 late cancel',
+    noShows: { one: '{n} no-show', other: '{n} no-shows' },
+    lateCancels: { one: '{n} late cancel', other: '{n} late cancels' },
     backToList: 'All clients',
     notFound: 'We couldn’t find that client.',
     contact: 'Contact',
@@ -599,8 +607,7 @@ export const en = {
     time: 'Time',
     closed: 'Closed',
     closedNote: 'Closed: {note}',
-    count: '{n} bookings',
-    countOne: '1 booking',
+    count: { one: '{n} booking', other: '{n} bookings' },
     legend: '{slot}-min slots · shaded = closed · dashed = awaiting approval',
     // Chip: the staff member's name (PRD §5.2); the label carries the rest for screen readers.
     chipLabel: '{staff}: {client}, {service}, {time}',
@@ -613,8 +620,7 @@ export const en = {
       prev: 'Previous month',
       next: 'Next month',
       dayLabel: '{date}',
-      dayCount: '{date}, {n} bookings',
-      dayCountOne: '{date}, 1 booking',
+      dayCount: { one: '{date}, {n} booking', other: '{date}, {n} bookings' },
       weekdays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
     },
   },
@@ -660,9 +666,11 @@ export const en = {
       client: 'Client',
       phone: 'Phone',
       email: 'Email',
-      history: '{total} visits · {noShows} no-shows · {lateCancels} late cancels',
       lastVisit: 'Last visit {date}',
-      riskHint: 'This client has missed {n} appointments with you.',
+      riskHint: {
+        one: 'This client has missed {n} appointment with you.',
+        other: 'This client has missed {n} appointments with you.',
+      },
       clientNote: 'Note from the client',
       decisionNote: 'Message sent with the decision',
       holdUntil: 'Held for you until {when}. After that, the request expires.',
@@ -838,6 +846,7 @@ export const en = {
       services: 'Services',
       settings: 'Settings',
     },
+    language: 'Language',
     theme: {
       label: 'Theme',
       system: 'System',
@@ -914,5 +923,3 @@ export const en = {
     },
   },
 } as const;
-
-export type Copy = typeof en;

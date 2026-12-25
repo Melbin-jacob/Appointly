@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { validationCopy as V } from '../copy/validation';
 import {
   calendarDateSchema,
   emailSchema,
@@ -115,7 +116,7 @@ export const createAppointmentSchema = z
     note: optionalText(1000),
   })
   .refine((v) => (v.customerId === undefined) !== (v.customer === undefined), {
-    error: 'Choose an existing client or enter a new one',
+    error: V.clientOrNew,
     path: ['customer'],
   });
 export type CreateAppointmentInput = z.infer<typeof createAppointmentSchema>;
@@ -124,7 +125,7 @@ export type CreateAppointmentInput = z.infer<typeof createAppointmentSchema>;
 export const updateAppointmentSchema = z
   .object({ start: isoDateTimeSchema, staffId: uuidSchema, serviceId: uuidSchema, note: optionalText(1000) })
   .partial()
-  .refine((v) => Object.keys(v).length > 0, { error: 'Nothing to update' });
+  .refine((v) => Object.keys(v).length > 0, { error: V.nothingToUpdate });
 export type UpdateAppointmentInput = z.infer<typeof updateAppointmentSchema>;
 
 /**
@@ -147,19 +148,19 @@ export const bookingFormSchema = z
   })
   .superRefine((v, ctx) => {
     if (v.clientMode === 'existing' && !uuidSchema.safeParse(v.customerId).success) {
-      ctx.addIssue({ code: 'custom', path: ['customerId'], message: 'Choose a client' });
+      ctx.addIssue({ code: 'custom', path: ['customerId'], message: V.chooseClient });
     }
     if (v.clientMode === 'new') {
       if (!v.name) ctx.addIssue({ code: 'custom', path: ['name'], message: "Enter the client's name" });
       if (v.phone && !phoneSchema.safeParse(v.phone).success) {
-        ctx.addIssue({ code: 'custom', path: ['phone'], message: 'Enter a valid phone number' });
+        ctx.addIssue({ code: 'custom', path: ['phone'], message: V.validPhone });
       }
       if (v.email && !emailSchema.safeParse(v.email).success) {
-        ctx.addIssue({ code: 'custom', path: ['email'], message: 'Enter a valid email address' });
+        ctx.addIssue({ code: 'custom', path: ['email'], message: V.validEmail });
       }
     }
     if (!isoDateTimeSchema.safeParse(v.start).success) {
-      ctx.addIssue({ code: 'custom', path: ['start'], message: 'Pick a time' });
+      ctx.addIssue({ code: 'custom', path: ['start'], message: V.pickTime });
     }
   });
 export type BookingForm = z.infer<typeof bookingFormSchema>;

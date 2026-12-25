@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { MAX_SPECIAL_DAYS } from '../constants';
+import { validationCopy as V } from '../copy/validation';
 import { subscriptionStatusSchema } from './auth';
 import {
   calendarDateSchema,
@@ -56,7 +57,7 @@ export const updateBusinessSchema = z
     timezone: timezoneSchema,
   })
   .partial()
-  .refine((v) => Object.keys(v).length > 0, { error: 'Nothing to update' });
+  .refine((v) => Object.keys(v).length > 0, { error: V.nothingToUpdate });
 export type UpdateBusinessInput = z.infer<typeof updateBusinessSchema>;
 
 /**
@@ -99,7 +100,7 @@ export const businessDayHoursSchema = z
     closeMin: minuteOfDaySchema,
   })
   .refine((d) => d.openMin < d.closeMin, {
-    error: 'Opening time must be before closing time',
+    error: V.openBeforeClose,
     path: ['closeMin'],
   });
 export type BusinessDayHours = z.infer<typeof businessDayHoursSchema>;
@@ -109,7 +110,7 @@ export const businessHoursSchema = z.object({
   weekdays: z
     .array(businessDayHoursSchema)
     .length(7)
-    .refine((days) => new Set(days.map((d) => d.weekday)).size === 7, { error: 'One entry per weekday' }),
+    .refine((days) => new Set(days.map((d) => d.weekday)).size === 7, { error: V.onePerWeekday }),
 });
 export type BusinessHours = z.infer<typeof businessHoursSchema>;
 
@@ -123,7 +124,7 @@ export const specialDaySchema = z
     note: z.string().trim().max(120).nullable(),
   })
   .refine((d) => d.isClosed || (d.openMin !== null && d.closeMin !== null && d.openMin < d.closeMin), {
-    error: 'Set opening and closing times, or mark the day closed',
+    error: V.setHoursOrClosed,
     path: ['closeMin'],
   });
 export type SpecialDay = z.infer<typeof specialDaySchema>;
@@ -144,7 +145,7 @@ export const specialDayFormSchema = z
       (minuteOfDaySchema.safeParse(d.openMin).success &&
         minuteOfDaySchema.safeParse(d.closeMin).success &&
         d.openMin < d.closeMin),
-    { error: 'Set opening and closing times, or mark the day closed', path: ['closeMin'] },
+    { error: V.setHoursOrClosed, path: ['closeMin'] },
   );
 export type SpecialDayForm = z.infer<typeof specialDayFormSchema>;
 
@@ -182,13 +183,13 @@ export const policyFormSchema = z
       .string()
       .trim()
       .refine((v) => v === '' || /^\d{1,8}(\.\d{1,2})?$/.test(v), {
-        error: 'Use an amount like 20 or 20.50',
+        error: V.amountFormat,
       }),
     policyText: z.string().trim().max(4000),
   })
-  .refine((v) => v.feeType === 'none' || v.feeAmount !== '', { error: 'Enter the fee', path: ['feeAmount'] })
+  .refine((v) => v.feeType === 'none' || v.feeAmount !== '', { error: V.enterFee, path: ['feeAmount'] })
   .refine((v) => v.feeType !== 'percentage' || v.feeAmount === '' || Number(v.feeAmount) <= 100, {
-    error: 'A percentage can be at most 100',
+    error: V.maxPercentage,
     path: ['feeAmount'],
   });
 export type PolicyForm = z.infer<typeof policyFormSchema>;
@@ -251,14 +252,14 @@ export const createServiceSchema = z
     price: true,
   })
   .refine((s) => s.staffMode === 'any' || (s.staffIds?.length ?? 0) > 0, {
-    error: 'Pick at least one staff member',
+    error: V.pickStaffMember,
     path: ['staffIds'],
   });
 export type CreateServiceInput = z.infer<typeof createServiceSchema>;
 export const updateServiceSchema = z
   .object(serviceFields)
   .partial()
-  .refine((v) => Object.keys(v).length > 0, { error: 'Nothing to update' });
+  .refine((v) => Object.keys(v).length > 0, { error: V.nothingToUpdate });
 export type UpdateServiceInput = z.infer<typeof updateServiceSchema>;
 
 /**
@@ -281,7 +282,7 @@ export const serviceFormSchema = z
     staffIds: z.array(uuidSchema).max(200),
   })
   .refine((s) => s.staffMode === 'any' || s.staffIds.length > 0, {
-    error: 'Pick at least one team member',
+    error: V.pickTeamMember,
     path: ['staffIds'],
   });
 export type ServiceFormValues = z.input<typeof serviceFormSchema>;

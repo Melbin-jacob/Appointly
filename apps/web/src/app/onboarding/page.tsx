@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
+import { getServerCopy } from '@/lib/i18n/server';
 import { getSessionContext } from '@/server/session';
 
 import { OnboardingForm } from './onboarding-form';
 
-export const metadata: Metadata = { title: 'Set up your business' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getServerCopy();
+  return { title: t.onboarding.title };
+}
 
 export default async function OnboardingPage() {
   const session = await getSessionContext();

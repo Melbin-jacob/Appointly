@@ -1,9 +1,9 @@
 'use client';
 
-import { en } from '@appointly/shared/copy';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, type ReactNode, useContext } from 'react';
 
+import { useCopy } from '@/lib/i18n/client';
 import type { PortalPart, PortalSource } from '@/lib/portal/source';
 
 interface Portal {
@@ -47,13 +47,14 @@ export function usePortalWrite<V>(
   write: (source: PortalSource, vars: V) => Promise<unknown>,
   message: (vars: V) => string,
 ) {
+  const t = useCopy();
   const { source, say } = usePortal();
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (vars: V) => write(source, vars),
     onSuccess: async (_, vars) => {
       await Promise.all(source.affected(part).map((queryKey) => qc.invalidateQueries({ queryKey })));
-      say(source.preview ? `${message(vars)} ${en.portal.preview.notSaved}` : message(vars));
+      say(source.preview ? `${message(vars)} ${t.portal.preview.notSaved}` : message(vars));
     },
   });
 }

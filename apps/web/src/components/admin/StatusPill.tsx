@@ -1,5 +1,6 @@
 import type { AppointmentStatus } from '@appointly/shared';
-import { en } from '@appointly/shared/copy';
+
+import { useCopy } from '@/lib/i18n/client';
 
 const TONE: Record<AppointmentStatus, string> = {
   pending: 'bg-amber-bg text-amber border border-dashed border-amber',
@@ -12,11 +13,12 @@ const TONE: Record<AppointmentStatus, string> = {
 };
 
 export function StatusPill({ status }: { status: AppointmentStatus }) {
+  const t = useCopy();
   return (
     <span
       className={`rounded-control inline-flex shrink-0 items-center px-2 py-0.5 text-xs font-semibold ${TONE[status]}`}
     >
-      {en.status[status]}
+      {t.status[status]}
     </span>
   );
 }

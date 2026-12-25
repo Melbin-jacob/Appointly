@@ -101,8 +101,7 @@ export const marketingCopy = {
     examplesCaption: 'Monthly price by team size, before tax',
     teamHeader: 'Team',
     priceHeader: 'Per month',
-    teamSizeOne: 'You + 1 team member',
-    teamSize: 'You + {n} team members',
+    teamSize: { one: 'You + {n} team member', other: 'You + {n} team members' },
     teamSoloLabel: 'Just you',
     includedTitle: 'Included',
     included: [

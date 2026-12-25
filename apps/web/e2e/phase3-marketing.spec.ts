@@ -1,5 +1,5 @@
 import { formatPrice, PRICING, siteValues } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { en, format, plural } from '@appointly/shared/copy';
 import { expect, type Page, test } from '@playwright/test';
 
 /** Phase 3: marketing landing, pricing page and the draft legal pages (D-17). */
@@ -75,7 +75,7 @@ test('the pricing page shows the decided prices and a working calculator', async
   const table = page.getByRole('table', { name: m.pricing.examplesCaption });
   await expect(table.getByRole('row')).toHaveCount(PRICING.examples.length + 1);
   await expect(table.getByRole('row', { name: m.pricing.teamSoloLabel })).toContainText('$30');
-  await expect(table.getByRole('row', { name: format(m.pricing.teamSize, { n: 3 }) })).toContainText('$75');
+  await expect(table.getByRole('row', { name: plural('en', m.pricing.teamSize, 3) })).toContainText('$75');
   await noSideScroll(page);
 
   await page.getByRole('link', { name: m.pricing.cancellationLink, exact: true }).click();

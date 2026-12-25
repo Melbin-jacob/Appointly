@@ -1,3 +1,4 @@
+import { isLocale, LOCALE_COOKIE } from '@appointly/shared';
 import { createServerClient } from '@supabase/ssr';
 import { type NextRequest, NextResponse } from 'next/server';
 
@@ -41,6 +42,11 @@ export async function proxy(request: NextRequest) {
     to.pathname = '/admin';
     to.search = '';
     return NextResponse.redirect(to);
+  }
+  // A signed-in account's saved language reaches a browser that has no choice yet (e.g. after an email link).
+  const saved: unknown = data?.claims.user_metadata?.['locale'];
+  if (signedIn && !request.cookies.has(LOCALE_COOKIE) && isLocale(saved)) {
+    response.cookies.set(LOCALE_COOKIE, saved, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' });
   }
   return response;
 }

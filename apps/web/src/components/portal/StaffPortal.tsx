@@ -1,9 +1,10 @@
 'use client';
 
-import { en, format } from '@appointly/shared/copy';
+import { format } from '@appointly/shared/copy';
 import { useMemo, useState } from 'react';
 
 import { StaffAvatar } from '@/components/admin/StaffAvatar';
+import { useCopy } from '@/lib/i18n/client';
 import type { PortalSource } from '@/lib/portal/source';
 import { useRovingTabs } from '@/lib/use-roving-tabs';
 
@@ -50,6 +51,7 @@ export function StaffPortal({
 }
 
 function PortalBody({ status, email }: { status: string; email: string | null }) {
+  const t = useCopy();
   const [tab, setTab] = useState<Tab>('requests');
   const tabs = useRovingTabs(TABS, tab, setTab);
   const me = usePortalQuery('me', (s) => s.me);
@@ -64,7 +66,7 @@ function PortalBody({ status, email }: { status: string; email: string | null })
         ) : null}
         <div className="min-w-0 [overflow-wrap:anywhere]">
           <h1 className="text-3xl">
-            {me.data ? format(en.portal.greeting, { name: me.data.displayName }) : en.portal.title}
+            {me.data ? format(t.portal.greeting, { name: me.data.displayName }) : t.portal.title}
           </h1>
           {me.data?.role ? <p className="text-ink-3">{me.data.role}</p> : null}
         </div>
@@ -75,29 +77,29 @@ function PortalBody({ status, email }: { status: string; email: string | null })
 
       <div className="rounded-card border-border bg-card border">
         <h2 id="portal-tabs" className="sr-only">
-          {en.portal.tabsLabel}
+          {t.portal.tabsLabel}
         </h2>
         <div className="border-border overflow-x-auto border-b px-2 pt-2 sm:px-4">
           <div role="tablist" aria-labelledby="portal-tabs" className="flex gap-1" onKeyDown={tabs.onKeyDown}>
-            {TABS.map((t) => (
+            {TABS.map((tabId) => (
               <button
-                key={t}
-                ref={tabs.ref(t)}
-                id={`portal-tab-${t}`}
+                key={tabId}
+                ref={tabs.ref(tabId)}
+                id={`portal-tab-${tabId}`}
                 role="tab"
                 type="button"
-                aria-selected={tab === t}
+                aria-selected={tab === tabId}
                 aria-controls="portal-panel"
-                tabIndex={tab === t ? 0 : -1}
+                tabIndex={tab === tabId ? 0 : -1}
                 onClick={() => {
-                  setTab(t);
+                  setTab(tabId);
                 }}
                 className={`-mb-px flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 font-semibold whitespace-nowrap ${
-                  tab === t ? 'border-gold text-ink' : 'text-ink-3 hover:text-ink border-transparent'
+                  tab === tabId ? 'border-gold text-ink' : 'text-ink-3 hover:text-ink border-transparent'
                 }`}
               >
-                {en.portal.tabs[t]}
-                {t === 'requests' && pendingCount > 0 ? (
+                {t.portal.tabs[tabId]}
+                {tabId === 'requests' && pendingCount > 0 ? (
                   <span aria-hidden="true" className="bg-amber text-on-gold rounded-full px-1.5 text-xs">
                     {pendingCount}
                   </span>

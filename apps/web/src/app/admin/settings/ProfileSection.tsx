@@ -9,7 +9,6 @@ import {
   queryKeys,
   toBusinessUpdate,
 } from '@appointly/shared';
-import { en } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -23,6 +22,8 @@ import { SelectField } from '@/components/ui/SelectField';
 import { TextField } from '@/components/ui/text-field';
 import { TextAreaField } from '@/components/ui/TextAreaField';
 import { api } from '@/lib/api-client';
+import { useCopy } from '@/lib/i18n/client';
+import { localized } from '@/lib/i18n/resolver';
 import { LOGO_PX, resizeImage, uploadSigned } from '@/lib/photo-upload';
 
 import { SavedNote, SettingsCard } from './SettingsPanels';
@@ -34,12 +35,13 @@ function timeZones(current: string): string[] {
 }
 
 export function ProfileSection({ businessId }: { businessId: string }) {
+  const t = useCopy();
   const business = useQuery({
     queryKey: queryKeys.business(businessId),
     queryFn: ({ signal }) => api.call('business.get', { businessId, signal }),
   });
   return (
-    <SettingsCard id="profile" title={en.settings.profile.title}>
+    <SettingsCard id="profile" title={t.settings.profile.title}>
       <ApiErrorNotice error={business.error} retry />
       {business.data ? (
         <>
@@ -47,17 +49,18 @@ export function ProfileSection({ businessId }: { businessId: string }) {
           <ProfileForm businessId={businessId} business={business.data.business} />
         </>
       ) : business.isPending ? (
-        <p className="text-ink-3">{en.common.loading}</p>
+        <p className="text-ink-3">{t.common.loading}</p>
       ) : null}
     </SettingsCard>
   );
 }
 
 function ProfileForm({ businessId, business }: { businessId: string; business: BusinessProfile }) {
+  const t = useCopy();
   const qc = useQueryClient();
   const router = useRouter();
   const form = useForm<BusinessProfileFormValues, unknown, BusinessProfileFormOutput>({
-    resolver: zodResolver(businessProfileFormSchema),
+    resolver: localized(zodResolver(businessProfileFormSchema), t),
     defaultValues: {
       name: business.name,
       address: business.address,
@@ -94,9 +97,9 @@ function ProfileForm({ businessId, business }: { businessId: string; business: B
       className="flex flex-col gap-3"
     >
       <div className="grid gap-3 sm:grid-cols-2">
-        <TextField label={en.settings.profile.name} error={errors.name?.message} {...form.register('name')} />
+        <TextField label={t.settings.profile.name} error={errors.name?.message} {...form.register('name')} />
         <TextField
-          label={en.settings.profile.phone}
+          label={t.settings.profile.phone}
           type="tel"
           autoComplete="tel"
           error={errors.phone?.message}
@@ -104,27 +107,27 @@ function ProfileForm({ businessId, business }: { businessId: string; business: B
         />
       </div>
       <TextField
-        label={en.settings.profile.address}
+        label={t.settings.profile.address}
         autoComplete="street-address"
         error={errors.address?.message}
         {...form.register('address')}
       />
       <TextField
-        label={en.settings.profile.maps}
+        label={t.settings.profile.maps}
         type="url"
-        placeholder={en.settings.profile.mapsPlaceholder}
+        placeholder={t.settings.profile.mapsPlaceholder}
         error={errors.googleMapsLink?.message}
         {...form.register('googleMapsLink')}
       />
       <TextAreaField
-        label={en.settings.profile.description}
+        label={t.settings.profile.description}
         error={errors.description?.message}
         {...form.register('description')}
       />
       <div className="max-w-md">
         <SelectField
-          label={en.settings.profile.timezone}
-          hint={en.settings.profile.timezoneHint}
+          label={t.settings.profile.timezone}
+          hint={t.settings.profile.timezoneHint}
           options={timeZones(business.timezone).map((z) => ({ value: z, label: z.replaceAll('_', ' ') }))}
           error={errors.timezone?.message}
           {...form.register('timezone')}
@@ -132,11 +135,11 @@ function ProfileForm({ businessId, business }: { businessId: string; business: B
       </div>
       <label className="flex min-h-11 items-center gap-3">
         <input type="checkbox" className="accent-gold size-5" {...form.register('showPricingTab')} />
-        {en.settings.profile.showPricing}
+        {t.settings.profile.showPricing}
       </label>
       {showPricing ? (
         <TextAreaField
-          label={en.settings.profile.pricingInfo}
+          label={t.settings.profile.pricingInfo}
           error={errors.pricingInfo?.message}
           {...form.register('pricingInfo')}
         />
@@ -144,7 +147,7 @@ function ProfileForm({ businessId, business }: { businessId: string; business: B
       <ApiErrorNotice error={save.error} />
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={save.isPending}>
-          {save.isPending ? en.common.loading : en.settings.profile.save}
+          {save.isPending ? t.common.loading : t.settings.profile.save}
         </Button>
         <SavedNote show={save.isSuccess && !form.formState.isDirty} />
       </div>
@@ -154,6 +157,7 @@ function ProfileForm({ businessId, business }: { businessId: string; business: B
 
 /** Logo: resized to ≤512 px PNG in the browser, uploaded to a signed URL, then saved on the business. */
 function LogoField({ businessId, business }: { businessId: string; business: BusinessProfile }) {
+  const t = useCopy();
   const qc = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
   const hintId = useId();
@@ -180,7 +184,7 @@ function LogoField({ businessId, business }: { businessId: string; business: Bus
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="text-ink-2 mb-1 font-medium">{en.settings.profile.logo}</legend>
+      <legend className="text-ink-2 mb-1 font-medium">{t.settings.profile.logo}</legend>
       <div className="flex flex-wrap items-center gap-3">
         {business.logoUrl ? (
           // Our own storage, already resized; next/image would only add remote-pattern config.
@@ -195,7 +199,7 @@ function LogoField({ businessId, business }: { businessId: string; business: Bus
           ref={input}
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          aria-label={en.settings.profile.chooseLogo}
+          aria-label={t.settings.profile.chooseLogo}
           aria-describedby={hintId}
           className="sr-only"
           onChange={(e) => {
@@ -205,7 +209,7 @@ function LogoField({ businessId, business }: { businessId: string; business: Bus
           }}
         />
         <Button type="button" variant="ghost" disabled={busy} onClick={() => input.current?.click()}>
-          {upload.isPending ? en.settings.profile.uploading : en.settings.profile.chooseLogo}
+          {upload.isPending ? t.settings.profile.uploading : t.settings.profile.chooseLogo}
         </Button>
         {business.logoUrl ? (
           <Button
@@ -216,15 +220,15 @@ function LogoField({ businessId, business }: { businessId: string; business: Bus
               clear.mutate();
             }}
           >
-            {en.settings.profile.removeLogo}
+            {t.settings.profile.removeLogo}
           </Button>
         ) : null}
       </div>
       <p id={hintId} className="text-ink-3 text-sm">
-        {en.settings.profile.logoHint}
+        {t.settings.profile.logoHint}
       </p>
       {decodeFailed ? (
-        <Notice tone="error">{en.settings.profile.logoError}</Notice>
+        <Notice tone="error">{t.settings.profile.logoError}</Notice>
       ) : (
         <ApiErrorNotice error={upload.error ?? clear.error} />
       )}

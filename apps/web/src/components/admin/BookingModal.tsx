@@ -12,7 +12,7 @@ import {
   toUpdateAppointment,
   zonedParts,
 } from '@appointly/shared';
-import { en, errorCopy, format } from '@appointly/shared/copy';
+import { errorCopy, format } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
@@ -23,6 +23,9 @@ import { SelectField } from '@/components/ui/SelectField';
 import { TextField } from '@/components/ui/text-field';
 import { api } from '@/lib/api-client';
 import { eligibleStaff, isSlotError } from '@/lib/booking-form';
+import { useCopy } from '@/lib/i18n/client';
+import { dateFmt } from '@/lib/i18n/intl';
+import { localized } from '@/lib/i18n/resolver';
 import { useAppointmentActions } from '@/lib/use-appointment-actions';
 
 import { ApiErrorNotice } from './ApiErrorNotice';
@@ -48,6 +51,7 @@ export function BookingModal({
   onClose: () => void;
   onSaved: (appt: Appointment, created: boolean) => void;
 }) {
+  const t = useCopy();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = dialog.current;
@@ -61,7 +65,7 @@ export function BookingModal({
     queryKey: queryKeys.staff(businessId),
     queryFn: ({ signal }) => api.call('staff.list', { businessId, signal }),
   });
-  const title = mode.kind === 'new' ? en.bookingForm.newTitle : en.bookingForm.editTitle;
+  const title = mode.kind === 'new' ? t.bookingForm.newTitle : t.bookingForm.editTitle;
   const activeServices = (services.data?.items ?? []).filter((s) => s.isActive);
   const activeStaff = (staff.data?.items ?? []).filter((s) => s.isActive);
 
@@ -79,7 +83,7 @@ export function BookingModal({
         <button
           type="button"
           onClick={() => dialog.current?.close()}
-          aria-label={en.bookingForm.close}
+          aria-label={t.bookingForm.close}
           className="rounded-control flex size-11 shrink-0 items-center justify-center text-xl hover:bg-black/5"
         >
           <span aria-hidden="true">✕</span>
@@ -90,9 +94,9 @@ export function BookingModal({
           <ApiErrorNotice error={services.error ?? staff.error} retry />
         </div>
       ) : !services.data || !staff.data ? (
-        <p className="text-ink-3 p-4">{en.common.loading}</p>
+        <p className="text-ink-3 p-4">{t.common.loading}</p>
       ) : activeServices.length === 0 || activeStaff.length === 0 ? (
-        <p className="text-ink-2 p-4">{en.bookingForm.setupFirst}</p>
+        <p className="text-ink-2 p-4">{t.bookingForm.setupFirst}</p>
       ) : (
         <BookingFields
           mode={mode}
@@ -128,6 +132,7 @@ function BookingFields({
   onCancel: () => void;
   onSaved: (appt: Appointment, created: boolean) => void;
 }) {
+  const t = useCopy();
   const editing = mode.kind === 'edit' ? mode.appt : null;
   const [today] = useState(() => zonedParts(new Date(), timeZone).date);
   const [defaults] = useState<BookingForm>(() => {
@@ -161,7 +166,7 @@ function BookingFields({
     };
   });
   const { register, handleSubmit, setValue, setError, control, formState } = useForm<BookingForm>({
-    resolver: zodResolver(bookingFormSchema),
+    resolver: localized(zodResolver(bookingFormSchema), t),
     defaultValues: defaults,
   });
   const [clientMode, serviceId, staffId, date, start] = useWatch({
@@ -174,7 +179,7 @@ function BookingFields({
 
   const service = services.find((s) => s.id === serviceId);
   const eligible = eligibleStaff(service, staff);
-  const staffName = staff.find((s) => s.id === staffId)?.displayName ?? en.dashboard.unknownStaff;
+  const staffName = staff.find((s) => s.id === staffId)?.displayName ?? t.dashboard.unknownStaff;
 
   // A new service may not be offered by the chosen team member: switch to the first who offers it.
   const firstEligible = eligible[0] ?? '';
@@ -202,13 +207,13 @@ function BookingFields({
     }
   }, [start, times.data, setValue]);
 
-  const timeFmt = new Intl.DateTimeFormat('en-CA', { timeStyle: 'short', timeZone });
+  const timeFmt = dateFmt(t.locale, { timeStyle: 'short', timeZone });
   const submit = handleSubmit((v) => {
     setFailure(null);
     const onError = (err: unknown) => {
       if (err instanceof ApiError && isSlotError(err.code)) {
         setValue('start', '');
-        setError('start', { message: errorCopy(err.code) });
+        setError('start', { message: errorCopy(err.code, t) });
         void times.refetch();
       } else {
         setFailure(err);
@@ -251,7 +256,7 @@ function BookingFields({
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
         {editing ? (
           <p>
-            <span className="text-ink-3 text-sm">{en.bookingForm.client}</span>
+            <span className="text-ink-3 text-sm">{t.bookingForm.client}</span>
             <br />
             <span className="font-semibold [overflow-wrap:anywhere]">{editing.client.name}</span>
           </p>
@@ -270,21 +275,21 @@ function BookingFields({
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <TextField
-                    label={en.bookingForm.name}
+                    label={t.bookingForm.name}
                     autoComplete="off"
                     error={formState.errors.name?.message}
                     {...register('name')}
                   />
                 </div>
                 <TextField
-                  label={en.bookingForm.phone}
+                  label={t.bookingForm.phone}
                   type="tel"
                   autoComplete="off"
                   error={formState.errors.phone?.message}
                   {...register('phone')}
                 />
                 <TextField
-                  label={en.bookingForm.email}
+                  label={t.bookingForm.email}
                   type="email"
                   autoComplete="off"
                   error={formState.errors.email?.message}
@@ -297,26 +302,26 @@ function BookingFields({
 
         <div className="grid gap-3 sm:grid-cols-2">
           <SelectField
-            label={en.bookingForm.service}
+            label={t.bookingForm.service}
             options={services.map((s) => ({
               value: s.id,
-              label: `${s.name} · ${format(en.dashboard.duration, { n: s.durationMins })}`,
+              label: `${s.name} · ${format(t.dashboard.duration, { n: s.durationMins })}`,
             }))}
             {...register('serviceId')}
           />
           {eligible.length > 0 ? (
             <SelectField
-              label={en.bookingForm.staff}
+              label={t.bookingForm.staff}
               options={staff
                 .filter((s) => eligible.includes(s.id))
                 .map((s) => ({ value: s.id, label: s.displayName }))}
               {...register('staffId')}
             />
           ) : (
-            <p className="text-ink-2 self-end text-sm">{en.bookingForm.noStaff}</p>
+            <p className="text-ink-2 self-end text-sm">{t.bookingForm.noStaff}</p>
           )}
           <TextField
-            label={en.bookingForm.date}
+            label={t.bookingForm.date}
             type="date"
             min={editing ? undefined : today}
             error={formState.errors.date?.message}
@@ -329,23 +334,23 @@ function BookingFields({
           className="flex flex-col gap-2"
         >
           <legend id={timesLegend} className="text-ink-2 mb-1 font-medium">
-            {en.bookingForm.time}
+            {t.bookingForm.time}
           </legend>
           {!ready ? null : times.error ? (
             <ApiErrorNotice error={times.error} retry />
           ) : !times.data ? (
-            <p className="text-ink-3 text-sm">{en.bookingForm.loadingTimes}</p>
+            <p className="text-ink-3 text-sm">{t.bookingForm.loadingTimes}</p>
           ) : times.data.status === 'closed' ? (
             <p className="text-ink-2 text-sm">
               {times.data.note
-                ? format(en.bookingForm.closedNote, { note: times.data.note })
-                : en.bookingForm.closed}
+                ? format(t.bookingForm.closedNote, { note: times.data.note })
+                : t.bookingForm.closed}
             </p>
           ) : times.data.status === 'staff_off' ? (
-            <p className="text-ink-2 text-sm">{format(en.bookingForm.staffOff, { name: staffName })}</p>
+            <p className="text-ink-2 text-sm">{format(t.bookingForm.staffOff, { name: staffName })}</p>
           ) : slots.length === 0 ? (
             <p className="text-ink-2 text-sm">
-              {format(en.bookingForm.noTimes, {
+              {format(t.bookingForm.noTimes, {
                 n: (service?.durationMins ?? 0) + (service?.bufferMins ?? 0),
                 name: staffName,
               })}
@@ -360,7 +365,7 @@ function BookingFields({
                   <input type="radio" value={s.start} className="sr-only" {...register('start')} />
                   <span className="font-semibold">{timeFmt.format(new Date(s.start))}</span>
                   {s.afterBooking ? (
-                    <span className="text-ink-3 text-xs">{en.bookingForm.rightAfter}</span>
+                    <span className="text-ink-3 text-xs">{t.bookingForm.rightAfter}</span>
                   ) : null}
                 </label>
               ))}
@@ -373,15 +378,15 @@ function BookingFields({
           ) : null}
         </fieldset>
 
-        <TextField label={en.bookingForm.note} maxLength={1000} {...register('note')} />
+        <TextField label={t.bookingForm.note} maxLength={1000} {...register('note')} />
         <ApiErrorNotice error={failure} />
       </div>
       <div className="border-border flex flex-wrap justify-end gap-2 border-t p-4">
         <Button type="button" variant="ghost" onClick={onCancel}>
-          {en.bookingForm.cancel}
+          {t.bookingForm.cancel}
         </Button>
         <Button type="submit" disabled={saving}>
-          {editing ? en.bookingForm.saveEdit : en.bookingForm.save}
+          {editing ? t.bookingForm.saveEdit : t.bookingForm.save}
         </Button>
       </div>
     </form>
@@ -404,6 +409,7 @@ function ClientPicker({
   error: string | undefined;
   newClientFields: ReactNode;
 }) {
+  const t = useCopy();
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState<{ id: string; name: string } | null>(null);
   const term = q.trim();
@@ -416,8 +422,8 @@ function ClientPicker({
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="text-ink-2 mb-1 font-medium">{en.bookingForm.client}</legend>
-      <div role="radiogroup" aria-label={en.bookingForm.client} className="flex flex-wrap gap-2">
+      <legend className="text-ink-2 mb-1 font-medium">{t.bookingForm.client}</legend>
+      <div role="radiogroup" aria-label={t.bookingForm.client} className="flex flex-wrap gap-2">
         {(['existing', 'new'] as const).map((m) => (
           <label
             key={m}
@@ -432,7 +438,7 @@ function ClientPicker({
                 setMode(m);
               }}
             />
-            {m === 'existing' ? en.bookingForm.existing : en.bookingForm.newClient}
+            {m === 'existing' ? t.bookingForm.existing : t.bookingForm.newClient}
           </label>
         ))}
       </div>
@@ -449,14 +455,14 @@ function ClientPicker({
               onPick('');
             }}
           >
-            {en.bookingForm.change}
+            {t.bookingForm.change}
           </button>
         </p>
       ) : (
         <div className="flex flex-col gap-2">
           <TextField
-            label={en.bookingForm.search}
-            hint={en.bookingForm.searchHint}
+            label={t.bookingForm.search}
+            hint={t.bookingForm.searchHint}
             type="search"
             autoComplete="off"
             value={q}
@@ -468,7 +474,7 @@ function ClientPicker({
           <ApiErrorNotice error={results.error} />
           {results.data ? (
             results.data.items.length === 0 ? (
-              <p className="text-ink-3 text-sm">{en.bookingForm.noMatches}</p>
+              <p className="text-ink-3 text-sm">{t.bookingForm.noMatches}</p>
             ) : (
               <ul className="border-border rounded-control divide-border divide-y border">
                 {results.data.items.map((c) => (

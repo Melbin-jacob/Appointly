@@ -1,7 +1,16 @@
 import 'server-only';
 
 import { toInvite } from '@appointly/db';
-import { ApiError, BRAND, type CreateInviteInput, en, format, type Invite } from '@appointly/shared';
+import {
+  ApiError,
+  BRAND,
+  type CreateInviteInput,
+  DEFAULT_LOCALE,
+  format,
+  getCopy,
+  type Invite,
+  type Locale,
+} from '@appointly/shared';
 
 import { sendEmail } from '../email';
 import { generateInviteToken, hashInviteToken, inviteExpiry, inviteLink } from '../invite-token';
@@ -27,6 +36,7 @@ async function emailInvite(
   businessId: string,
   invite: { name: string; email: string },
   link: string,
+  locale: Locale,
 ) {
   const { data, error } = await db.from('businesses').select('name').eq('id', businessId).single();
   if (error) throw error;
@@ -34,8 +44,8 @@ async function emailInvite(
   await sendEmail({
     kind: 'staff_invite',
     to: invite.email,
-    subject: format(en.email.staffInviteSubject, values),
-    text: format(en.email.staffInviteBody, values),
+    subject: format(getCopy(locale).email.staffInviteSubject, values),
+    text: format(getCopy(locale).email.staffInviteBody, values),
   });
 }
 
@@ -51,6 +61,8 @@ export async function createInvite(
   businessId: string,
   userId: string,
   input: CreateInviteInput,
+  /** The inviter's language: the invitee has no account (or saved language) yet. */
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<IssuedInvite> {
   const token = generateInviteToken();
   const { data, error } = await db
@@ -68,7 +80,7 @@ export async function createInvite(
     .single();
   if (error) throw error;
   const link = inviteLink(token);
-  await emailInvite(db, businessId, data, link);
+  await emailInvite(db, businessId, data, link, locale);
   return { id: data.id, expiresAt: data.expires_at, link };
 }
 
@@ -76,7 +88,12 @@ export async function createInvite(
  * Resend = issue a fresh token (only the hash is stored, so the old link cannot be recovered) and a fresh
  * expiry. The previous link stops working. Pending or expired invites only.
  */
-export async function resendInvite(db: Db, businessId: string, id: string): Promise<IssuedInvite> {
+export async function resendInvite(
+  db: Db,
+  businessId: string,
+  id: string,
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<IssuedInvite> {
   const token = generateInviteToken();
   const { data, error } = await db
     .from('staff_invites')
@@ -89,7 +106,7 @@ export async function resendInvite(db: Db, businessId: string, id: string): Prom
   if (error) throw error;
   if (!data) throw await missingOrSettled(db, businessId, id);
   const link = inviteLink(token);
-  await emailInvite(db, businessId, data, link);
+  await emailInvite(db, businessId, data, link, locale);
   return { id: data.id, expiresAt: data.expires_at, link };
 }
 

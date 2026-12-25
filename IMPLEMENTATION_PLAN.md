@@ -51,7 +51,7 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
       (+ D-14 email code verification; booking notifications land with the notifications service)
 - [x] Concurrency test: parallel requests/accepts of overlapping bookings → exactly one succeeds, other `SLOT_TAKEN`
 - [x] Notifications service: email (Resend templates), push (Expo, receipts + dead-token pruning), SMS gate
-      (`sms_enabled`) + `notifications` rows. Tracked gaps: customer messages localised with the i18n item;
+      (`sms_enabled`) + `notifications` rows (each in the recipient's language, D-19). Tracked gaps:
       reschedule notice to the customer; `checkPushReceipts` runs from the cron item
 - [x] Cron routes (`GET /api/cron/*`: reminders, showup-prompts, pending-holds, trial-expiry, expire-invites,
       push-receipts)
@@ -106,7 +106,15 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
       `appointmentsSubscription` / `appointmentChangeKeys`)
 - [x] Empty/loading/error states for every screen; a11y pass (focus traps, labels, contrast) — D-18; axe scan
       `e2e/phase3-a11y.spec.ts`, failing-API + focus checks `e2e/phase3-states.spec.ts`
-- [ ] i18n: all 9 locales (D-11), RTL for Arabic on web
+- [ ] i18n: all 9 locales (D-11), RTL for Arabic on web — D-19, in stages:
+  - [x] Stage 1: infrastructure (shared copy + plurals + `Intl` per locale, request locale, picker, saved choice on
+        cookie + account, `customers.locale`, every email / alert / auth email in the recipient's language,
+        legal pages English with a note) + **French** draft (`packages/shared/src/copy/fr.ts`),
+        `e2e/phase3-i18n.spec.ts`
+  - [ ] Stage 2: es, pt, pl, ar (RTL check on every screen), hi, ta, zh drafts; add each to `AVAILABLE_LOCALES`
+  - [ ] Stage 3: mobile wiring (Phase 4 i18n item)
+  - [ ] 🔒 Native-speaker review of each draft: fr (first, Quebec), es, pt, pl, ar, hi, ta, zh
+  - [ ] 🔒 French versions of the legal pages after the lawyer review (Quebec; D-19 open point)
 - [ ] PostHog analytics events (signup, first_service, first_staff_invite, invite_accepted, first_booking,
       trial_to_paid, no_show_marked)
 - [x] Playwright e2e: signup→setup→invite→join→book→staff accept→show-up no-show→badge appears on next booking
@@ -140,7 +148,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [ ] Share link + QR screen; booking link copy
 - [ ] Setup wizard after registration (hours → services → team → share), web parity with `/admin/setup`
 - [ ] Theme (light/dark) from `ui-tokens` + explicit System/Light/Dark choice (web parity); RTL support for Arabic
-- [ ] i18n (reuse legacy 9 locale files, re-keyed to shared keys)
+- [ ] i18n: use the shared copy + `getCopy(locale)` from the device language and the account's saved language
+      (D-19 stage 3); Zod messages via `translateValidation`
 - [ ] In-app account deletion (App Store / Play requirement)
 - [ ] Mobile unit tests for hooks/logic; Maestro flows (login, accept request, show-up)
 - [ ] EAS profiles (`development`, `preview`, `production`); first internal builds iOS + Android

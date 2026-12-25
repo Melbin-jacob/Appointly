@@ -1,12 +1,15 @@
 'use client';
 
+import type { Locale } from '@appointly/shared';
 import { addDaysIso, type CalendarMonthResponse } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { plural } from '@appointly/shared/copy';
 
 import { addMonths, monthCells } from '@/lib/calendar-grid';
+import { useCopy } from '@/lib/i18n/client';
+import { dateFmt } from '@/lib/i18n/intl';
 
-const dateLabel = new Intl.DateTimeFormat('en-CA', { dateStyle: 'full', timeZone: 'UTC' });
-const monthLabel = new Intl.DateTimeFormat('en-CA', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const dateLabel = (locale: Locale) => dateFmt(locale, { dateStyle: 'full', timeZone: 'UTC' });
+const monthLabel = (locale: Locale) => dateFmt(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const utc = (date: string) => new Date(`${date}T12:00:00Z`);
 
 /**
@@ -28,19 +31,20 @@ export function MiniMonth({
   counts: CalendarMonthResponse | undefined;
   onPick: (date: string) => void;
 }) {
+  const t = useCopy();
   const byDate = new Map((counts?.days ?? []).map((d) => [d.date, d.total]));
   const weekEnd = addDaysIso(weekStart, 6);
-  const title = monthLabel.format(utc(`${month}-01`));
+  const title = monthLabel(t.locale).format(utc(`${month}-01`));
 
   return (
     <section
-      aria-label={en.calendar.month.label}
+      aria-label={t.calendar.month.label}
       className="rounded-card border-border bg-card shadow-card w-full max-w-xs border p-3"
     >
       <div className="mb-2 flex items-center gap-1">
         <button
           type="button"
-          aria-label={en.calendar.month.prev}
+          aria-label={t.calendar.month.prev}
           onClick={() => {
             setMonth(addMonths(month, -1));
           }}
@@ -55,7 +59,7 @@ export function MiniMonth({
         </h2>
         <button
           type="button"
-          aria-label={en.calendar.month.next}
+          aria-label={t.calendar.month.next}
           onClick={() => {
             setMonth(addMonths(month, 1));
           }}
@@ -67,7 +71,7 @@ export function MiniMonth({
         </button>
       </div>
       <div className="grid grid-cols-7 gap-0.5 text-center text-sm">
-        {en.calendar.month.weekdays.map((d) => (
+        {t.calendar.month.weekdays.map((d) => (
           <span key={d} aria-hidden="true" className="text-ink-3 py-1 text-xs">
             {d}
           </span>
@@ -76,20 +80,14 @@ export function MiniMonth({
           if (!date) return <span key={`pad-${String(i)}`} />;
           const n = byDate.get(date) ?? 0;
           const inWeek = date >= weekStart && date <= weekEnd;
-          const label = dateLabel.format(utc(date));
+          const label = dateLabel(t.locale).format(utc(date));
           return (
             <button
               key={date}
               type="button"
               aria-current={date === today ? 'date' : undefined}
               aria-pressed={inWeek}
-              aria-label={
-                n === 0
-                  ? label
-                  : n === 1
-                    ? format(en.calendar.month.dayCountOne, { date: label })
-                    : format(en.calendar.month.dayCount, { date: label, n })
-              }
+              aria-label={n === 0 ? label : plural(t.locale, t.calendar.month.dayCount, n, { date: label })}
               onClick={() => {
                 onPick(date);
               }}

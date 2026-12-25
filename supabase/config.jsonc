@@ -293,15 +293,15 @@
       // Paste the same templates into the hosted project: Authentication → Emails.
       "template": {
         "confirmation": {
-          "subject": "Confirm your email",
+          "subject": "{{ if eq (printf \"%v\" .Data.locale) \"fr\" }}Confirmez votre courriel{{ else }}Confirm your email{{ end }}",
           "content_path": "./supabase/templates/confirmation.html"
         },
         "recovery": {
-          "subject": "Reset your password",
+          "subject": "{{ if eq (printf \"%v\" .Data.locale) \"fr\" }}Réinitialisez votre mot de passe{{ else }}Reset your password{{ end }}",
           "content_path": "./supabase/templates/recovery.html"
         },
         "email_change": {
-          "subject": "Confirm your new email",
+          "subject": "{{ if eq (printf \"%v\" .Data.locale) \"fr\" }}Confirmez votre nouveau courriel{{ else }}Confirm your new email{{ end }}",
           "content_path": "./supabase/templates/email_change.html"
         }
       },

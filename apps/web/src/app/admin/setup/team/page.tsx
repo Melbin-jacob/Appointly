@@ -7,7 +7,7 @@ import {
   createStaffSchema,
   queryKeys,
 } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -19,6 +19,8 @@ import { CopyButton } from '@/components/ui/CopyButton';
 import { Notice } from '@/components/ui/notice';
 import { TextField } from '@/components/ui/text-field';
 import { api } from '@/lib/api-client';
+import { useCopy } from '@/lib/i18n/client';
+import { localized } from '@/lib/i18n/resolver';
 
 import { stepNeighbours } from '../SetupSteps';
 import { StepFooter } from '../StepFooter';
@@ -26,6 +28,7 @@ import { StepFooter } from '../StepFooter';
 const optional = (v: unknown) => (typeof v === 'string' && v.trim() === '' ? undefined : v);
 
 export default function TeamStep() {
+  const t = useCopy();
   const { businessId } = useActiveBusiness();
   const qc = useQueryClient();
   const staffKey = queryKeys.staff(businessId);
@@ -40,7 +43,7 @@ export default function TeamStep() {
   });
 
   const listedForm = useForm<CreateStaffInput>({
-    resolver: zodResolver(createStaffSchema),
+    resolver: localized(zodResolver(createStaffSchema), t),
     defaultValues: { displayName: '' },
   });
   const addListed = useMutation({
@@ -52,7 +55,7 @@ export default function TeamStep() {
   });
 
   const inviteForm = useForm<CreateInviteInput>({
-    resolver: zodResolver(createInviteSchema),
+    resolver: localized(zodResolver(createInviteSchema), t),
     defaultValues: { name: '', email: '' },
   });
   const invite = useMutation({
@@ -70,9 +73,9 @@ export default function TeamStep() {
   return (
     <section aria-labelledby="step-title" className="flex flex-col gap-4">
       <h2 id="step-title" className="text-2xl">
-        {en.setup.team.title}
+        {t.setup.team.title}
       </h2>
-      <p className="text-ink-2">{en.setup.team.intro}</p>
+      <p className="text-ink-2">{t.setup.team.intro}</p>
       <ApiErrorNotice
         error={staff.error ?? invites.error ?? addListed.error ?? invite.error}
         retry={Boolean(staff.error ?? invites.error)}
@@ -90,23 +93,23 @@ export default function TeamStep() {
           className="rounded-card border-border bg-card flex flex-col gap-3 border p-4"
         >
           <h3 id="listed-title" className="text-lg">
-            {en.setup.team.listedTitle}
+            {t.setup.team.listedTitle}
           </h3>
-          <p className="text-ink-3 text-sm">{en.setup.team.listedHint}</p>
+          <p className="text-ink-3 text-sm">{t.setup.team.listedHint}</p>
           <TextField
-            label={en.setup.team.name}
+            label={t.setup.team.name}
             autoComplete="name"
             error={listedForm.formState.errors.displayName?.message}
             {...listedForm.register('displayName')}
           />
           <TextField
-            label={en.setup.team.role}
-            placeholder={en.setup.team.rolePlaceholder}
+            label={t.setup.team.role}
+            placeholder={t.setup.team.rolePlaceholder}
             error={listedForm.formState.errors.role?.message}
             {...listedForm.register('role', { setValueAs: optional })}
           />
           <Button type="submit" disabled={addListed.isPending}>
-            {addListed.isPending ? en.common.loading : en.setup.team.add}
+            {addListed.isPending ? t.common.loading : t.setup.team.add}
           </Button>
         </form>
 
@@ -121,28 +124,28 @@ export default function TeamStep() {
           className="rounded-card border-border bg-card flex flex-col gap-3 border p-4"
         >
           <h3 id="invite-title" className="text-lg">
-            {en.setup.team.inviteTitle}
+            {t.setup.team.inviteTitle}
           </h3>
-          <p className="text-ink-3 text-sm">{en.setup.team.inviteHint}</p>
+          <p className="text-ink-3 text-sm">{t.setup.team.inviteHint}</p>
           <TextField
-            label={en.setup.team.name}
+            label={t.setup.team.name}
             error={inviteForm.formState.errors.name?.message}
             {...inviteForm.register('name')}
           />
           <TextField
-            label={en.setup.team.email}
+            label={t.setup.team.email}
             type="email"
             autoComplete="off"
             error={inviteForm.formState.errors.email?.message}
             {...inviteForm.register('email')}
           />
           <Button type="submit" variant="ghost" disabled={invite.isPending}>
-            {invite.isPending ? en.common.loading : en.setup.team.invite}
+            {invite.isPending ? t.common.loading : t.setup.team.invite}
           </Button>
           {invite.data ? (
             <Notice tone="success">
               <span className="block">
-                {format(en.setup.team.inviteSent, { name: invite.variables.name })}
+                {format(t.setup.team.inviteSent, { name: invite.variables.name })}
               </span>
               <span className="mt-2 flex flex-wrap items-center gap-2">
                 <code className="bg-card text-ink rounded-control min-w-0 flex-1 px-2 py-1 text-sm [overflow-wrap:anywhere]">
@@ -155,13 +158,13 @@ export default function TeamStep() {
         </form>
       </div>
 
-      <h3 className="text-lg">{en.setup.team.listLabel}</h3>
+      <h3 className="text-lg">{t.setup.team.listLabel}</h3>
       {staff.isPending ? (
-        <p className="text-ink-3">{en.common.loading}</p>
+        <p className="text-ink-3">{t.common.loading}</p>
       ) : people.length === 0 ? (
-        <p className="text-ink-3">{en.setup.team.empty}</p>
+        <p className="text-ink-3">{t.setup.team.empty}</p>
       ) : (
-        <ul aria-label={en.setup.team.listLabel} className="flex flex-col gap-2">
+        <ul aria-label={t.setup.team.listLabel} className="flex flex-col gap-2">
           {people.map((p) => (
             <li
               key={p.id}
@@ -172,7 +175,7 @@ export default function TeamStep() {
                 {p.role ? <span className="text-ink-3 text-sm"> · {p.role}</span> : null}
               </span>
               <span className="text-ink-3 text-sm">
-                {p.hasLogin ? en.setup.team.hasLogin : en.setup.team.noLogin}
+                {p.hasLogin ? t.setup.team.hasLogin : t.setup.team.noLogin}
               </span>
             </li>
           ))}
@@ -180,11 +183,11 @@ export default function TeamStep() {
       )}
       {pending.length > 0 ? (
         <>
-          <h3 className="text-lg">{en.setup.team.pendingLabel}</h3>
-          <ul aria-label={en.setup.team.pendingLabel} className="flex flex-col gap-2">
+          <h3 className="text-lg">{t.setup.team.pendingLabel}</h3>
+          <ul aria-label={t.setup.team.pendingLabel} className="flex flex-col gap-2">
             {pending.map((i) => (
               <li key={i.id} className="text-ink-2 [overflow-wrap:anywhere]">
-                {format(en.setup.team.pendingRow, { name: i.name })}
+                {format(t.setup.team.pendingRow, { name: i.name })}
               </li>
             ))}
           </ul>

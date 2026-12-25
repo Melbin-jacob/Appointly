@@ -1,7 +1,7 @@
 'use client';
 
 import { queryKeys, type Service, type Staff } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format } from '@appointly/shared/copy';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -11,12 +11,14 @@ import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
 import { Button } from '@/components/ui/button';
 import { TwoTapButton } from '@/components/ui/TwoTapButton';
 import { api } from '@/lib/api-client';
+import { useCopy } from '@/lib/i18n/client';
 import { serviceMeta, serviceStaffText } from '@/lib/services';
 
 type Modal = { kind: 'add' } | { kind: 'edit'; service: Service } | null;
 
 /** PRD §2.1 Services: catalogue, add/edit, who can do it, remove (deactivate) and restore. */
 export function ServicesPanels() {
+  const t = useCopy();
   const { businessId, role } = useActiveBusiness();
   const isOwner = role === 'owner';
   const [modal, setModal] = useState<Modal>(null);
@@ -46,7 +48,7 @@ export function ServicesPanels() {
               setModal({ kind: 'add' });
             }}
           >
-            {en.services.add}
+            {t.services.add}
           </Button>
         </div>
       ) : null}
@@ -57,12 +59,12 @@ export function ServicesPanels() {
 
       <section aria-labelledby="services-title" className="flex flex-col gap-2">
         <h2 id="services-title" className="sr-only">
-          {en.services.listLabel}
+          {t.services.listLabel}
         </h2>
         {services.isPending ? (
-          <p className="text-ink-3">{en.common.loading}</p>
+          <p className="text-ink-3">{t.common.loading}</p>
         ) : active.length === 0 ? (
-          <p className="text-ink-3">{en.services.empty}</p>
+          <p className="text-ink-3">{t.services.empty}</p>
         ) : (
           <ul aria-labelledby="services-title" className="flex flex-col gap-2">
             {active.map((s) => (
@@ -85,9 +87,9 @@ export function ServicesPanels() {
       {isOwner && hidden.length > 0 ? (
         <section aria-labelledby="hidden-title" className="flex flex-col gap-2">
           <h2 id="hidden-title" className="text-ink-2 text-lg">
-            {en.services.hiddenLabel}
+            {t.services.hiddenLabel}
           </h2>
-          <p className="text-ink-3 text-sm">{en.services.hiddenHint}</p>
+          <p className="text-ink-3 text-sm">{t.services.hiddenHint}</p>
           <ul aria-labelledby="hidden-title" className="flex flex-col gap-2">
             {hidden.map((s) => (
               <HiddenRow key={s.id} service={s} businessId={businessId} onStatus={setStatus} />
@@ -105,7 +107,7 @@ export function ServicesPanels() {
             setModal(null);
           }}
           onSaved={(name) => {
-            setStatus(format(en.services.saved, { name }));
+            setStatus(format(t.services.saved, { name }));
           }}
         />
       ) : null}
@@ -128,11 +130,12 @@ function ServiceRow({
   onEdit: () => void;
   onStatus: (s: string) => void;
 }) {
+  const t = useCopy();
   const qc = useQueryClient();
   const remove = useMutation({
     mutationFn: () => api.call('services.delete', { params: { id: service.id }, businessId }),
     onSuccess: () => {
-      onStatus(format(en.services.removed, { name: service.name }));
+      onStatus(format(t.services.removed, { name: service.name }));
       return qc.invalidateQueries({ queryKey: queryKeys.services(businessId) });
     },
   });
@@ -151,8 +154,8 @@ function ServiceRow({
             {service.name}
             {service.category ? <span className="text-ink-3 font-normal"> · {service.category}</span> : null}
           </p>
-          <p className="text-ink-2 text-sm">{serviceMeta(service)}</p>
-          <p className="text-ink-3 text-sm">{serviceStaffText(service, team)}</p>
+          <p className="text-ink-2 text-sm">{serviceMeta(service, t)}</p>
+          <p className="text-ink-3 text-sm">{serviceStaffText(service, team, t)}</p>
         </div>
       </div>
       {canManage ? (
@@ -161,13 +164,13 @@ function ServiceRow({
             type="button"
             variant="ghost"
             onClick={onEdit}
-            aria-label={format(en.services.editLabel, { name: service.name })}
+            aria-label={format(t.services.editLabel, { name: service.name })}
           >
-            {en.services.edit}
+            {t.services.edit}
           </Button>
           <TwoTapButton
-            label={en.services.remove}
-            ariaLabel={format(en.services.removeLabel, { name: service.name })}
+            label={t.services.remove}
+            ariaLabel={format(t.services.removeLabel, { name: service.name })}
             disabled={remove.isPending}
             onConfirm={() => {
               remove.mutate();
@@ -193,19 +196,20 @@ function HiddenRow({
   businessId: string;
   onStatus: (s: string) => void;
 }) {
+  const t = useCopy();
   const qc = useQueryClient();
   const restore = useMutation({
     mutationFn: () =>
       api.call('services.update', { params: { id: service.id }, body: { isActive: true }, businessId }),
     onSuccess: () => {
-      onStatus(format(en.services.restored, { name: service.name }));
+      onStatus(format(t.services.restored, { name: service.name }));
       return qc.invalidateQueries({ queryKey: queryKeys.services(businessId) });
     },
   });
   return (
     <li className="rounded-control border-border flex flex-col gap-2 border border-dashed px-3 py-2 sm:flex-row sm:items-center">
       <span className="text-ink-2 min-w-0 flex-1 [overflow-wrap:anywhere]">
-        {service.name} <span className="text-ink-3 text-sm">· {serviceMeta(service)}</span>
+        {service.name} <span className="text-ink-3 text-sm">· {serviceMeta(service, t)}</span>
       </span>
       <Button
         type="button"
@@ -214,9 +218,9 @@ function HiddenRow({
         onClick={() => {
           restore.mutate();
         }}
-        aria-label={format(en.services.restoreLabel, { name: service.name })}
+        aria-label={format(t.services.restoreLabel, { name: service.name })}
       >
-        {en.services.restore}
+        {t.services.restore}
       </Button>
       {restore.error ? (
         <div className="w-full">

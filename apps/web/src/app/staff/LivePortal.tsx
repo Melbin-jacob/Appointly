@@ -1,13 +1,14 @@
 'use client';
 
-import { en } from '@appointly/shared/copy';
 import { useMemo } from 'react';
 
 import { StaffPortal } from '@/components/portal/StaffPortal';
 import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
+import { useCopy } from '@/lib/i18n/client';
 import { liveSource } from '@/lib/portal/source';
 
 export function LivePortal({ email, welcome }: { email: string | null; welcome: boolean }) {
+  const t = useCopy();
   const { businessId, timezone } = useActiveBusiness();
   const source = useMemo(() => liveSource(businessId), [businessId]);
   return (
@@ -16,7 +17,7 @@ export function LivePortal({ email, welcome }: { email: string | null; welcome: 
       businessId={businessId}
       timeZone={timezone}
       email={email}
-      initialStatus={welcome ? en.join.welcome : ''}
+      initialStatus={welcome ? t.join.welcome : ''}
     />
   );
 }

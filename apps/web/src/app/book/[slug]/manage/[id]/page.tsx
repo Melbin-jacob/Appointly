@@ -2,10 +2,14 @@ import type { Metadata } from 'next';
 
 import { EmbedFrame } from '@/components/book/EmbedFrame';
 import { PrivacyLink } from '@/components/book/PrivacyLink';
+import { getServerCopy } from '@/lib/i18n/server';
 
 import { ManageBooking } from './ManageBooking';
 
-export const metadata: Metadata = { title: 'Your booking', robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getServerCopy();
+  return { title: t.book.manage.title, robots: { index: false } };
+}
 
 /**
  * `/book/[slug]/manage/[id]#<token>`: the link from booking emails. The manage token stays in the URL

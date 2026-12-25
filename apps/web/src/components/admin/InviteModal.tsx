@@ -1,7 +1,7 @@
 'use client';
 
 import { type CreateInviteInput, createInviteSchema, queryKeys } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useRef } from 'react';
@@ -12,6 +12,8 @@ import { InviteLink } from '@/components/admin/InviteLink';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { api } from '@/lib/api-client';
+import { useCopy } from '@/lib/i18n/client';
+import { localized } from '@/lib/i18n/resolver';
 
 /** "Invite staff member" (PRD §5.4). The server emails the link; the owner can also copy it or mail it. */
 export function InviteModal({
@@ -23,6 +25,7 @@ export function InviteModal({
   businessName: string;
   onClose: () => void;
 }) {
+  const t = useCopy();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = dialog.current;
@@ -33,7 +36,7 @@ export function InviteModal({
   const titleId = useId();
 
   const form = useForm<CreateInviteInput>({
-    resolver: zodResolver(createInviteSchema),
+    resolver: localized(zodResolver(createInviteSchema), t),
     defaultValues: { name: '', email: '' },
   });
   const invite = useMutation({
@@ -51,12 +54,12 @@ export function InviteModal({
     >
       <div className="border-border flex items-center gap-3 border-b p-4">
         <h2 id={titleId} className="min-w-0 flex-1 text-2xl">
-          {en.staff.inviteModal.title}
+          {t.staff.inviteModal.title}
         </h2>
         <button
           type="button"
           onClick={close}
-          aria-label={en.staff.form.close}
+          aria-label={t.staff.form.close}
           className="rounded-control flex size-11 shrink-0 items-center justify-center text-xl hover:bg-black/5"
         >
           <span aria-hidden="true">✕</span>
@@ -66,9 +69,9 @@ export function InviteModal({
         {invite.data ? (
           <>
             <p className="text-lg font-semibold [overflow-wrap:anywhere]" role="status">
-              {format(en.staff.inviteModal.ready, { name: invite.variables.name })}
+              {format(t.staff.inviteModal.ready, { name: invite.variables.name })}
             </p>
-            <p className="text-ink-2">{en.staff.inviteModal.readyHint}</p>
+            <p className="text-ink-2">{t.staff.inviteModal.readyHint}</p>
             <InviteLink
               link={invite.data.link}
               name={invite.variables.name}
@@ -77,7 +80,7 @@ export function InviteModal({
             />
             <div className="flex justify-end">
               <Button type="button" onClick={close}>
-                {en.staff.inviteModal.done}
+                {t.staff.inviteModal.done}
               </Button>
             </div>
           </>
@@ -91,33 +94,33 @@ export function InviteModal({
             }}
             className="flex flex-col gap-3"
           >
-            <p className="text-ink-2">{en.staff.inviteModal.hint}</p>
+            <p className="text-ink-2">{t.staff.inviteModal.hint}</p>
             <TextField
-              label={en.staff.inviteModal.name}
-              placeholder={en.staff.inviteModal.namePlaceholder}
+              label={t.staff.inviteModal.name}
+              placeholder={t.staff.inviteModal.namePlaceholder}
               error={errors.name?.message}
               {...form.register('name')}
             />
             <TextField
-              label={en.staff.inviteModal.email}
+              label={t.staff.inviteModal.email}
               type="email"
               autoComplete="off"
               error={errors.email?.message}
               {...form.register('email')}
             />
             <TextField
-              label={en.staff.inviteModal.role}
-              placeholder={en.staff.inviteModal.rolePlaceholder}
+              label={t.staff.inviteModal.role}
+              placeholder={t.staff.inviteModal.rolePlaceholder}
               error={errors.role?.message}
               {...form.register('role')}
             />
             <ApiErrorNotice error={invite.error} />
             <div className="flex flex-wrap justify-end gap-2">
               <Button type="button" variant="ghost" onClick={close}>
-                {en.staff.form.cancel}
+                {t.staff.form.cancel}
               </Button>
               <Button type="submit" disabled={invite.isPending}>
-                {invite.isPending ? en.common.loading : en.staff.inviteModal.cta}
+                {invite.isPending ? t.common.loading : t.staff.inviteModal.cta}
               </Button>
             </div>
           </form>

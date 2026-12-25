@@ -1,6 +1,6 @@
 import type { Database } from '@appointly/db';
 import { addDaysIso, zonedParts, zonedToUtc } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { en, format, plural } from '@appointly/shared/copy';
 import { expect, test } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 
@@ -107,7 +107,7 @@ test('the week calendar shows staff chips, pending, continuation and an open Sun
   const grid = page.getByRole('table');
   // Mon–Sat plus the special-day Sunday.
   await expect(grid.getByRole('columnheader')).toHaveCount(8);
-  await expect(page.getByText(format(en.calendar.count, { n: 2 }))).toBeVisible();
+  await expect(page.getByText(plural('en', en.calendar.count, 2))).toBeVisible();
 
   // Both staff in the 10:00 Tuesday slot, named by staff; Lee's is awaiting approval.
   const patChip = grid.getByRole('button', { name: /^Pat Barber: Dana Long, Fade/ });
@@ -133,7 +133,7 @@ test('the week calendar shows staff chips, pending, continuation and an open Sun
   const month = page.getByRole('region', { name: en.calendar.month.label });
   await expect(
     month.getByRole('button', {
-      name: format(en.calendar.month.dayCount, { date: fullDate.format(utc(tuesday)), n: 2 }),
+      name: plural('en', en.calendar.month.dayCount, 2, { date: fullDate.format(utc(tuesday)) }),
     }),
   ).toBeVisible();
   await page.getByRole('button', { name: en.calendar.thisWeek }).click();

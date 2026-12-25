@@ -1,10 +1,9 @@
-import { en } from '@appointly/shared/copy';
+import type { Copy } from '@appointly/shared/copy';
 
-const W = en.portal.warnings;
-type Code = keyof typeof W;
-const isCode = (code: string): code is Code => Object.hasOwn(W, code);
+type Code = keyof Copy['portal']['warnings'];
 
 /** The request's availability code (GET /appointments/pending/mine) → warning copy; unknown codes get the generic one. */
-export function warningText(code: string): string {
-  return isCode(code) ? W[code] : W.VALIDATION;
+export function warningText(code: string, t: Copy): string {
+  const w = t.portal.warnings;
+  return Object.hasOwn(w, code) ? w[code as Code] : w.VALIDATION;
 }

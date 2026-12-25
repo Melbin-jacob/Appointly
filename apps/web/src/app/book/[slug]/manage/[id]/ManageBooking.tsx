@@ -1,7 +1,7 @@
 'use client';
 
 import { ApiError, manageTokenSchema, queryKeys, uuidSchema } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { type Copy, format } from '@appointly/shared/copy';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState, useSyncExternalStore } from 'react';
@@ -12,6 +12,7 @@ import { TextAreaField } from '@/components/ui/TextAreaField';
 import { TwoTapButton } from '@/components/ui/TwoTapButton';
 import { api } from '@/lib/api-client';
 import { whenLabel } from '@/lib/book/helpers';
+import { useCopy } from '@/lib/i18n/client';
 
 import { ReviewForm } from './ReviewForm';
 
@@ -32,8 +33,8 @@ function useHashToken(): string | null {
   );
 }
 
-function statusLabel(status: string): string {
-  const labels: Record<string, string> = en.book.manage.status;
+function statusLabel(status: string, t: Copy): string {
+  const labels: Record<string, string> = t.book.manage.status;
   return labels[status] ?? status;
 }
 
@@ -46,6 +47,7 @@ export function ManageBooking({
   id: string;
   embedded?: boolean;
 }) {
+  const t = useCopy();
   const bookHref = (s: string) => (embedded ? (`/book/${s}?embed=1` as const) : (`/book/${s}` as const));
   const hash = useHashToken();
   const token = hash !== null && manageTokenSchema.safeParse(hash).success ? hash : null;
@@ -71,14 +73,14 @@ export function ManageBooking({
     const status = view.error instanceof ApiError ? view.error.status : null;
     return (
       <section className={card}>
-        <h1 className="text-2xl">{en.book.manage.title}</h1>
+        <h1 className="text-2xl">{t.book.manage.title}</h1>
         {invalidLink || status === 404 ? (
-          <p>{en.book.manage.notFound}</p>
+          <p>{t.book.manage.notFound}</p>
         ) : (
           <ApiErrorNotice error={view.error} retry />
         )}
         <Link href={bookHref(slug)} className="text-gold-text font-semibold underline">
-          {en.book.manage.bookAgain}
+          {t.book.manage.bookAgain}
         </Link>
       </section>
     );
@@ -87,7 +89,7 @@ export function ManageBooking({
   if (!b) {
     return (
       <section className={card} aria-busy="true">
-        <h1 className="text-2xl">{en.book.manage.loading}</h1>
+        <h1 className="text-2xl">{t.book.manage.loading}</h1>
       </section>
     );
   }
@@ -96,25 +98,25 @@ export function ManageBooking({
       <div>
         <p className="text-ink-3 text-sm">{b.businessName}</p>
         <h1 id="manage-title" className="text-3xl">
-          {en.book.manage.title}
+          {t.book.manage.title}
         </h1>
       </div>
       <dl className="grid gap-2">
         <div>
-          <dt className="text-ink-3 text-sm">{en.book.service}</dt>
+          <dt className="text-ink-3 text-sm">{t.book.service}</dt>
           <dd className="font-semibold">
             {b.serviceName} · {b.staffName}
           </dd>
         </div>
         <div>
-          <dt className="text-ink-3 text-sm">{en.book.time}</dt>
-          <dd className="font-semibold">{whenLabel(b.start, b.timezone)}</dd>
+          <dt className="text-ink-3 text-sm">{t.book.time}</dt>
+          <dd className="font-semibold">{whenLabel(b.start, b.timezone, t.locale)}</dd>
         </div>
         <div>
           <dt className="sr-only">Status</dt>
           <dd>
             <span className="rounded-control bg-paper border-border inline-block border px-2 py-0.5 text-sm font-semibold">
-              {statusLabel(b.status)}
+              {statusLabel(b.status, t)}
             </span>
           </dd>
         </div>
@@ -122,15 +124,15 @@ export function ManageBooking({
 
       {cancel.isSuccess ? (
         <Notice tone="success">
-          {en.book.manage.cancelled}
-          {cancel.data.lateCancel ? <span className="block">{en.book.manage.lateCancel}</span> : null}
+          {t.book.manage.cancelled}
+          {cancel.data.lateCancel ? <span className="block">{t.book.manage.lateCancel}</span> : null}
         </Notice>
       ) : null}
 
       {b.canCancel && !cancel.isSuccess ? (
         <div className="border-border flex flex-col gap-3 border-t pt-4">
           <TextAreaField
-            label={en.book.manage.reason}
+            label={t.book.manage.reason}
             maxLength={500}
             value={reason}
             onChange={(e) => {
@@ -140,10 +142,10 @@ export function ManageBooking({
           <ApiErrorNotice error={cancel.error} />
           <div>
             <TwoTapButton
-              label={en.book.manage.cancel}
+              label={t.book.manage.cancel}
               ariaLabel={format('{label}: {when}', {
-                label: en.book.manage.cancel,
-                when: whenLabel(b.start, b.timezone),
+                label: t.book.manage.cancel,
+                when: whenLabel(b.start, b.timezone, t.locale),
               })}
               disabled={cancel.isPending}
               onConfirm={() => {
@@ -168,7 +170,7 @@ export function ManageBooking({
       ) : null}
 
       <Link href={bookHref(b.businessSlug)} className="text-gold-text font-semibold underline">
-        {en.book.manage.bookAgain}
+        {t.book.manage.bookAgain}
       </Link>
     </section>
   );

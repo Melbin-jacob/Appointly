@@ -1,23 +1,26 @@
 'use client';
 
 import { BRAND } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { type Copy, format } from '@appointly/shared/copy';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { LanguagePicker } from '@/components/ui/LanguagePicker';
+import { useCopy } from '@/lib/i18n/client';
+
 import { ThemeToggle } from './ThemeToggle';
 
 /** Admin sections. Each Phase 3 screen adds its entry when it ships (no links to unbuilt pages). */
-export const ADMIN_NAV: { href: Route; label: string; exact?: boolean }[] = [
-  { href: '/admin', label: en.shell.nav.dashboard, exact: true },
-  { href: '/admin/calendar', label: en.shell.nav.calendar },
-  { href: '/admin/appointments', label: en.shell.nav.appointments },
-  { href: '/admin/clients', label: en.shell.nav.clients },
-  { href: '/admin/waitlist', label: en.shell.nav.waitlist },
-  { href: '/admin/staff', label: en.shell.nav.staff },
-  { href: '/admin/services', label: en.shell.nav.services },
-  { href: '/admin/settings', label: en.shell.nav.settings },
+export const ADMIN_NAV: { href: Route; key: keyof Copy['shell']['nav']; exact?: boolean }[] = [
+  { href: '/admin', key: 'dashboard', exact: true },
+  { href: '/admin/calendar', key: 'calendar' },
+  { href: '/admin/appointments', key: 'appointments' },
+  { href: '/admin/clients', key: 'clients' },
+  { href: '/admin/waitlist', key: 'waitlist' },
+  { href: '/admin/staff', key: 'staff' },
+  { href: '/admin/services', key: 'services' },
+  { href: '/admin/settings', key: 'settings' },
 ];
 
 function isActive(pathname: string, href: string, exact?: boolean): boolean {
@@ -35,11 +38,12 @@ export function SidebarContent({
   idPrefix: string;
   onNavigate?: () => void;
 }) {
+  const t = useCopy();
   const pathname = usePathname();
   return (
     <div className="flex h-full min-h-0 flex-col gap-6 p-4">
       <p className="font-heading text-gold text-xl font-bold">{BRAND.name}</p>
-      <nav aria-label={en.shell.mainNav} className="min-h-0 flex-1 overflow-y-auto">
+      <nav aria-label={t.shell.mainNav} className="min-h-0 flex-1 overflow-y-auto">
         <ul className="flex flex-col gap-1">
           {ADMIN_NAV.map((item) => {
             const active = isActive(pathname, item.href, item.exact);
@@ -55,7 +59,7 @@ export function SidebarContent({
                       : 'text-white/75'
                   }`}
                 >
-                  {item.label}
+                  {t.shell.nav[item.key]}
                 </Link>
               </li>
             );
@@ -65,9 +69,10 @@ export function SidebarContent({
       <div className="flex flex-col gap-3">
         {email ? (
           <p className="text-xs [overflow-wrap:anywhere] text-white/60">
-            {format(en.shell.signedInAs, { email })}
+            {format(t.shell.signedInAs, { email })}
           </p>
         ) : null}
+        <LanguagePicker tone="dark" />
         <ThemeToggle name={`${idPrefix}-theme`} />
       </div>
     </div>

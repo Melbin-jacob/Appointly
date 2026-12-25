@@ -1,7 +1,8 @@
 'use client';
 
-import { en } from '@appointly/shared/copy';
 import { type ReactNode, useCallback, useEffect, useRef } from 'react';
+
+import { useCopy } from '@/lib/i18n/client';
 
 import { type ActiveBusiness, ActiveBusinessProvider } from './ActiveBusiness';
 import { LiveUpdates } from './LiveUpdates';
@@ -21,6 +22,7 @@ export function AdminShell({
   email: string | null;
   children: ReactNode;
 }) {
+  const t = useCopy();
   const drawer = useRef<HTMLDialogElement>(null);
   const close = useCallback(() => drawer.current?.close(), []);
 
@@ -43,7 +45,7 @@ export function AdminShell({
         href="#main"
         className="bg-gold text-on-gold rounded-control sr-only z-50 px-4 py-2 focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
       >
-        {en.shell.skipToContent}
+        {t.shell.skipToContent}
       </a>
       <div className="flex min-h-dvh">
         <aside className="bg-sidebar-bg sticky top-0 hidden h-dvh w-[var(--sidebar-w)] shrink-0 min-[681px]:block">
@@ -52,7 +54,7 @@ export function AdminShell({
 
         <dialog
           ref={drawer}
-          aria-label={en.shell.mainNav}
+          aria-label={t.shell.mainNav}
           className="drawer bg-sidebar-bg m-0 h-dvh max-h-none w-[min(var(--sidebar-w),85vw)] max-w-none p-0 text-white backdrop:bg-black/50 open:flex open:flex-col min-[681px]:hidden"
           style={{ insetInlineStart: 0, insetInlineEnd: 'auto' }}
           onClick={(e) => {
@@ -64,7 +66,7 @@ export function AdminShell({
             <button
               type="button"
               onClick={close}
-              aria-label={en.shell.closeMenu}
+              aria-label={t.shell.closeMenu}
               className="rounded-control flex size-11 items-center justify-center text-2xl text-white/80 hover:bg-white/10"
             >
               <span aria-hidden="true">✕</span>
@@ -79,7 +81,7 @@ export function AdminShell({
           <header className="border-border bg-paper/90 sticky top-0 z-10 flex min-h-14 items-center gap-3 border-b px-4 backdrop-blur sm:px-8">
             <button
               type="button"
-              aria-label={en.shell.openMenu}
+              aria-label={t.shell.openMenu}
               aria-haspopup="dialog"
               onClick={() => drawer.current?.showModal()}
               className="rounded-control -ms-2 flex size-11 items-center justify-center text-xl hover:bg-black/5 min-[681px]:hidden"
@@ -92,7 +94,7 @@ export function AdminShell({
                 type="submit"
                 className="rounded-control border-border bg-card hover:bg-paper min-h-11 border px-4"
               >
-                {en.auth.signOut}
+                {t.auth.signOut}
               </button>
             </form>
           </header>

@@ -4,8 +4,10 @@ import { toBookingSummary } from '@appointly/db';
 import {
   ApiError,
   type BookingSummary,
-  en,
+  DEFAULT_LOCALE,
   format,
+  getCopy,
+  type Locale,
   type PublicBookingInput,
   type PublicReviewInput,
   type PublicWaitlistInput,
@@ -40,6 +42,7 @@ const normEmail = (e: string) => e.trim().toLowerCase();
 export async function startVerification(
   input: { businessSlug: string; email: string; turnstileToken: string },
   headers: Headers,
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<void> {
   await verifyTurnstile(input.turnstileToken, clientIp(headers));
   const code = generateEmailCode();
@@ -53,8 +56,8 @@ export async function startVerification(
   const values = { code, business };
   const sent = await sendEmail({
     to: input.email,
-    subject: format(en.email.verifyCodeSubject, values),
-    text: format(en.email.verifyCodeBody, values),
+    subject: format(getCopy(locale).email.verifyCodeSubject, values),
+    text: format(getCopy(locale).email.verifyCodeBody, values),
     kind: 'verify-code',
   });
   // Local development without an email provider: surface the code in the server log only.
@@ -97,6 +100,7 @@ async function businessIdForSlug(slug: string): Promise<string> {
 export async function createPublicBooking(
   input: PublicBookingInput,
   idempotencyKey: string,
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<{ appointmentId: string; status: 'pending'; manageToken: string }> {
   const db = createAdminClient();
   requireVerified(input.verificationToken, input.customer.email, await businessIdForSlug(input.businessSlug));
@@ -122,6 +126,7 @@ export async function createPublicBooking(
       name: input.customer.name,
       email: input.customer.email,
       phone: input.customer.phone ?? null,
+      locale,
     },
     p_sms_consent: input.consent.sms ?? false,
     p_manage_token_hash: hashManageToken(manageTokenFor(id)),
@@ -172,7 +177,10 @@ export async function submitReview(input: PublicReviewInput): Promise<string> {
 }
 
 // ── Waitlist ───────────────────────────────────────────────────────────────────────────────────────
-export async function joinWaitlist(input: PublicWaitlistInput): Promise<string> {
+export async function joinWaitlist(
+  input: PublicWaitlistInput,
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<string> {
   requireVerified(input.verificationToken, input.customer.email, await businessIdForSlug(input.businessSlug));
   const { data, error } = await createAdminClient().rpc('public_join_waitlist', {
     p_slug: input.businessSlug,
@@ -181,6 +189,7 @@ export async function joinWaitlist(input: PublicWaitlistInput): Promise<string> 
       name: input.customer.name,
       email: input.customer.email,
       phone: input.customer.phone ?? null,
+      locale,
     },
     p_date_from: input.dateFrom,
     ...(input.dateTo ? { p_date_to: input.dateTo } : {}),

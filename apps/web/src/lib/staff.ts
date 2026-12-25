@@ -1,17 +1,29 @@
-import type { StaffDayHours } from '@appointly/shared';
+import type { Locale, StaffDayHours } from '@appointly/shared';
 
-const DAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const time = new Intl.DateTimeFormat('en-CA', { timeStyle: 'short', timeZone: 'UTC' });
-const fmt = (m: number) => time.format(new Date(Date.UTC(2000, 0, 1, 0, m)));
+import { dateFmt } from '@/lib/i18n/intl';
+
+/** Minutes from midnight → "9:00 a.m." in the locale's style. */
+export function minutesLabel(m: number, locale: Locale): string {
+  return dateFmt(locale, { timeStyle: 'short', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(2000, 0, 1, 0, m)),
+  );
+}
+
+/** Weekday (0 = Monday) → short name ("Mon", "lun."). 2024-01-01 was a Monday. */
+export function weekdayShort(weekday: number, locale: Locale): string {
+  return dateFmt(locale, { weekday: 'short', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(2024, 0, 1 + weekday, 12)),
+  );
+}
 
 /** Day list with runs collapsed: [0,1,2,3,4] → "Mon–Fri"; [0,2,3,4] → "Mon, Wed–Fri". */
-function dayRuns(days: number[]): string {
+function dayRuns(days: number[], locale: Locale): string {
   const out: string[] = [];
   for (let i = 0; i < days.length;) {
     let j = i;
     while (j + 1 < days.length && days[j + 1] === (days[j] ?? 0) + 1) j++;
-    const a = DAY[days[i] ?? 0] ?? '';
-    const b = DAY[days[j] ?? 0] ?? '';
+    const a = weekdayShort(days[i] ?? 0, locale);
+    const b = weekdayShort(days[j] ?? 0, locale);
     out.push(j - i >= 2 ? `${a}–${b}` : j > i ? `${a}, ${b}` : a);
     i = j + 1;
   }
@@ -23,19 +35,19 @@ function dayRuns(days: number[]): string {
  * the days with times per group ("Mon–Thu 9:00 a.m.–5:00 p.m. · Sat 10:00 a.m.–2:00 p.m."). `null` when the
  * staff member has no hours of their own (they follow the shop's) or works no days.
  */
-export function hoursSummary(schedule: readonly StaffDayHours[]): string | null {
+export function hoursSummary(schedule: readonly StaffDayHours[], locale: Locale): string | null {
   const working = [...schedule].filter((d) => d.isWorking).sort((a, b) => a.weekday - b.weekday);
   if (working.length === 0) return null;
   const groups = new Map<string, number[]>();
   for (const d of working) {
-    const key = `${fmt(d.startMin)}–${fmt(d.endMin)}`;
+    const key = `${minutesLabel(d.startMin, locale)}–${minutesLabel(d.endMin, locale)}`;
     groups.set(key, [...(groups.get(key) ?? []), d.weekday]);
   }
   if (groups.size === 1) {
     const [[range, days] = ['', []]] = [...groups.entries()];
-    return `${dayRuns(days)} · ${range}`;
+    return `${dayRuns(days, locale)} · ${range}`;
   }
-  return [...groups.entries()].map(([range, days]) => `${dayRuns(days)} ${range}`).join(' · ');
+  return [...groups.entries()].map(([range, days]) => `${dayRuns(days, locale)} ${range}`).join(' · ');
 }
 
 /** Initials for the avatar fallback: "Devon K." → "DK", "Aisha" → "A". */

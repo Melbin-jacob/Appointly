@@ -1,4 +1,4 @@
-import { en, format } from '@appointly/shared/copy';
+import { en, format, plural } from '@appointly/shared/copy';
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { admin, visitor } from './book-helpers';
@@ -153,7 +153,7 @@ test('signup → setup → invite → join → book → accept → no-show → b
 
   // The next request carries the red badge — for Lee deciding it, and for the owner.
   await bookOnline(browser, slug, clientEmail, day3 ?? 4);
-  const badge = format(en.dashboard.riskBadge, { n: 2 });
+  const badge = plural('en', en.dashboard.riskBadge, 2);
   await staff.goto('/staff');
   const request = staff.getByRole('list', { name: en.portal.requests.title }).getByRole('listitem');
   await expect(request).toHaveCount(1);

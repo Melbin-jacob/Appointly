@@ -1,9 +1,9 @@
-import { siteValues } from '@appointly/shared';
+import { type Locale, siteValues } from '@appointly/shared';
 import { format } from '@appointly/shared/copy';
 
-/** Fill marketing / legal copy: brand, contacts and prices, plus page-specific values. */
-export function site(template: string, extra: Record<string, string | number> = {}): string {
-  return format(template, { ...siteValues(), ...extra });
+/** Fill marketing / legal copy: brand, contacts and prices (formatted for `locale`), plus page-specific values. */
+export function site(template: string, locale: Locale, extra: Record<string, string | number> = {}): string {
+  return format(template, { ...siteValues(locale), ...extra });
 }
 
 export const primaryLink =

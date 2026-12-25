@@ -1,13 +1,13 @@
 import { BRAND } from '@appointly/shared';
-import { en } from '@appointly/shared/copy';
 import Link from 'next/link';
 
+import { getServerCopy } from '@/lib/i18n/server';
 import { primaryLink, site } from '@/lib/site';
 
-const m = en.marketing.nav;
-
 /** Marketing header: brand, Pricing, Sign in, Start free trial. Wraps at 400 px. */
-export function SiteHeader() {
+export async function SiteHeader() {
+  const t = await getServerCopy();
+  const m = t.marketing.nav;
   return (
     <header className="border-border border-b">
       <nav
@@ -16,7 +16,7 @@ export function SiteHeader() {
       >
         <Link
           href="/"
-          aria-label={site(m.home)}
+          aria-label={site(m.home, t.locale)}
           className="font-heading text-gold-text min-h-11 content-center text-2xl font-bold"
         >
           {BRAND.name}

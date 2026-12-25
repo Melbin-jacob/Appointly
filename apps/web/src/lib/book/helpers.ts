@@ -1,4 +1,6 @@
-import { addDaysIso, type PublicBusiness } from '@appointly/shared';
+import { addDaysIso, type Locale, type PublicBusiness } from '@appointly/shared';
+
+import { dateFmt, numberFmt } from '@/lib/i18n/intl';
 
 type Service = PublicBusiness['services'][number];
 type Staff = PublicBusiness['staff'][number];
@@ -30,37 +32,26 @@ export function nextDays(today: string, count = DAY_STRIP): string[] {
   return Array.from({ length: count }, (_, i) => addDaysIso(today, i));
 }
 
-const dayFmt = new Intl.DateTimeFormat('en-CA', {
-  weekday: 'short',
-  month: 'short',
-  day: 'numeric',
-  timeZone: 'UTC',
-});
-const longDayFmt = new Intl.DateTimeFormat('en-CA', { dateStyle: 'full', timeZone: 'UTC' });
-
 function utcNoon(date: string): Date {
   const [y, m, d] = date.split('-').map(Number);
   return new Date(Date.UTC(y ?? 2000, (m ?? 1) - 1, d ?? 1, 12));
 }
 
 /** A calendar date (not an instant) → "Thu, Mar 11"; `long` → "Thursday, March 11, 2027". */
-export function dayLabel(date: string, long = false): string {
-  return (long ? longDayFmt : dayFmt).format(utcNoon(date));
+export function dayLabel(date: string, locale: Locale, long = false): string {
+  const options: Intl.DateTimeFormatOptions = long
+    ? { dateStyle: 'full', timeZone: 'UTC' }
+    : { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' };
+  return dateFmt(locale, options).format(utcNoon(date));
 }
 
 /** An instant shown on the business clock, e.g. "Thursday, March 11, 2027 at 10:00 a.m.". */
-export function whenLabel(iso: string, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-CA', { dateStyle: 'full', timeStyle: 'short', timeZone }).format(
-    new Date(iso),
-  );
+export function whenLabel(iso: string, timeZone: string, locale: Locale): string {
+  return dateFmt(locale, { dateStyle: 'full', timeStyle: 'short', timeZone }).format(new Date(iso));
 }
 
 /** "$45.00" in the service currency; null when there is no price. */
-export function priceLabel(price: number | null, currency: string): string | null {
+export function priceLabel(price: number | null, currency: string, locale: Locale): string | null {
   if (price === null) return null;
-  return new Intl.NumberFormat('en-CA', {
-    style: 'currency',
-    currency,
-    currencyDisplay: 'narrowSymbol',
-  }).format(price);
+  return numberFmt(locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(price);
 }

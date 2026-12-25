@@ -1,7 +1,8 @@
 'use client';
 
+import type { Locale } from '@appointly/shared';
 import { addDaysIso, type Appointment, queryKeys, zonedParts } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format, plural } from '@appointly/shared/copy';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type CSSProperties, useMemo, useState } from 'react';
 
@@ -14,12 +15,15 @@ import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { api } from '@/lib/api-client';
 import { buildCalendarGrid, type GridChip, mondayOf } from '@/lib/calendar-grid';
+import { useCopy } from '@/lib/i18n/client';
+import { dateFmt } from '@/lib/i18n/intl';
 import { useBusinessLookups } from '@/lib/use-business-lookups';
 
-const rowTime = new Intl.DateTimeFormat('en-CA', { timeStyle: 'short', timeZone: 'UTC' });
-const fmtRow = (minute: number) => rowTime.format(new Date(Date.UTC(2000, 0, 1, 0, minute)));
-const dayHead = new Intl.DateTimeFormat('en-CA', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
-const weekDate = new Intl.DateTimeFormat('en-CA', { dateStyle: 'medium', timeZone: 'UTC' });
+const rowTime = (locale: Locale) => dateFmt(locale, { timeStyle: 'short', timeZone: 'UTC' });
+const fmtRow = (minute: number, locale: Locale) =>
+  rowTime(locale).format(new Date(Date.UTC(2000, 0, 1, 0, minute)));
+const dayHead = (locale: Locale) => dateFmt(locale, { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+const weekDate = (locale: Locale) => dateFmt(locale, { dateStyle: 'medium', timeZone: 'UTC' });
 const utc = (date: string) => new Date(`${date}T12:00:00Z`);
 
 /** Staff colour as a chip: tinted background, coloured start border; dashed outline while pending. */
@@ -38,6 +42,7 @@ function chipStyle(color: string | null, pending: boolean, tint: number): CSSPro
  * closed, "↳ Name" while a booking continues. Mini month to jump weeks; chips open the booking drawer.
  */
 export function CalendarPanels() {
+  const t = useCopy();
   const { businessId, timezone, staffId: myStaffId } = useActiveBusiness();
   const qc = useQueryClient();
   const [today] = useState(() => zonedParts(new Date(), timezone).date);
@@ -72,7 +77,7 @@ export function CalendarPanels() {
     [week.data, step, timezone],
   );
 
-  const chipTime = new Intl.DateTimeFormat('en-CA', { timeStyle: 'short', timeZone: timezone });
+  const chipTime = dateFmt(t.locale, { timeStyle: 'short', timeZone: timezone });
   const open = async (id: string) => {
     setOpenError(null);
     try {
@@ -86,7 +91,7 @@ export function CalendarPanels() {
     }
   };
   const chipLabel = (c: GridChip) =>
-    format(c.pending ? en.calendar.chipPending : en.calendar.chipLabel, {
+    format(c.pending ? t.calendar.chipPending : t.calendar.chipLabel, {
       staff: c.staffName,
       client: c.clientName,
       service: c.serviceName,
@@ -99,7 +104,7 @@ export function CalendarPanels() {
         <Button
           type="button"
           variant="ghost"
-          aria-label={en.calendar.prevWeek}
+          aria-label={t.calendar.prevWeek}
           onClick={() => {
             goToWeek(addDaysIso(weekStart, -7));
           }}
@@ -116,12 +121,12 @@ export function CalendarPanels() {
             goToWeek(mondayOf(today));
           }}
         >
-          {en.calendar.thisWeek}
+          {t.calendar.thisWeek}
         </Button>
         <Button
           type="button"
           variant="ghost"
-          aria-label={en.calendar.nextWeek}
+          aria-label={t.calendar.nextWeek}
           onClick={() => {
             goToWeek(addDaysIso(weekStart, 7));
           }}
@@ -134,7 +139,7 @@ export function CalendarPanels() {
           aria-live="polite"
           className="order-first w-full min-w-0 text-xl sm:order-none sm:w-auto sm:flex-1"
         >
-          {format(en.calendar.weekLabel, { date: weekDate.format(utc(weekStart)) })}
+          {format(t.calendar.weekLabel, { date: weekDate(t.locale).format(utc(weekStart)) })}
         </h2>
         <Button
           type="button"
@@ -144,7 +149,7 @@ export function CalendarPanels() {
             setCreating(true);
           }}
         >
-          {en.bookingForm.open}
+          {t.bookingForm.open}
         </Button>
       </div>
       <div aria-live="polite">{booked ? <Notice tone="success">{booked}</Notice> : null}</div>
@@ -168,13 +173,11 @@ export function CalendarPanels() {
               <ApiErrorNotice error={week.error} retry />
             </div>
           ) : !grid ? (
-            <p className="text-ink-3 p-4">{en.common.loading}</p>
+            <p className="text-ink-3 p-4">{t.common.loading}</p>
           ) : (
             <>
               <div className="border-border flex flex-wrap items-center gap-x-4 gap-y-1 border-b px-4 py-3 text-sm">
-                <span className="font-semibold">
-                  {grid.total === 1 ? en.calendar.countOne : format(en.calendar.count, { n: grid.total })}
-                </span>
+                <span className="font-semibold">{plural(t.locale, t.calendar.count, grid.total)}</span>
                 {grid.staff.map((s) => (
                   <span key={s.id} className="text-ink-2 inline-flex items-center gap-1.5">
                     <span
@@ -185,13 +188,21 @@ export function CalendarPanels() {
                     {s.name}
                   </span>
                 ))}
-                <span className="text-ink-3">{format(en.calendar.legend, { slot: step })}</span>
+                <span className="text-ink-3">{format(t.calendar.legend, { slot: step })}</span>
               </div>
-              {grid.total === 0 ? <p className="text-ink-3 px-4 pt-3 text-sm">{en.calendar.empty}</p> : null}
-              <div className="overflow-x-auto">
+              {grid.total === 0 ? <p className="text-ink-3 px-4 pt-3 text-sm">{t.calendar.empty}</p> : null}
+              {/* Scrolls sideways on narrow screens: focusable so keyboard users can scroll it (WCAG 2.1.1). */}
+              <div
+                className="focus-visible:ring-gold-ring overflow-x-auto focus-visible:ring-2 focus-visible:outline-none"
+                tabIndex={0}
+                role="region"
+                aria-label={format(t.calendar.gridCaption, {
+                  date: weekDate(t.locale).format(utc(weekStart)),
+                })}
+              >
                 <table className="w-full min-w-[40rem] border-collapse text-sm">
                   <caption className="sr-only">
-                    {format(en.calendar.gridCaption, { date: weekDate.format(utc(weekStart)) })}
+                    {format(t.calendar.gridCaption, { date: weekDate(t.locale).format(utc(weekStart)) })}
                   </caption>
                   <thead>
                     <tr>
@@ -199,7 +210,7 @@ export function CalendarPanels() {
                         scope="col"
                         className="bg-card text-ink-3 sticky start-0 z-[1] w-20 px-2 py-2 text-start text-xs font-medium"
                       >
-                        {en.calendar.time}
+                        {t.calendar.time}
                       </th>
                       {grid.days.map((d) => (
                         <th
@@ -210,15 +221,15 @@ export function CalendarPanels() {
                           } ${d.hours.isOpen ? '' : 'bg-paper'}`}
                         >
                           <span aria-current={d.date === today ? 'date' : undefined}>
-                            {dayHead.format(utc(d.date))}
+                            {dayHead(t.locale).format(utc(d.date))}
                           </span>
                           {d.hours.note || !d.hours.isOpen ? (
                             <span className="text-ink-3 block text-xs font-normal">
                               {d.hours.isOpen
                                 ? d.hours.note
                                 : d.hours.note
-                                  ? format(en.calendar.closedNote, { note: d.hours.note })
-                                  : en.calendar.closed}
+                                  ? format(t.calendar.closedNote, { note: d.hours.note })
+                                  : t.calendar.closed}
                             </span>
                           ) : null}
                         </th>
@@ -234,7 +245,7 @@ export function CalendarPanels() {
                             row.minute % 60 ? 'text-ink-3' : 'text-ink-2'
                           }`}
                         >
-                          {fmtRow(row.minute)}
+                          {fmtRow(row.minute, t.locale)}
                         </th>
                         {row.cells.map((cell, i) => (
                           <td
@@ -262,15 +273,15 @@ export function CalendarPanels() {
                                 {cell.continues.map((c) => (
                                   <span
                                     key={c.staffId}
-                                    title={format(en.calendar.continuesLabel, { name: c.staffName })}
+                                    title={format(t.calendar.continuesLabel, { name: c.staffName })}
                                     style={chipStyle(c.color, false, 9)}
                                     className="rounded-control text-ink-2 truncate px-2 py-1 text-xs opacity-80"
                                   >
                                     <span aria-hidden="true">
-                                      {format(en.calendar.continues, { name: c.staffName })}
+                                      {format(t.calendar.continues, { name: c.staffName })}
                                     </span>
                                     <span className="sr-only">
-                                      {format(en.calendar.continuesLabel, { name: c.staffName })}
+                                      {format(t.calendar.continuesLabel, { name: c.staffName })}
                                     </span>
                                   </span>
                                 ))}
@@ -311,7 +322,7 @@ export function CalendarPanels() {
             setCreating(false);
           }}
           onSaved={(appt) => {
-            setBooked(format(en.bookingForm.created, { client: appt.client.name }));
+            setBooked(format(t.bookingForm.created, { client: appt.client.name }));
             goToWeek(mondayOf(zonedParts(new Date(appt.start), timezone).date));
           }}
         />

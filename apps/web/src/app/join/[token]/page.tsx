@@ -1,10 +1,14 @@
 import type { Metadata } from 'next';
 
+import { getServerCopy } from '@/lib/i18n/server';
 import { getSessionContext } from '@/server/session';
 
 import { JoinFlow } from './JoinFlow';
 
-export const metadata: Metadata = { title: 'Join your team', robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getServerCopy();
+  return { title: t.join.metaTitle, robots: { index: false } };
+}
 
 /**
  * `/join/[token]` (PRD §2.3 C): public, so the invitation can be checked before sign-in. The token stays

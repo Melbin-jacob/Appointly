@@ -434,6 +434,7 @@ export type Database = {
           email: string | null;
           email_consent_at: string | null;
           id: string;
+          locale: string | null;
           name: string;
           phone: string | null;
           sms_consent_at: string | null;
@@ -446,6 +447,7 @@ export type Database = {
           email?: string | null;
           email_consent_at?: string | null;
           id?: string;
+          locale?: string | null;
           name: string;
           phone?: string | null;
           sms_consent_at?: string | null;
@@ -457,6 +459,7 @@ export type Database = {
           email?: string | null;
           email_consent_at?: string | null;
           id?: string;
+          locale?: string | null;
           name?: string;
           phone?: string | null;
           sms_consent_at?: string | null;

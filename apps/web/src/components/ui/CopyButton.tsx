@@ -1,10 +1,13 @@
 'use client';
 
-import { en } from '@appointly/shared/copy';
 import { useState } from 'react';
 
+import { useCopy } from '@/lib/i18n/client';
+
 /** Copies `text`; announces "Copied" politely for screen readers. */
-export function CopyButton({ text, label = en.setup.team.copyLink }: { text: string; label?: string }) {
+export function CopyButton({ text, label }: { text: string; label?: string }) {
+  const t = useCopy();
+  const labelText = label ?? t.setup.team.copyLink;
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -19,7 +22,7 @@ export function CopyButton({ text, label = en.setup.team.copyLink }: { text: str
       }}
       className="rounded-control border-border bg-card hover:bg-paper min-h-11 shrink-0 border px-4 font-semibold"
     >
-      <span aria-live="polite">{copied ? en.setup.team.copied : label}</span>
+      <span aria-live="polite">{copied ? t.setup.team.copied : labelText}</span>
     </button>
   );
 }

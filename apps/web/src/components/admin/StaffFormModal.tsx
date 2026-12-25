@@ -8,7 +8,7 @@ import {
   type StaffFormValues,
   toStaffUpdate,
 } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format } from '@appointly/shared/copy';
 import { light } from '@appointly/ui-tokens';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -21,6 +21,8 @@ import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { TextAreaField } from '@/components/ui/TextAreaField';
 import { api } from '@/lib/api-client';
+import { useCopy } from '@/lib/i18n/client';
+import { localized } from '@/lib/i18n/resolver';
 import { uploadSigned } from '@/lib/photo-upload';
 
 interface Props {
@@ -35,6 +37,7 @@ interface Props {
  * covers profile, calendar colour and photo. Native modal <dialog>: Esc closes, focus returns.
  */
 export function StaffFormModal({ businessId, staff, onClose }: Props) {
+  const t = useCopy();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = dialog.current;
@@ -46,7 +49,7 @@ export function StaffFormModal({ businessId, staff, onClose }: Props) {
   const titleId = useId();
 
   const form = useForm<StaffFormValues, unknown, StaffFormOutput>({
-    resolver: zodResolver(staffFormSchema),
+    resolver: localized(zodResolver(staffFormSchema), t),
     defaultValues: {
       displayName: staff?.displayName ?? '',
       role: staff?.role ?? '',
@@ -84,12 +87,12 @@ export function StaffFormModal({ businessId, staff, onClose }: Props) {
     >
       <div className="border-border flex items-center gap-3 border-b p-4">
         <h2 id={titleId} className="min-w-0 flex-1 text-2xl [overflow-wrap:anywhere]">
-          {staff ? format(en.staff.form.editTitle, { name: staff.displayName }) : en.staff.form.addTitle}
+          {staff ? format(t.staff.form.editTitle, { name: staff.displayName }) : t.staff.form.addTitle}
         </h2>
         <button
           type="button"
           onClick={close}
-          aria-label={en.staff.form.close}
+          aria-label={t.staff.form.close}
           className="rounded-control flex size-11 shrink-0 items-center justify-center text-xl hover:bg-black/5"
         >
           <span aria-hidden="true">✕</span>
@@ -104,7 +107,7 @@ export function StaffFormModal({ businessId, staff, onClose }: Props) {
         }}
         className="flex min-h-0 flex-col gap-3 overflow-y-auto p-4"
       >
-        {staff ? null : <p className="text-ink-3 text-sm">{en.staff.form.addHint}</p>}
+        {staff ? null : <p className="text-ink-3 text-sm">{t.staff.form.addHint}</p>}
         {staff ? (
           <PhotoField
             name={staff.displayName}
@@ -136,44 +139,44 @@ export function StaffFormModal({ businessId, staff, onClose }: Props) {
           />
         ) : null}
         <TextField
-          label={en.staff.form.name}
-          placeholder={en.staff.inviteModal.namePlaceholder}
+          label={t.staff.form.name}
+          placeholder={t.staff.inviteModal.namePlaceholder}
           error={errors.displayName?.message}
           {...form.register('displayName')}
         />
         <TextField
-          label={en.staff.form.role}
-          placeholder={en.staff.inviteModal.rolePlaceholder}
+          label={t.staff.form.role}
+          placeholder={t.staff.inviteModal.rolePlaceholder}
           error={errors.role?.message}
           {...form.register('role')}
         />
         {staff ? (
           <>
             <TextField
-              label={en.staff.form.email}
+              label={t.staff.form.email}
               type="email"
               autoComplete="off"
               error={errors.email?.message}
               {...form.register('email')}
             />
             <TextField
-              label={en.staff.form.phone}
+              label={t.staff.form.phone}
               type="tel"
               autoComplete="off"
               error={errors.phone?.message}
               {...form.register('phone')}
             />
-            <TextAreaField label={en.staff.form.bio} error={errors.bio?.message} {...form.register('bio')} />
+            <TextAreaField label={t.staff.form.bio} error={errors.bio?.message} {...form.register('bio')} />
           </>
         ) : null}
         <ColorField error={errors.color?.message} {...form.register('color')} />
         <ApiErrorNotice error={save.error} />
         <div className="flex flex-wrap justify-end gap-2">
           <Button type="button" variant="ghost" onClick={close}>
-            {en.staff.form.cancel}
+            {t.staff.form.cancel}
           </Button>
           <Button type="submit" disabled={save.isPending}>
-            {save.isPending ? en.common.loading : en.staff.form.save}
+            {save.isPending ? t.common.loading : t.staff.form.save}
           </Button>
         </div>
       </form>
@@ -184,11 +187,12 @@ export function StaffFormModal({ businessId, staff, onClose }: Props) {
 type FieldProps = React.InputHTMLAttributes<HTMLInputElement> & { error?: string | undefined };
 
 function ColorField({ error, ref, ...props }: FieldProps & { ref?: React.Ref<HTMLInputElement> }) {
+  const t = useCopy();
   const id = useId();
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-ink-2 font-medium">
-        {en.staff.form.color}
+        {t.staff.form.color}
       </label>
       <input
         ref={ref}

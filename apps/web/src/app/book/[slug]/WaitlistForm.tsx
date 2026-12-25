@@ -8,7 +8,7 @@ import {
   waitlistFormSchema,
   type WaitlistFormValues,
 } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
@@ -18,6 +18,8 @@ import { ApiErrorNotice } from '@/components/admin/ApiErrorNotice';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { api } from '@/lib/api-client';
+import { useCopy } from '@/lib/i18n/client';
+import { localized } from '@/lib/i18n/resolver';
 
 import { card, CodeStep, useCaptcha } from './VerifyCode';
 
@@ -56,6 +58,7 @@ export function WaitlistForm({
   headingRef: React.RefObject<HTMLHeadingElement | null>;
   onBack: () => void;
 }) {
+  const t = useCopy();
   const b = pub.business;
   const [stage, setStage] = useState<'form' | 'code' | 'done'>('form');
   const [values, setValues] = useState<WaitlistFormOutput | null>(null);
@@ -71,7 +74,7 @@ export function WaitlistForm({
   }, [stage, headingRef]);
 
   const form = useForm<WaitlistFormValues, unknown, WaitlistFormOutput>({
-    resolver: zodResolver(waitlistFormSchema),
+    resolver: localized(zodResolver(waitlistFormSchema), t),
     defaultValues: { name: '', email: '', phone: '', dateFrom: date, dateTo: '', preferredTime: '' },
   });
   const errors = form.formState.errors;
@@ -100,20 +103,20 @@ export function WaitlistForm({
   });
 
   const service = pub.services.find((s) => s.id === serviceId);
-  const staffName = staffId ? (pub.staff.find((s) => s.id === staffId)?.displayName ?? '') : en.book.anyone;
+  const staffName = staffId ? (pub.staff.find((s) => s.id === staffId)?.displayName ?? '') : t.book.anyone;
 
   if (stage === 'done' && values) {
     return (
       <section className={card} aria-labelledby="waitlist-done">
         <h2 id="waitlist-done" ref={heading} tabIndex={-1} className="text-2xl outline-none">
-          {en.book.waitlist.doneTitle}
+          {t.book.waitlist.doneTitle}
         </h2>
         <p className="[overflow-wrap:anywhere]">
-          {format(en.book.waitlist.doneBody, { business: b.name, email: values.email })}
+          {format(t.book.waitlist.doneBody, { business: b.name, email: values.email })}
         </p>
         <div>
           <Button type="button" variant="ghost" onClick={onBack}>
-            {en.book.waitlist.bookInstead}
+            {t.book.waitlist.bookInstead}
           </Button>
         </div>
       </section>
@@ -131,7 +134,7 @@ export function WaitlistForm({
           join.error instanceof ApiError && join.error.code !== 'VERIFICATION_REQUIRED' ? join.error : null
         }
         turnstileSiteKey={turnstileSiteKey}
-        submitLabel={en.book.waitlist.submit}
+        submitLabel={t.book.waitlist.submit}
         onToken={(token) => {
           onVerified({ email: values.email.trim().toLowerCase(), token });
           join.mutate({ token, v: values });
@@ -166,28 +169,28 @@ export function WaitlistForm({
       }}
     >
       <h2 id="waitlist-title" ref={heading} tabIndex={-1} className="text-2xl outline-none">
-        {en.book.waitlist.title}
+        {t.book.waitlist.title}
       </h2>
       <p className="font-semibold">
-        {format(en.book.waitlist.wants, { service: service?.name ?? '', staff: staffName })}
+        {format(t.book.waitlist.wants, { service: service?.name ?? '', staff: staffName })}
       </p>
-      <p className="text-ink-2">{en.book.waitlist.intro}</p>
+      <p className="text-ink-2">{t.book.waitlist.intro}</p>
       <TextField
-        label={en.book.name}
+        label={t.book.name}
         autoComplete="name"
         error={errors.name?.message}
         {...form.register('name')}
       />
       <TextField
-        label={en.book.email}
+        label={t.book.email}
         type="email"
         autoComplete="email"
-        hint={en.book.waitlist.emailHint}
+        hint={t.book.waitlist.emailHint}
         error={errors.email?.message}
         {...form.register('email')}
       />
       <TextField
-        label={en.book.phone}
+        label={t.book.phone}
         type="tel"
         autoComplete="tel"
         error={errors.phone?.message}
@@ -195,24 +198,24 @@ export function WaitlistForm({
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
-          label={en.book.waitlist.from}
+          label={t.book.waitlist.from}
           type="date"
           min={today}
           error={errors.dateFrom?.message}
           {...form.register('dateFrom')}
         />
         <TextField
-          label={en.book.waitlist.to}
+          label={t.book.waitlist.to}
           type="date"
           min={today}
-          hint={en.book.waitlist.toHint}
+          hint={t.book.waitlist.toHint}
           error={errors.dateTo?.message}
           {...form.register('dateTo')}
         />
       </div>
       <TextField
-        label={en.book.waitlist.preferredTime}
-        hint={en.book.waitlist.preferredTimeHint}
+        label={t.book.waitlist.preferredTime}
+        hint={t.book.waitlist.preferredTimeHint}
         maxLength={40}
         error={errors.preferredTime?.message}
         {...form.register('preferredTime')}
@@ -222,15 +225,15 @@ export function WaitlistForm({
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={send.isPending || join.isPending || !captcha.token}>
           {send.isPending || join.isPending
-            ? en.common.loading
+            ? t.common.loading
             : turnstileSiteKey && !captcha.token
-              ? en.book.captchaWait
+              ? t.book.captchaWait
               : verified
-                ? en.book.waitlist.submit
-                : en.book.sendCode}
+                ? t.book.waitlist.submit
+                : t.book.sendCode}
         </Button>
         <Button type="button" variant="ghost" onClick={onBack}>
-          {en.book.waitlist.back}
+          {t.book.waitlist.back}
         </Button>
       </div>
     </form>

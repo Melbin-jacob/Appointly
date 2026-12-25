@@ -1,13 +1,15 @@
 'use client';
 
 import { type BusinessHours, businessHoursSchema, SLOT_MINUTES } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { ReactNode } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/SelectField';
+import { useCopy } from '@/lib/i18n/client';
+import { localized } from '@/lib/i18n/resolver';
 import { minToTimeInput, timeInputToMin } from '@/lib/time-input';
 
 /**
@@ -28,8 +30,9 @@ export function HoursForm({
   /** Shown beside the submit button (e.g. a "Saved" status). */
   aside?: ReactNode;
 }) {
+  const t = useCopy();
   const { control, register, handleSubmit, formState } = useForm<BusinessHours>({
-    resolver: zodResolver(businessHoursSchema),
+    resolver: localized(zodResolver(businessHoursSchema), t),
     defaultValues: { ...initial, weekdays: [...initial.weekdays].sort((a, b) => a.weekday - b.weekday) },
   });
   const days = useWatch({ control, name: 'weekdays' });
@@ -45,7 +48,7 @@ export function HoursForm({
     >
       <ul className="flex flex-col gap-2">
         {days.map((d, i) => {
-          const dayName = en.weekdayNames[d.weekday] ?? '';
+          const dayName = t.weekdayNames[d.weekday] ?? '';
           const err = formState.errors.weekdays?.[i];
           const msg = err?.message ?? err?.closeMin?.message ?? err?.openMin?.message ?? err?.root?.message;
           return (
@@ -57,7 +60,7 @@ export function HoursForm({
                 <input
                   type="checkbox"
                   className="accent-gold size-5"
-                  aria-label={format(en.setup.hours.openOn, { day: dayName })}
+                  aria-label={format(t.setup.hours.openOn, { day: dayName })}
                   {...register(`weekdays.${i}.isOpen`)}
                 />
                 <span>{dayName}</span>
@@ -73,7 +76,7 @@ export function HoursForm({
                         <input
                           type="time"
                           step={300}
-                          aria-label={`${dayName} ${field === 'openMin' ? en.setup.hours.opens : en.setup.hours.closes}`}
+                          aria-label={`${dayName} ${field === 'openMin' ? t.setup.hours.opens : t.setup.hours.closes}`}
                           value={Number.isNaN(f.value) ? '' : minToTimeInput(f.value)}
                           onChange={(e) => {
                             f.onChange(timeInputToMin(e.target.value));
@@ -87,7 +90,7 @@ export function HoursForm({
                   ))}
                 </div>
               ) : (
-                <span className="text-ink-3">{en.setup.hours.closed}</span>
+                <span className="text-ink-3">{t.setup.hours.closed}</span>
               )}
               {msg ? (
                 <p role="alert" className="text-rose w-full text-sm">
@@ -100,15 +103,15 @@ export function HoursForm({
       </ul>
       <div className="max-w-xs">
         <SelectField
-          label={en.setup.hours.slotLength}
-          hint={format(en.setup.hours.slotHint, { n: slot })}
-          options={SLOT_MINUTES.map((n) => ({ value: n, label: format(en.setup.hours.slotOption, { n }) }))}
+          label={t.setup.hours.slotLength}
+          hint={format(t.setup.hours.slotHint, { n: slot })}
+          options={SLOT_MINUTES.map((n) => ({ value: n, label: format(t.setup.hours.slotOption, { n }) }))}
           {...register('slotMinutes', { valueAsNumber: true })}
         />
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending}>
-          {pending ? en.common.loading : submitLabel}
+          {pending ? t.common.loading : submitLabel}
         </Button>
         {aside}
       </div>

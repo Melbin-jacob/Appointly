@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { validationCopy as V } from '../copy/validation';
 import { appointmentStatusSchema } from './appointments';
 import { subscriptionStatusSchema } from './auth';
 import { calendarDateSchema, list, optionalText, page, paginationQuerySchema, uuidSchema } from './common';
@@ -37,7 +38,7 @@ export type CalendarResponse = z.infer<typeof calendarResponseSchema>;
 // ── GET /calendar/month?month=YYYY-MM ──────────────────────────────────────────────────────────────
 /** Mini month calendar: booking counts per business-local date (pending/accepted/completed). */
 export const calendarMonthQuerySchema = z.object({
-  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, { error: 'Use YYYY-MM' }),
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, { error: V.monthFormat }),
 });
 export const calendarMonthResponseSchema = z.object({
   days: z.array(z.object({ date: z.string(), total: z.number().int(), pending: z.number().int() })),
@@ -47,7 +48,7 @@ export type CalendarMonthResponse = z.infer<typeof calendarMonthResponseSchema>;
 // ── GET /analytics/summary ─────────────────────────────────────────────────────────────────────────
 export const analyticsQuerySchema = z
   .object({ from: calendarDateSchema, to: calendarDateSchema })
-  .refine((v) => v.to >= v.from, { error: 'Check the dates', path: ['to'] });
+  .refine((v) => v.to >= v.from, { error: V.checkDates, path: ['to'] });
 export const analyticsSummarySchema = z.object({
   from: z.string(),
   to: z.string(),
@@ -79,7 +80,7 @@ export type NotificationsQuery = z.infer<typeof notificationsQuerySchema>;
 export const expoPushTokenSchema = z
   .string()
   .max(200)
-  .regex(/^(ExponentPushToken|ExpoPushToken)\[[A-Za-z0-9_-]+\]$/, { error: 'Invalid push token' });
+  .regex(/^(ExponentPushToken|ExpoPushToken)\[[A-Za-z0-9_-]+\]$/, { error: V.invalidPushToken });
 export const registerDeviceSchema = z.object({
   expoToken: expoPushTokenSchema,
   platform: z.enum(['ios', 'android']),

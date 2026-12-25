@@ -7,7 +7,7 @@ import {
   type RegisterBusinessInput,
   registerBusinessSchema,
 } from '@appointly/shared';
-import { en, errorCopy, format } from '@appointly/shared/copy';
+import { errorCopy, format } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -18,6 +18,8 @@ import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { TextField } from '@/components/ui/text-field';
 import { api } from '@/lib/api-client';
+import { useCopy } from '@/lib/i18n/client';
+import { localized } from '@/lib/i18n/resolver';
 
 function browserTimeZone(): string {
   try {
@@ -28,9 +30,10 @@ function browserTimeZone(): string {
 }
 
 export function OnboardingForm() {
+  const t = useCopy();
   const router = useRouter();
   const { register, handleSubmit, formState, setError, control } = useForm<RegisterBusinessInput>({
-    resolver: zodResolver(registerBusinessSchema),
+    resolver: localized(zodResolver(registerBusinessSchema), t),
     defaultValues: { timezone: browserTimeZone() },
   });
   const mutation = useMutation({
@@ -41,7 +44,7 @@ export function OnboardingForm() {
     },
     onError: (e) => {
       if (e instanceof ApiError && e.code === 'USERNAME_TAKEN')
-        setError('username', { message: errorCopy('USERNAME_TAKEN') });
+        setError('username', { message: errorCopy('USERNAME_TAKEN', t) });
     },
   });
 
@@ -50,7 +53,7 @@ export function OnboardingForm() {
     mutation.error instanceof ApiError && mutation.error.code !== 'USERNAME_TAKEN' ? mutation.error : null;
 
   return (
-    <AuthCard title={en.onboarding.title}>
+    <AuthCard title={t.onboarding.title}>
       <form
         onSubmit={(e) => {
           void handleSubmit((v) => {
@@ -60,44 +63,44 @@ export function OnboardingForm() {
         noValidate
         className="flex flex-col gap-4"
       >
-        <p className="text-ink-2">{en.onboarding.hint}</p>
-        {apiError ? <Notice tone="error">{errorCopy(apiError.code)}</Notice> : null}
+        <p className="text-ink-2">{t.onboarding.hint}</p>
+        {apiError ? <Notice tone="error">{errorCopy(apiError.code, t)}</Notice> : null}
         <TextField
-          label={en.onboarding.businessName}
+          label={t.onboarding.businessName}
           autoComplete="organization"
           error={formState.errors.businessName?.message}
           {...register('businessName')}
         />
         <TextField
-          label={en.onboarding.username}
+          label={t.onboarding.username}
           autoCapitalize="none"
           spellCheck={false}
-          hint={format(en.onboarding.usernameHint, {
+          hint={format(t.onboarding.usernameHint, {
             url: `${BRAND.domain}/book/${username || 'your-shop'}`,
           })}
           error={formState.errors.username?.message}
           {...register('username')}
         />
         <TextField
-          label={en.onboarding.address}
+          label={t.onboarding.address}
           autoComplete="street-address"
           error={formState.errors.address?.message}
           {...register('address')}
         />
         <TextField
-          label={en.onboarding.phone}
+          label={t.onboarding.phone}
           type="tel"
           autoComplete="tel"
           error={formState.errors.phone?.message}
           {...register('phone', { setValueAs: (v: string) => (v.trim() === '' ? undefined : v) })}
         />
         <TextField
-          label={en.onboarding.timezone}
+          label={t.onboarding.timezone}
           error={formState.errors.timezone?.message}
           {...register('timezone')}
         />
         <Button type="submit" disabled={mutation.isPending}>
-          {mutation.isPending ? en.common.loading : en.onboarding.cta}
+          {mutation.isPending ? t.common.loading : t.onboarding.cta}
         </Button>
       </form>
     </AuthCard>

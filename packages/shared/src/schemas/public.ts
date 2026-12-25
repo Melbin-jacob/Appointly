@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { validationCopy as V } from '../copy/validation';
 import { customerInputSchema } from './appointments';
 import { cancellationPolicySchema } from './business';
 import {
@@ -113,7 +114,7 @@ export const verifyStartSchema = z.object({
 });
 export const verifyCheckSchema = z.object({
   email: emailSchema,
-  code: z.string().regex(/^\d{6}$/, { error: 'Enter the 6-digit code' }),
+  code: z.string().regex(/^\d{6}$/, { error: V.enterCode }),
 });
 export const verifyCheckResponseSchema = z.object({ verificationToken: z.string() });
 
@@ -136,7 +137,7 @@ export const publicBookingResponseSchema = z.object({
 });
 
 /** Manage tokens: 32 random bytes, base64url. Sent in the body, never the URL query (not logged). */
-export const manageTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/, { error: 'Invalid link' });
+export const manageTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/, { error: V.invalidLink });
 
 export const bookingViewSchema = z.object({ token: manageTokenSchema });
 export const bookingSummarySchema = z.object({
@@ -172,7 +173,7 @@ export const publicWaitlistSchema = z
     verificationToken: z.string().min(1).max(2048),
   })
   .refine((v) => v.dateTo === undefined || v.dateTo >= v.dateFrom, {
-    error: 'Check the dates',
+    error: V.checkDates,
     path: ['dateTo'],
   });
 export type PublicWaitlistInput = z.infer<typeof publicWaitlistSchema>;
@@ -187,9 +188,7 @@ export const publicReviewSchema = z.object({
 export type PublicReviewInput = z.infer<typeof publicReviewSchema>;
 
 /** `Idempotency-Key` request header (POST /public/bookings). */
-export const idempotencyKeySchema = z
-  .string()
-  .regex(/^[\w.:-]{8,100}$/, { error: 'Invalid Idempotency-Key' });
+export const idempotencyKeySchema = z.string().regex(/^[\w.:-]{8,100}$/, { error: V.invalidIdempotencyKey });
 
 // ── Booking page forms (`/book/[slug]`) ─────────────────────────────────────────────────────────────
 /** "Your details" step: string inputs (blank phone / note allowed); `toPublicBooking` builds the request. */
@@ -237,7 +236,7 @@ export const waitlistFormSchema = z
     dateTo: z.union([z.literal(''), calendarDateSchema]),
     preferredTime: z.string().trim().max(40),
   })
-  .refine((v) => v.dateTo === '' || v.dateTo >= v.dateFrom, { error: 'Check the dates', path: ['dateTo'] });
+  .refine((v) => v.dateTo === '' || v.dateTo >= v.dateFrom, { error: V.checkDates, path: ['dateTo'] });
 export type WaitlistFormValues = z.input<typeof waitlistFormSchema>;
 export type WaitlistFormOutput = z.output<typeof waitlistFormSchema>;
 
@@ -259,7 +258,7 @@ export function toPublicWaitlist(
 
 /** Star rating on the manage page (radio values are strings); `toPublicReview` builds the request. */
 export const reviewFormSchema = z.object({
-  rating: z.enum(['1', '2', '3', '4', '5'], { error: 'Choose 1 to 5 stars' }),
+  rating: z.enum(['1', '2', '3', '4', '5'], { error: V.chooseStars }),
   comment: z.string().trim().max(2000),
 });
 export type ReviewFormValues = z.input<typeof reviewFormSchema>;

@@ -1,4 +1,14 @@
-<!-- Password reset. Token-hash link: works even if opened in a different browser/device. -->
+<!-- Password reset. Token-hash link: works even if opened in a different browser/device. Language follows the account's saved locale (D-19; French is a draft pending review). -->
+{{ if eq (printf "%v" .Data.locale) "fr" }}
+<h2>Réinitialisez votre mot de passe</h2>
+<p>Touchez le bouton ci-dessous pour choisir un nouveau mot de passe. Le lien expire dans 1 heure et ne peut servir qu’une fois.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/update-password" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    Choisir un nouveau mot de passe
+  </a>
+</p>
+<p>Vous n’avez rien demandé? Vous pouvez ignorer ce courriel — votre mot de passe ne changera pas.</p>
+{{ else }}
 <h2>Reset your password</h2>
 <p>Tap the button below to choose a new password. The link expires in 1 hour and can be used once.</p>
 <p>
@@ -7,3 +17,4 @@
   </a>
 </p>
 <p>Didn't ask for this? You can ignore this email — your password won't change.</p>
+{{ end }}

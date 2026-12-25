@@ -9,7 +9,7 @@ import {
   queryKeys,
   toPublicBooking,
 } from '@appointly/shared';
-import { en, errorCopy, format } from '@appointly/shared/copy';
+import { errorCopy, format } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
@@ -24,6 +24,9 @@ import { TextAreaField } from '@/components/ui/TextAreaField';
 import { api } from '@/lib/api-client';
 import { dayLabel, nextDays, priceLabel, serviceGroups, staffFor, whenLabel } from '@/lib/book/helpers';
 import { isSlotError } from '@/lib/booking-form';
+import { useCopy } from '@/lib/i18n/client';
+import { dateFmt } from '@/lib/i18n/intl';
+import { localized } from '@/lib/i18n/resolver';
 
 import { card, CodeStep, useCaptcha } from './VerifyCode';
 import { WaitlistForm } from './WaitlistForm';
@@ -52,6 +55,7 @@ export function BookingFlow({
   /** Inside the embeddable widget's iframe: links keep `?embed=1`. */
   embedded?: boolean;
 }) {
+  const t = useCopy();
   const b = pub.business;
   const qc = useQueryClient();
   const [step, setStep] = useState<Step>('service');
@@ -79,7 +83,7 @@ export function BookingFlow({
   const service = pub.services.find((s) => s.id === serviceId);
   const eligible = staffFor(pub.staff, serviceId ?? undefined);
   const staffName = (id: string | null | undefined) => pub.staff.find((s) => s.id === id)?.displayName ?? '';
-  const timeFmt = new Intl.DateTimeFormat('en-CA', { timeStyle: 'short', timeZone: b.timezone });
+  const timeFmt = dateFmt(t.locale, { timeStyle: 'short', timeZone: b.timezone });
 
   const book = useMutation({
     mutationFn: (a: { token: string; v: BookingDetailsFormOutput; slot: Slot; serviceId: string }) =>
@@ -104,7 +108,7 @@ export function BookingFlow({
       if (!(e instanceof ApiError)) return;
       if (isSlotError(e.code)) {
         setSlot(null);
-        setNotice(errorCopy(e.code));
+        setNotice(errorCopy(e.code, t));
         void qc.invalidateQueries({ queryKey: queryKeys.publicBusiness(b.slug) });
         setStep('time');
       } else if (e.code === 'VERIFICATION_REQUIRED') {
@@ -115,10 +119,10 @@ export function BookingFlow({
   });
 
   if (!b.acceptingBookings) {
-    return <Notice tone="info">{format(en.book.notAccepting, { business: b.name })}</Notice>;
+    return <Notice tone="info">{format(t.book.notAccepting, { business: b.name })}</Notice>;
   }
   const groups = serviceGroups(pub.services, pub.staff);
-  if (groups.length === 0) return <Notice tone="info">{en.book.noServices}</Notice>;
+  if (groups.length === 0) return <Notice tone="info">{t.book.noServices}</Notice>;
 
   const chooseService = (id: string) => {
     setServiceId(id);
@@ -160,26 +164,26 @@ export function BookingFlow({
     return (
       <section className={card} aria-labelledby="book-done">
         <h2 id="book-done" ref={heading} tabIndex={-1} className="text-2xl outline-none">
-          {en.book.doneTitle}
+          {t.book.doneTitle}
         </h2>
         <p>
-          {format(en.book.doneBody, {
+          {format(t.book.doneBody, {
             business: b.name,
             service: service.name,
             staff: staffName(slot.staffId),
-            when: whenLabel(slot.start, b.timezone),
+            when: whenLabel(slot.start, b.timezone, t.locale),
           })}
         </p>
-        <p className="text-ink-2">{en.book.doneHold}</p>
+        <p className="text-ink-2">{t.book.doneHold}</p>
         <div className="flex flex-wrap gap-3">
           <a
             href={manageHref}
             className="rounded-control border-border inline-flex min-h-11 items-center border px-4 font-semibold"
           >
-            {en.book.manageLink}
+            {t.book.manageLink}
           </a>
           <Button type="button" variant="ghost" onClick={restart}>
-            {en.book.bookAnother}
+            {t.book.bookAnother}
           </Button>
         </div>
       </section>
@@ -190,11 +194,11 @@ export function BookingFlow({
   const at = order.indexOf(step === 'code' ? 'details' : step === 'waitlist' ? 'time' : step);
   const summary: { key: Step; label: string; value: ReactNode }[] = [];
   if (service && at > 0) {
-    const price = priceLabel(service.price, service.currency);
+    const price = priceLabel(service.price, service.currency, t.locale);
     summary.push({
       key: 'service',
-      label: en.book.service,
-      value: [service.name, format(en.book.mins, { n: service.durationMins }), price]
+      label: t.book.service,
+      value: [service.name, format(t.book.mins, { n: service.durationMins }), price]
         .filter(Boolean)
         .join(' · '),
     });
@@ -202,25 +206,25 @@ export function BookingFlow({
   if (staffChoice && at > 1 && eligible.length > 1) {
     summary.push({
       key: 'staff',
-      label: en.book.staff,
-      value: staffChoice === ANY ? en.book.anyone : staffName(staffChoice),
+      label: t.book.staff,
+      value: staffChoice === ANY ? t.book.anyone : staffName(staffChoice),
     });
   }
   if (slot && at > 2) {
     summary.push({
       key: 'time',
-      label: en.book.time,
+      label: t.book.time,
       value:
         staffChoice === ANY
-          ? `${whenLabel(slot.start, b.timezone)} · ${staffName(slot.staffId)}`
-          : whenLabel(slot.start, b.timezone),
+          ? `${whenLabel(slot.start, b.timezone, t.locale)} · ${staffName(slot.staffId)}`
+          : whenLabel(slot.start, b.timezone, t.locale),
     });
   }
 
   return (
     <div className="flex flex-col gap-4">
       {summary.length > 0 ? (
-        <ol aria-label={en.book.stepsLabel} className={`${card} gap-2`}>
+        <ol aria-label={t.book.stepsLabel} className={`${card} gap-2`}>
           {summary.map((s) => (
             <li key={s.key} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <span className="min-w-0 [overflow-wrap:anywhere]">
@@ -230,12 +234,12 @@ export function BookingFlow({
               <Button
                 type="button"
                 variant="ghost"
-                aria-label={`${en.book.change}: ${s.label}`}
+                aria-label={`${t.book.change}: ${s.label}`}
                 onClick={() => {
                   setStep(s.key);
                 }}
               >
-                {en.book.change}
+                {t.book.change}
               </Button>
             </li>
           ))}
@@ -247,14 +251,14 @@ export function BookingFlow({
       {step === 'service' ? (
         <section className={card} aria-labelledby="book-service">
           <h2 id="book-service" ref={heading} tabIndex={-1} className="text-2xl outline-none">
-            {en.book.chooseService}
+            {t.book.chooseService}
           </h2>
           {groups.map(([category, list]) => (
             <div key={category ?? '-'} className="flex flex-col gap-2">
               {category ? <h3 className="text-ink-2 font-semibold">{category}</h3> : null}
               <ul className="flex flex-col gap-2">
                 {list.map((s) => {
-                  const price = priceLabel(s.price, s.currency);
+                  const price = priceLabel(s.price, s.currency, t.locale);
                   return (
                     <li key={s.id}>
                       <button
@@ -277,7 +281,7 @@ export function BookingFlow({
                           ) : null}
                         </span>
                         <span className="text-ink-2 shrink-0 text-end text-sm">
-                          {format(en.book.mins, { n: s.durationMins })}
+                          {format(t.book.mins, { n: s.durationMins })}
                           {price ? <span className="text-ink block font-semibold">{price}</span> : null}
                         </span>
                       </button>
@@ -293,11 +297,11 @@ export function BookingFlow({
       {step === 'staff' ? (
         <section className={card} aria-labelledby="book-staff">
           <h2 id="book-staff" ref={heading} tabIndex={-1} className="text-2xl outline-none">
-            {en.book.chooseStaff}
+            {t.book.chooseStaff}
           </h2>
           <ul className="flex flex-col gap-2">
             {[
-              { id: ANY, displayName: en.book.anyone, role: en.book.anyoneHint, photoUrl: null },
+              { id: ANY, displayName: t.book.anyone, role: t.book.anyoneHint, photoUrl: null },
               ...eligible,
             ].map((p) => (
               <li key={p.id}>
@@ -434,6 +438,7 @@ function TimeStep({
   /** A fully booked day (open, but no free times) offers the waitlist. */
   onWaitlist: () => void;
 }) {
+  const t = useCopy();
   const q = { serviceId, date, ...(staffId ? { staffId } : {}) };
   const times = useQuery({
     queryKey: queryKeys.publicAvailability(slug, q),
@@ -446,11 +451,11 @@ function TimeStep({
   return (
     <section className={card} aria-labelledby="book-time">
       <h2 id="book-time" ref={headingRef} tabIndex={-1} className="text-2xl outline-none">
-        {en.book.chooseTime}
+        {t.book.chooseTime}
       </h2>
       <div className="flex flex-col gap-2">
         <h3 id={dayListId} className="text-ink-2 font-semibold">
-          {en.book.day}
+          {t.book.day}
         </h3>
         <ul aria-labelledby={dayListId} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
           {days.map((d) => (
@@ -463,14 +468,14 @@ function TimeStep({
                 }}
                 className="rounded-control border-border aria-pressed:border-gold aria-pressed:bg-gold-lt focus-visible:ring-gold-ring min-h-11 border px-3 py-1 text-sm whitespace-nowrap focus-visible:ring-2 focus-visible:outline-none"
               >
-                {dayLabel(d)}
+                {dayLabel(d, t.locale)}
               </button>
             </li>
           ))}
         </ul>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <label htmlFor={laterId} className="text-ink-2">
-            {en.book.laterDate}
+            {t.book.laterDate}
           </label>
           <input
             id={laterId}
@@ -486,25 +491,25 @@ function TimeStep({
       </div>
 
       <div className="flex flex-col gap-2" aria-live="polite">
-        <h3 className="font-semibold">{format(en.book.timesFor, { day: dayLabel(date, true) })}</h3>
+        <h3 className="font-semibold">{format(t.book.timesFor, { day: dayLabel(date, t.locale, true) })}</h3>
         {times.error ? (
           <ApiErrorNotice error={times.error} retry />
         ) : !times.data ? (
-          <p className="text-ink-3 text-sm">{en.bookingForm.loadingTimes}</p>
+          <p className="text-ink-3 text-sm">{t.bookingForm.loadingTimes}</p>
         ) : times.data.status === 'closed' ? (
           <p className="text-ink-2">
             {times.data.note
-              ? format(en.bookingForm.closedNote, { note: times.data.note })
-              : en.bookingForm.closed}
+              ? format(t.bookingForm.closedNote, { note: times.data.note })
+              : t.bookingForm.closed}
           </p>
         ) : times.data.status === 'staff_off' ? (
-          <p className="text-ink-2">{format(en.bookingForm.staffOff, { name: staffName(staffId ?? '') })}</p>
+          <p className="text-ink-2">{format(t.bookingForm.staffOff, { name: staffName(staffId ?? '') })}</p>
         ) : times.data.slots.length === 0 ? (
           <div className="flex flex-col items-start gap-3">
-            <p className="text-ink-2">{en.book.noTimes}</p>
-            <p>{format(en.book.waitlist.offer, { business: businessName })}</p>
+            <p className="text-ink-2">{t.book.noTimes}</p>
+            <p>{format(t.book.waitlist.offer, { business: businessName })}</p>
             <Button type="button" variant="ghost" onClick={onWaitlist}>
-              {en.book.waitlist.join}
+              {t.book.waitlist.join}
             </Button>
           </div>
         ) : (
@@ -527,7 +532,7 @@ function TimeStep({
             ))}
           </ul>
         )}
-        <p className="text-ink-3 text-xs">{format(en.book.tzNote, { tz: timeZone })}</p>
+        <p className="text-ink-3 text-xs">{format(t.book.tzNote, { tz: timeZone })}</p>
       </div>
     </section>
   );
@@ -553,8 +558,9 @@ function DetailsStep({
   onVerified: (v: BookingDetailsFormOutput, codeSentTo: string | null) => void;
   alreadyVerified: (email: string) => boolean;
 }) {
+  const t = useCopy();
   const form = useForm<BookingDetailsFormValues, unknown, BookingDetailsFormOutput>({
-    resolver: zodResolver(bookingDetailsFormSchema),
+    resolver: localized(zodResolver(bookingDetailsFormSchema), t),
     defaultValues: initial ?? { name: '', email: '', phone: '', note: '', smsConsent: false },
   });
   const errors = form.formState.errors;
@@ -591,24 +597,24 @@ function DetailsStep({
       }}
     >
       <h2 id="book-details" ref={headingRef} tabIndex={-1} className="text-2xl outline-none">
-        {en.book.details}
+        {t.book.details}
       </h2>
       <TextField
-        label={en.book.name}
+        label={t.book.name}
         autoComplete="name"
         error={errors.name?.message}
         {...form.register('name')}
       />
       <TextField
-        label={en.book.email}
+        label={t.book.email}
         type="email"
         autoComplete="email"
-        hint={en.book.emailHint}
+        hint={t.book.emailHint}
         error={errors.email?.message}
         {...form.register('email')}
       />
       <TextField
-        label={en.book.phone}
+        label={t.book.phone}
         type="tel"
         autoComplete="tel"
         error={errors.phone?.message}
@@ -616,10 +622,10 @@ function DetailsStep({
       />
       <label className="flex min-h-11 items-center gap-3">
         <input type="checkbox" className="accent-gold size-5" {...form.register('smsConsent')} />
-        <span>{en.book.smsConsent}</span>
+        <span>{t.book.smsConsent}</span>
       </label>
       <TextAreaField
-        label={en.book.note}
+        label={t.book.note}
         maxLength={1000}
         error={errors.note?.message}
         {...form.register('note')}
@@ -629,10 +635,10 @@ function DetailsStep({
       <div>
         <Button type="submit" disabled={send.isPending || booking || !captcha.token}>
           {send.isPending || booking
-            ? en.common.loading
+            ? t.common.loading
             : turnstileSiteKey && !captcha.token
-              ? en.book.captchaWait
-              : en.book.sendCode}
+              ? t.book.captchaWait
+              : t.book.sendCode}
         </Button>
       </div>
     </form>
@@ -640,15 +646,14 @@ function DetailsStep({
 }
 
 function PolicyNote({ pub }: { pub: PublicBusiness }) {
+  const t = useCopy();
   const p = pub.policy;
   if (!p.policyText && !p.hoursNotice) return null;
   return (
-    <aside className="text-ink-2 border-border border-t pt-4 text-sm" aria-label={en.book.policyTitle}>
-      <h2 className="text-ink mb-1 font-semibold">{en.book.policyTitle}</h2>
+    <aside className="text-ink-2 border-border border-t pt-4 text-sm" aria-label={t.book.policyTitle}>
+      <h2 className="text-ink mb-1 font-semibold">{t.book.policyTitle}</h2>
       {/* The shop's own wording when it has one; otherwise the notice period. */}
-      {!p.policyText && p.hoursNotice ? (
-        <p>{format(en.book.policyNotice, { hours: p.hoursNotice })}</p>
-      ) : null}
+      {!p.policyText && p.hoursNotice ? <p>{format(t.book.policyNotice, { hours: p.hoursNotice })}</p> : null}
       {p.policyText ? <p className="[overflow-wrap:anywhere] whitespace-pre-line">{p.policyText}</p> : null}
     </aside>
   );

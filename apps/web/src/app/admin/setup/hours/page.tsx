@@ -1,7 +1,6 @@
 'use client';
 
 import { type BusinessHours, queryKeys } from '@appointly/shared';
-import { en } from '@appointly/shared/copy';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
@@ -9,8 +8,10 @@ import { ApiErrorNotice } from '@/components/admin/ApiErrorNotice';
 import { HoursForm } from '@/components/admin/HoursForm';
 import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
 import { api } from '@/lib/api-client';
+import { useCopy } from '@/lib/i18n/client';
 
 export default function HoursStep() {
+  const t = useCopy();
   const { businessId } = useActiveBusiness();
   const router = useRouter();
   const qc = useQueryClient();
@@ -29,21 +30,21 @@ export default function HoursStep() {
   return (
     <section aria-labelledby="step-title" className="flex flex-col gap-4">
       <h2 id="step-title" className="text-2xl">
-        {en.setup.hours.title}
+        {t.setup.hours.title}
       </h2>
-      <p className="text-ink-2">{en.setup.hours.intro}</p>
+      <p className="text-ink-2">{t.setup.hours.intro}</p>
       <ApiErrorNotice error={hours.error ?? save.error} retry={Boolean(hours.error)} />
       {hours.data ? (
         <HoursForm
           initial={hours.data}
-          submitLabel={en.setup.saveContinue}
+          submitLabel={t.setup.saveContinue}
           pending={save.isPending}
           onSubmit={(v) => {
             save.mutate(v);
           }}
         />
       ) : hours.isPending ? (
-        <p className="text-ink-3">{en.common.loading}</p>
+        <p className="text-ink-3">{t.common.loading}</p>
       ) : null}
     </section>
   );

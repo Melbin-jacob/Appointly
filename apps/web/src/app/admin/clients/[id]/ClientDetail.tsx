@@ -1,7 +1,7 @@
 'use client';
 
 import { ApiError, type ClientDetail as Client, clientTagSchema, queryKeys } from '@appointly/shared';
-import { en, format } from '@appointly/shared/copy';
+import { format, translateValidation } from '@appointly/shared/copy';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
@@ -13,6 +13,8 @@ import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { api } from '@/lib/api-client';
+import { useCopy } from '@/lib/i18n/client';
+import { dateFmt } from '@/lib/i18n/intl';
 import { useBusinessLookups } from '@/lib/use-business-lookups';
 
 function Card({ title, id, children }: { title: string; id: string; children: ReactNode }) {
@@ -34,6 +36,7 @@ function Card({ title, id, children }: { title: string; id: string; children: Re
  * (owner), team notes, and recent bookings. Each change refetches the client and every client list.
  */
 export function ClientDetail({ id }: { id: string }) {
+  const t = useCopy();
   const { businessId, timezone, role } = useActiveBusiness();
   const isOwner = role === 'owner';
   const qc = useQueryClient();
@@ -45,8 +48,8 @@ export function ClientDetail({ id }: { id: string }) {
   });
   const refresh = () => qc.invalidateQueries({ queryKey: queryKeys.clients(businessId) });
 
-  const day = new Intl.DateTimeFormat('en-CA', { dateStyle: 'medium', timeZone: timezone });
-  const when = new Intl.DateTimeFormat('en-CA', {
+  const day = dateFmt(t.locale, { dateStyle: 'medium', timeZone: timezone });
+  const when = dateFmt(t.locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
     timeZone: timezone,
@@ -60,7 +63,7 @@ export function ClientDetail({ id }: { id: string }) {
       <span aria-hidden="true" className="rtl:-scale-x-100">
         ←
       </span>
-      {en.clients.backToList}
+      {t.clients.backToList}
     </Link>
   );
 
@@ -70,14 +73,14 @@ export function ClientDetail({ id }: { id: string }) {
       <div className="flex flex-col gap-4">
         {back}
         {missing ? (
-          <p className="text-ink-2">{en.clients.notFound}</p>
+          <p className="text-ink-2">{t.clients.notFound}</p>
         ) : (
           <ApiErrorNotice error={client.error} retry />
         )}
       </div>
     );
   }
-  if (!client.data) return <p className="text-ink-3">{en.common.loading}</p>;
+  if (!client.data) return <p className="text-ink-3">{t.common.loading}</p>;
   const c = client.data.client;
   const r = c.reliability;
 
@@ -90,14 +93,14 @@ export function ClientDetail({ id }: { id: string }) {
           <ReliabilityBadge reliability={r} />
           {c.isBlocked ? (
             <span className="bg-ink text-paper rounded-control px-2 text-sm font-semibold">
-              {en.clients.blocked}
+              {t.clients.blocked}
             </span>
           ) : null}
         </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title={en.clients.contact} id="client-contact">
+        <Card title={t.clients.contact} id="client-contact">
           {c.phone || c.email ? (
             <ul className="flex flex-col gap-1">
               {c.phone ? (
@@ -116,21 +119,21 @@ export function ClientDetail({ id }: { id: string }) {
               ) : null}
             </ul>
           ) : (
-            <p className="text-ink-3">{en.clients.noContact}</p>
+            <p className="text-ink-3">{t.clients.noContact}</p>
           )}
         </Card>
 
-        <Card title={en.clients.stats.label} id="client-stats">
+        <Card title={t.clients.stats.label} id="client-stats">
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {(
               [
-                [en.clients.stats.visits, String(r.total)],
-                [en.clients.stats.noShows, String(r.noShows)],
-                [en.clients.stats.noShowRate, `${String(r.noShowRate)}%`],
-                [en.clients.stats.lateCancels, String(r.lateCancels)],
+                [t.clients.stats.visits, String(r.total)],
+                [t.clients.stats.noShows, String(r.noShows)],
+                [t.clients.stats.noShowRate, `${String(r.noShowRate)}%`],
+                [t.clients.stats.lateCancels, String(r.lateCancels)],
                 [
-                  en.clients.stats.lastVisit,
-                  r.lastVisit ? day.format(new Date(r.lastVisit)) : en.clients.stats.never,
+                  t.clients.stats.lastVisit,
+                  r.lastVisit ? day.format(new Date(r.lastVisit)) : t.clients.stats.never,
                 ],
               ] as const
             ).map(([label, value]) => (
@@ -138,7 +141,7 @@ export function ClientDetail({ id }: { id: string }) {
                 <dt className="text-ink-3 text-sm">{label}</dt>
                 <dd
                   className={`text-lg font-semibold ${
-                    label === en.clients.stats.noShows && r.badge === 'red' ? 'text-rose' : ''
+                    label === t.clients.stats.noShows && r.badge === 'red' ? 'text-rose' : ''
                   }`}
                 >
                   {value}
@@ -148,17 +151,17 @@ export function ClientDetail({ id }: { id: string }) {
           </dl>
         </Card>
 
-        <Card title={en.clients.tags} id="client-tags">
+        <Card title={t.clients.tags} id="client-tags">
           <Tags client={c} businessId={businessId} editable={isOwner} onSaved={refresh} />
         </Card>
 
         {isOwner ? (
-          <Card title={en.clients.block.title} id="client-block">
+          <Card title={t.clients.block.title} id="client-block">
             <Block client={c} businessId={businessId} onSaved={refresh} />
           </Card>
         ) : null}
 
-        <Card title={en.clients.notes} id="client-notes">
+        <Card title={t.clients.notes} id="client-notes">
           <Notes
             client={c}
             businessId={businessId}
@@ -167,9 +170,9 @@ export function ClientDetail({ id }: { id: string }) {
           />
         </Card>
 
-        <Card title={en.clients.history} id="client-history">
+        <Card title={t.clients.history} id="client-history">
           {c.recent.length === 0 ? (
-            <p className="text-ink-3">{en.clients.historyEmpty}</p>
+            <p className="text-ink-3">{t.clients.historyEmpty}</p>
           ) : (
             <ul className="flex flex-col">
               {c.recent.map((a) => {
@@ -184,8 +187,8 @@ export function ClientDetail({ id }: { id: string }) {
                         {when.format(new Date(a.start))}
                       </time>
                       <span className="text-ink-2 text-sm">
-                        {lookups.serviceName(a.serviceId) ?? en.dashboard.unknownService} ·{' '}
-                        {staff?.name ?? en.dashboard.unknownStaff}
+                        {lookups.serviceName(a.serviceId) ?? t.dashboard.unknownService} ·{' '}
+                        {staff?.name ?? t.dashboard.unknownStaff}
                       </span>
                     </span>
                     <StatusPill status={a.status} />
@@ -211,6 +214,7 @@ function Tags({
   editable: boolean;
   onSaved: () => Promise<void>;
 }) {
+  const t = useCopy();
   const [draft, setDraft] = useState('');
   const [invalid, setInvalid] = useState<string | undefined>();
   const save = useMutation({
@@ -221,7 +225,7 @@ function Tags({
   const add = () => {
     const parsed = clientTagSchema.safeParse(draft);
     if (!parsed.success) {
-      setInvalid(parsed.error.issues[0]?.message);
+      setInvalid(translateValidation(t, parsed.error.issues[0]?.message));
       return;
     }
     setInvalid(undefined);
@@ -232,19 +236,19 @@ function Tags({
   return (
     <div className="flex flex-col gap-3">
       {client.tags.length === 0 ? (
-        <p className="text-ink-3">{en.clients.tagsEmpty}</p>
+        <p className="text-ink-3">{t.clients.tagsEmpty}</p>
       ) : (
         <ul className="flex flex-wrap gap-2">
-          {client.tags.map((t) => (
-            <li key={t} className="bg-gold-lt text-ink flex items-center gap-1 rounded-full ps-3 text-sm">
-              {t}
+          {client.tags.map((tag) => (
+            <li key={tag} className="bg-gold-lt text-ink flex items-center gap-1 rounded-full ps-3 text-sm">
+              {tag}
               {editable ? (
                 <button
                   type="button"
                   disabled={save.isPending}
-                  aria-label={format(en.clients.removeTag, { tag: t })}
+                  aria-label={format(t.clients.removeTag, { tag: tag })}
                   onClick={() => {
-                    save.mutate(client.tags.filter((x) => x !== t));
+                    save.mutate(client.tags.filter((x) => x !== tag));
                   }}
                   className="flex size-8 items-center justify-center rounded-full hover:bg-black/5"
                 >
@@ -268,7 +272,7 @@ function Tags({
         >
           <div className="min-w-0 flex-1">
             <TextField
-              label={en.clients.newTag}
+              label={t.clients.newTag}
               value={draft}
               maxLength={40}
               error={invalid}
@@ -278,7 +282,7 @@ function Tags({
             />
           </div>
           <Button type="submit" variant="ghost" disabled={save.isPending}>
-            {en.clients.addTag}
+            {t.clients.addTag}
           </Button>
         </form>
       ) : null}
@@ -296,6 +300,7 @@ function Block({
   businessId: string;
   onSaved: () => Promise<void>;
 }) {
+  const t = useCopy();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   const block = useMutation({
@@ -321,8 +326,8 @@ function Block({
       <div className="flex flex-col gap-3">
         <p className="text-ink-2 [overflow-wrap:anywhere]">
           {client.blockedReason
-            ? format(en.clients.block.blockedReason, { reason: client.blockedReason })
-            : en.clients.block.blocked}
+            ? format(t.clients.block.blockedReason, { reason: client.blockedReason })
+            : t.clients.block.blocked}
         </p>
         <Button
           type="button"
@@ -333,7 +338,7 @@ function Block({
             unblock.mutate();
           }}
         >
-          {en.clients.block.unblock}
+          {t.clients.block.unblock}
         </Button>
         <ApiErrorNotice error={unblock.error} />
       </div>
@@ -341,7 +346,7 @@ function Block({
   }
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-ink-2">{en.clients.block.intro}</p>
+      <p className="text-ink-2">{t.clients.block.intro}</p>
       {open ? (
         <form
           className="flex flex-col gap-3"
@@ -351,7 +356,7 @@ function Block({
           }}
         >
           <TextField
-            label={en.clients.block.reason}
+            label={t.clients.block.reason}
             value={reason}
             maxLength={500}
             onChange={(e) => {
@@ -360,7 +365,7 @@ function Block({
           />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" variant="danger" disabled={block.isPending}>
-              {en.clients.block.confirm}
+              {t.clients.block.confirm}
             </Button>
             <Button
               type="button"
@@ -369,7 +374,7 @@ function Block({
                 setOpen(false);
               }}
             >
-              {en.clients.block.back}
+              {t.clients.block.back}
             </Button>
           </div>
         </form>
@@ -382,7 +387,7 @@ function Block({
             setOpen(true);
           }}
         >
-          {en.clients.block.open}
+          {t.clients.block.open}
         </Button>
       )}
       <ApiErrorNotice error={block.error} />
@@ -401,6 +406,7 @@ function Notes({
   onSaved: () => Promise<void>;
   format: (iso: string) => string;
 }) {
+  const t = useCopy();
   const [draft, setDraft] = useState('');
   const add = useMutation({
     mutationFn: (note: string) =>
@@ -412,7 +418,7 @@ function Notes({
   });
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-ink-3 text-sm">{en.clients.notesHint}</p>
+      <p className="text-ink-3 text-sm">{t.clients.notesHint}</p>
       <form
         className="flex flex-col gap-2"
         onSubmit={(e) => {
@@ -421,7 +427,7 @@ function Notes({
         }}
       >
         <label htmlFor="client-note" className="text-ink-2 font-medium">
-          {en.clients.newNote}
+          {t.clients.newNote}
         </label>
         <textarea
           id="client-note"
@@ -439,12 +445,12 @@ function Notes({
           className="self-start"
           disabled={add.isPending || !draft.trim()}
         >
-          {en.clients.addNote}
+          {t.clients.addNote}
         </Button>
       </form>
       <ApiErrorNotice error={add.error} />
       {client.notes.length === 0 ? (
-        <p className="text-ink-3">{en.clients.notesEmpty}</p>
+        <p className="text-ink-3">{t.clients.notesEmpty}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {client.notes.map((n) => (

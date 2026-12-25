@@ -1,4 +1,15 @@
-<!-- Sign-up confirmation. Token-hash link: works even if opened in a different browser/device than sign-up. -->
+<!-- Sign-up confirmation. Token-hash link: works even if opened in a different browser/device than sign-up. Language follows the account's saved locale (D-19; French is a draft pending review). -->
+{{ if eq (printf "%v" .Data.locale) "fr" }}
+<h2>Confirmez votre courriel</h2>
+<p>Touchez le bouton ci-dessous pour confirmer votre adresse courriel et terminer la configuration de votre entreprise.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup&next=/onboarding" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    Confirmer le courriel
+  </a>
+</p>
+<p>Si vous vous êtes inscrit dans l’application mobile, confirmez ici, puis connectez-vous sur votre téléphone.</p>
+<p>Vous n’avez pas créé de compte? Vous pouvez ignorer ce courriel.</p>
+{{ else }}
 <h2>Confirm your email</h2>
 <p>Tap the button below to confirm your email address and finish setting up your business.</p>
 <p>
@@ -8,3 +19,4 @@
 </p>
 <p>If you signed up in the mobile app, confirm here and then sign in on your phone.</p>
 <p>Didn't create an account? You can ignore this email.</p>
+{{ end }}

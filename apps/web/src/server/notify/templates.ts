@@ -1,4 +1,4 @@
-import { BRAND, format } from '@appointly/shared';
+import { BRAND, DEFAULT_LOCALE, dirFor, format, intlLocale, type Locale } from '@appointly/shared';
 import { light } from '@appointly/ui-tokens';
 
 /**
@@ -42,6 +42,7 @@ export function renderEmail(
   subjectTemplate: string,
   bodyTemplate: string,
   values: Record<string, string>,
+  locale: Locale = DEFAULT_LOCALE,
 ): RenderedEmail {
   const subject = format(subjectTemplate, values);
   const text = format(bodyTemplate, values);
@@ -49,13 +50,15 @@ export function renderEmail(
     .split(/\n{2,}/)
     .map((p) => `<p style="margin:0 0 16px">${paragraph(p)}</p>`)
     .join('');
-  const html = `<!doctype html><html><body style="margin:0;padding:24px 16px;background:${light.paper};color:${light.ink};font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.5"><div style="max-width:560px;margin:0 auto;background:${light.card};border-radius:12px;padding:24px;border-top:4px solid ${light.gold}">${body}</div><p style="max-width:560px;margin:16px auto 0;font-size:12px;color:${light['ink-2']}">${escapeHtml(BRAND.name)}</p></body></html>`;
+  const html = `<!doctype html><html lang="${locale}" dir="${dirFor(locale)}"><body style="margin:0;padding:24px 16px;background:${light.paper};color:${light.ink};font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.5"><div style="max-width:560px;margin:0 auto;background:${light.card};border-radius:12px;padding:24px;border-top:4px solid ${light.gold}">${body}</div><p style="max-width:560px;margin:16px auto 0;font-size:12px;color:${light['ink-2']}">${escapeHtml(BRAND.name)}</p></body></html>`;
   return { subject, text, html };
 }
 
 /** Business-local, human date + time for messages, e.g. "Tuesday, January 12, 2027 at 9:30 a.m.". */
-export function formatWhen(iso: string, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone, dateStyle: 'full', timeStyle: 'short' }).format(
-    new Date(iso),
-  );
+export function formatWhen(iso: string, timeZone: string, locale: Locale = DEFAULT_LOCALE): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    timeZone,
+    dateStyle: 'full',
+    timeStyle: 'short',
+  }).format(new Date(iso));
 }
