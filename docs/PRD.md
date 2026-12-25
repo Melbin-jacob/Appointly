@@ -147,6 +147,7 @@ Example monthly price (30-day month): owner only $30 · owner + 1 staff $45 · o
 1. Register (`username`, email, password, business name, address, phone) → Supabase Auth user + `vendors.businesses` row (`subscription_status='trialing'`).
 2. Set business hours (Settings), add services (name, duration, price), add staff.
 3. Share booking link `/book/<profile_slug>` / QR / widget snippet.
+   - *Web build (Phase 3, D-15):* the snippet is `<script src="…/widget.js" data-slug="<slug>" async></script>`: a floating **Book now** button that opens the booking page in a dialog, or `data-mode="inline"` to show it in the page. It is shown with a Copy button on the setup "Share" step.
 4. Invite staff (flow C).
 
 **B. Customer booking**

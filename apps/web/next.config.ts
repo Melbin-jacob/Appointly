@@ -17,10 +17,29 @@ const config: NextConfig = {
     '@appointly/db',
     '@appointly/ui-tokens',
     '@appointly/availability',
+    '@appointly/widget',
   ],
   typedRoutes: true,
   headers() {
-    return Promise.resolve([{ source: '/:path*', headers: securityHeaders }]);
+    return Promise.resolve([
+      // Nothing may be framed, except the booking pages: the embeddable widget (packages/widget) shows them
+      // in an iframe on shops' own websites.
+      {
+        source: '/((?!book/).*)',
+        headers: [...securityHeaders, { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" }],
+      },
+      {
+        source: '/book/:path*',
+        headers: [
+          ...securityHeaders.filter((h) => h.key !== 'X-Frame-Options'),
+          { key: 'Content-Security-Policy', value: 'frame-ancestors *' },
+        ],
+      },
+      {
+        source: '/widget.js',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=300, stale-while-revalidate=86400' }],
+      },
+    ]);
   },
 };
 

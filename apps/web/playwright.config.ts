@@ -48,7 +48,7 @@ export default defineConfig({
     { name: 'mobile-400', use: { ...devices['Desktop Chrome'], viewport: { width: 400, height: 860 } } },
   ],
   webServer: {
-    command: 'pnpm exec next build && pnpm exec next start -p 3000',
+    command: 'node scripts/widget.mjs && pnpm exec next build && pnpm exec next start -p 3000',
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,

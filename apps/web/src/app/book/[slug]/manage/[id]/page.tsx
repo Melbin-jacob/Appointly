@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 
+import { EmbedFrame } from '@/components/book/EmbedFrame';
+
 import { ManageBooking } from './ManageBooking';
 
 export const metadata: Metadata = { title: 'Your booking', robots: { index: false } };
@@ -8,11 +10,21 @@ export const metadata: Metadata = { title: 'Your booking', robots: { index: fals
  * `/book/[slug]/manage/[id]#<token>`: the link from booking emails. The manage token stays in the URL
  * fragment (never sent to the server or its logs); the page posts it to the API.
  */
-export default async function ManagePage({ params }: { params: Promise<{ slug: string; id: string }> }) {
-  const { slug, id } = await params;
-  return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-6 px-4 py-6 sm:py-10">
-      <ManageBooking slug={slug} id={id} />
+export default async function ManagePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string; id: string }>;
+  searchParams: Promise<{ embed?: string }>;
+}) {
+  const [{ slug, id }, { embed }] = await Promise.all([params, searchParams]);
+  const embedded = embed === '1';
+  const page = (
+    <main
+      className={`mx-auto flex w-full max-w-xl flex-col gap-6 px-4 ${embedded ? 'pt-14 pb-6' : 'min-h-dvh py-6 sm:py-10'}`}
+    >
+      <ManageBooking slug={slug} id={id} embedded={embedded} />
     </main>
   );
+  return embedded ? <EmbedFrame>{page}</EmbedFrame> : page;
 }

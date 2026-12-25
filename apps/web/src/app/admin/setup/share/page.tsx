@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { QrCode } from '@/components/admin/QrCode';
 import { CopyButton } from '@/components/ui/CopyButton';
 import { Notice } from '@/components/ui/notice';
-import { bookingLink } from '@/server/booking-link';
+import { bookingLink, widgetSnippet } from '@/server/booking-link';
 import { isBookable, setupStatus } from '@/server/queries/setup';
 import { getSessionContext } from '@/server/session';
 import { createCookieClient } from '@/server/supabase';
@@ -15,6 +15,7 @@ export default async function ShareStep() {
   const biz = session?.business;
   if (!biz) redirect('/admin');
   const url = bookingLink(biz.slug);
+  const snippet = widgetSnippet(biz.slug);
   const status = await setupStatus(await createCookieClient(), biz.id);
 
   return (
@@ -47,6 +48,27 @@ export default async function ShareStep() {
           <a href="/admin/setup/qr" download className="text-gold font-semibold underline">
             {en.setup.share.downloadQr}
           </a>
+        </div>
+      </div>
+
+      <div className="rounded-card border-border bg-card flex flex-col gap-3 border p-4">
+        <label htmlFor="widget-snippet" className="text-ink-2 font-medium">
+          {en.setup.share.widgetLabel}
+        </label>
+        <p id="widget-hint" className="text-ink-3 text-sm">
+          {en.setup.share.widgetHint}
+        </p>
+        <div className="flex flex-wrap items-start gap-2">
+          <textarea
+            id="widget-snippet"
+            readOnly
+            rows={3}
+            dir="ltr"
+            aria-describedby="widget-hint"
+            value={snippet}
+            className="rounded-control border-border bg-paper text-ink min-w-0 flex-1 border p-3 font-mono text-sm"
+          />
+          <CopyButton text={snippet} label={en.setup.share.copySnippet} />
         </div>
       </div>
 

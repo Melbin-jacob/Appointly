@@ -11,7 +11,7 @@ flowchart LR
   subgraph Clients
     W[Web: Next.js\nmarketing · /book · /admin · /staff]
     M[Mobile: Expo\nowner + staff]
-    WG[Embeddable widget\nShadow DOM]
+    WG[Embeddable widget\nloader + iframe]
   end
   subgraph Vercel
     API[Route handlers /api/v1\nwithApi + Zod]
@@ -89,7 +89,7 @@ Invite:   Owner POST /invites → Resend email → /join/[token] → Supabase si
   logged (fail open); production without Upstash logs an error (limits are then per instance).
 - Input limits: JSON bodies 64 KB (16 KB on public routes), read as a stream and cut off at the limit (`413`);
   public URLs ≤ 2048 chars.
-- CORS: `/api/v1/public/*` allows any origin (embeddable widget, no cookies). Everything else: same-origin + mobile
+- CORS: `/api/v1/public/*` allows any origin (third-party clients, no cookies; the widget itself frames `/book`). Everything else: same-origin + mobile
   (bearer token, no cookies).
 - Manage tokens (customer booking links) are sent in the request body or path, never logged; stored hashed;
   `Referrer-Policy: no-referrer` on manage pages.
@@ -257,7 +257,8 @@ no-show or late cancel (`reliabilityBadge()`).
 | Package | Contents | Used by |
 |---|---|---|
 | `packages/shared` | Zod schemas for every request/response above; `ENDPOINTS` registry + typed API client + OpenAPI builder; DTO types; `errors.ts` codes; `copy` microcopy; `brand.ts`; env schemas; constants (`SLOT_MINUTES`, `SHOWUP_DELAY_MIN=5`, `WEEKDAYS`); `query-keys.ts`; date/time helpers (`fmtMin`, `parseMin`); i18n keys (en, es, fr, ar, pt, hi, zh, ta, pl) | web, mobile, api, widget |
-| `packages/availability` | `freeStarts()`, `validateBooking()`, `bizFor()` (special day > weekday), `staffWindow()`; pure, fully unit-tested (cases from PRD) | web, mobile, api, widget |
+| `packages/availability` | `freeStarts()`, `validateBooking()`, `bizFor()` (special day > weekday), `staffWindow()`; pure, fully unit-tested (cases from PRD) | web, mobile, api |
+| `packages/widget` | Embeddable booking widget loader (`dist/widget.iife.js`, served at `/widget.js`) and the iframe `postMessage` protocol (D-15) | shops' websites, web |
 | `packages/ui-tokens` | colour/type/spacing, light+dark → CSS vars / Tailwind theme / RN theme | web, mobile |
 | `packages/db` | generated Supabase types, row↔DTO mappers | api, web server, mobile |
 | Not shared | UI components (web DOM vs RN), navigation, push registration, file pickers | — |
@@ -302,6 +303,16 @@ Turnstile (when `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set) + `public.verifyStart` 
 time step with fresh times; the verification token (30 min, per email + business) is kept in memory, so the next
 time books without a new code. The manage page `/book/[slug]/manage/[id]#<token>` reads the token from the URL
 fragment (never sent to the server) and calls `public.viewBooking` / `public.cancelBooking`.
+
+Embeddable widget (D-15): `packages/widget` builds one IIFE (`dist/widget.iife.js`, Vite) that `apps/web/scripts/widget.mjs`
+copies to `public/widget.js` before `next dev` / `next build`. Snippet: `<script src="<app>/widget.js"
+data-slug="<slug>" async>` (+ `data-mode="inline"`, `data-target`, `data-label`, `data-color="#rrggbb"`). It renders in a
+Shadow DOM: button mode opens a native `<dialog>` with an iframe of `/book/<slug>?embed=1` (loaded on first open);
+inline mode puts the iframe in the page. In embed mode the booking pages wrap themselves in `EmbedFrame`, which posts
+`{ source: 'booking-widget', type: 'height' | 'close' }` to the parent (content height; Escape). The loader accepts
+messages only from the app origin (taken from the script's own URL) and its own frame (`packages/widget/src/protocol.ts`).
+Headers: `/book/*` sends `frame-ancestors *` and no `X-Frame-Options`; every other path `X-Frame-Options: DENY` +
+`frame-ancestors 'none'`. The setup "Share" step shows the snippet; `/widget-demo.html?slug=…` is a stand-in shop site.
 
 ## 5. Data model (baseline, Phase 1)
 All tables in `public`, RLS enabled on every table. Private helpers in schema `app_private` (not exposed).

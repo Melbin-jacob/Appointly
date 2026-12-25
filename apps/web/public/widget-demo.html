@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Booking widget demo</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          16px/1.5 Georgia,
+          serif;
+        color: #222;
+        background: #f4efe6;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 24px 16px 96px;
+      }
+      code {
+        background: #fff;
+        padding: 2px 6px;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>A shop's own website</h1>
+      <p>
+        This page stands in for a customer's website. The floating button and the form below come from
+        <code>/widget.js</code>. Open it as <code>/widget-demo.html?slug=&lt;booking link name&gt;</code>.
+      </p>
+      <h2>Inline</h2>
+      <div id="inline-booking"></div>
+    </main>
+    <script>
+      // Demo only: add both widget modes for the slug in the address bar.
+      (function () {
+        var slug = new URLSearchParams(location.search).get('slug') || 'mikes-luxury';
+        [
+          { 'data-slug': slug },
+          { 'data-slug': slug, 'data-mode': 'inline', 'data-target': '#inline-booking' },
+        ].forEach(function (attrs) {
+          var s = document.createElement('script');
+          s.src = '/widget.js';
+          s.async = true;
+          Object.keys(attrs).forEach(function (k) {
+            s.setAttribute(k, attrs[k]);
+          });
+          document.body.appendChild(s);
+        });
+      })();
+    </script>
+  </body>
+</html>

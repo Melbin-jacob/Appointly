@@ -35,7 +35,16 @@ function statusLabel(status: string): string {
   return labels[status] ?? status;
 }
 
-export function ManageBooking({ slug, id }: { slug: string; id: string }) {
+export function ManageBooking({
+  slug,
+  id,
+  embedded = false,
+}: {
+  slug: string;
+  id: string;
+  embedded?: boolean;
+}) {
+  const bookHref = (s: string) => (embedded ? (`/book/${s}?embed=1` as const) : (`/book/${s}` as const));
   const hash = useHashToken();
   const token = hash !== null && manageTokenSchema.safeParse(hash).success ? hash : null;
   const validId = uuidSchema.safeParse(id).success;
@@ -65,7 +74,7 @@ export function ManageBooking({ slug, id }: { slug: string; id: string }) {
         ) : (
           <ApiErrorNotice error={view.error} onRetry={() => void view.refetch()} />
         )}
-        <Link href={`/book/${slug}`} className="text-gold font-semibold underline">
+        <Link href={bookHref(slug)} className="text-gold font-semibold underline">
           {en.book.manage.bookAgain}
         </Link>
       </section>
@@ -142,7 +151,7 @@ export function ManageBooking({ slug, id }: { slug: string; id: string }) {
         </div>
       ) : null}
 
-      <Link href={`/book/${b.businessSlug}`} className="text-gold font-semibold underline">
+      <Link href={bookHref(b.businessSlug)} className="text-gold font-semibold underline">
         {en.book.manage.bookAgain}
       </Link>
     </section>

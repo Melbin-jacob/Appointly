@@ -48,10 +48,13 @@ export function BookingFlow({
   pub,
   today,
   turnstileSiteKey,
+  embedded = false,
 }: {
   pub: PublicBusiness;
   today: string;
   turnstileSiteKey: string | null;
+  /** Inside the embeddable widget's iframe: links keep `?embed=1`. */
+  embedded?: boolean;
 }) {
   const b = pub.business;
   const qc = useQueryClient();
@@ -157,7 +160,7 @@ export function BookingFlow({
   };
 
   if (step === 'done' && booked && slot && service) {
-    const manageHref = `/book/${b.slug}/manage/${booked.appointmentId}#${booked.manageToken}`;
+    const manageHref = `/book/${b.slug}/manage/${booked.appointmentId}${embedded ? '?embed=1' : ''}#${booked.manageToken}`;
     return (
       <section className={card} aria-labelledby="book-done">
         <h2 id="book-done" ref={heading} tabIndex={-1} className="text-2xl outline-none">

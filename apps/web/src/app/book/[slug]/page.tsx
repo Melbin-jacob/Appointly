@@ -2,6 +2,7 @@ import { zonedParts } from '@appointly/shared';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { EmbedFrame } from '@/components/book/EmbedFrame';
 import { publicEnv } from '@/lib/public-env';
 import { loadPublicBusiness } from '@/server/public-business';
 
@@ -20,19 +21,30 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 /** `/book/[slug]` (PRD §2.3 B): anyone can request a booking; the business is loaded on the server. */
-export default async function BookPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+export default async function BookPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ embed?: string }>;
+}) {
+  const [{ slug }, { embed }] = await Promise.all([params, searchParams]);
+  const embedded = embed === '1';
   const pub = await loadPublicBusiness(slug);
   if (!pub) notFound();
   const today = zonedParts(new Date(), pub.business.timezone).date;
-  return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:py-10">
+  const page = (
+    <main
+      className={`mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 ${embedded ? 'pt-14 pb-6' : 'min-h-dvh py-6 sm:py-10'}`}
+    >
       <BusinessHeader pub={pub} />
       <BookingFlow
         pub={pub}
         today={today}
+        embedded={embedded}
         turnstileSiteKey={publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null}
       />
     </main>
   );
+  return embedded ? <EmbedFrame>{page}</EmbedFrame> : page;
 }

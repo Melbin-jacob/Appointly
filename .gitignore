@@ -46,3 +46,6 @@ next-env.d.ts
 # playwright
 apps/web/test-results/
 apps/web/playwright-report/
+
+# Built from packages/widget by apps/web/scripts/widget.mjs
+apps/web/public/widget.js

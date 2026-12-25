@@ -1,4 +1,5 @@
 import type { ErrorCode } from '../errors';
+import { widgetCopy } from './widget';
 
 /**
  * English copy. Other locales (D-11) mirror this shape; keep PRD §5.4 microcopy verbatim where it exists.
@@ -101,6 +102,7 @@ export const en = {
     unknownService: 'Service',
     unknownStaff: 'Staff',
   },
+  widget: widgetCopy,
   // Public booking page (`/book/[slug]`) and manage page; PRD §2.3 B.
   book: {
     stepsLabel: 'Booking steps',
@@ -750,6 +752,10 @@ export const en = {
       qrLabel: 'QR code for {url}',
       qrHint: 'Print it for your counter or window.',
       downloadQr: 'Download QR code (SVG)',
+      widgetLabel: 'Booking button for your website',
+      copySnippet: 'Copy code',
+      widgetHint:
+        'Paste this just before </body> on your site. It adds a “Book now” button; add data-mode="inline" to show the booking form in the page instead.',
       done: 'Go to dashboard',
       notReady:
         'Add at least one service and one team member before sharing — otherwise customers can’t book.',

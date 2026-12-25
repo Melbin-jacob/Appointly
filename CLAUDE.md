@@ -22,6 +22,7 @@ packages/
   availability/ Pure TS free-time engine (no I/O). Used by web, mobile, API
   ui-tokens/    Colour/type/spacing tokens → CSS vars, Tailwind theme, RN theme
   db/           Supabase generated types, row↔DTO mappers
+  widget/       Embeddable booking widget loader (→ /widget.js; frames /book, D-15)
   config/       eslint, tsconfig, prettier presets
 supabase/
   migrations/   Timestamped SQL (never edit applied files)

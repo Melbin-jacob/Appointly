@@ -10,7 +10,8 @@
     "./env": "./src/env.ts",
     "./errors": "./src/errors.ts",
     "./copy": "./src/copy/index.ts",
-    "./query-keys": "./src/query-keys.ts"
+    "./query-keys": "./src/query-keys.ts",
+    "./copy/widget": "./src/copy/widget.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

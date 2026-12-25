@@ -8,6 +8,10 @@ All notable changes to this project are documented here (Keep a Changelog style,
   notification, whose FK lock made the expiry job's `SKIP LOCKED` pass over the hold.
 
 ### Added
+- Embeddable booking widget (`packages/widget` → `/widget.js`, ~5 kB): a "Book now" button that opens the booking
+  page in a dialog, or `data-mode="inline"` to show it in the page, sized to its content (D-15: loader + iframe).
+  Snippet with Copy on the setup "Share" step; demo at `/widget-demo.html`. Only `/book/*` may be framed
+  (`frame-ancestors *`); every other page now also sends `frame-ancestors 'none'`.
 - Web public booking page (`/book/[slug]`): service → team member or anyone → day and free times → details →
   emailed 6-digit code (Cloudflare Turnstile when `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set) → request sent; a time
   taken meanwhile sends the visitor back with fresh times. Manage page (`/book/[slug]/manage/[id]#token`): status and

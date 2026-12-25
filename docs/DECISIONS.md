@@ -19,6 +19,7 @@ Each entry: id · date · decision · consequence. Anything still open is listed
 | D-12 | 2026-12-17 | **Pricing:** CAD, flat monthly prices marketed as "$1/day": owner $30/mo + $15/mo per listed staff; **14-day trial**; Stripe Tax on. Remaining PRD §1.6 sub-questions (first invoice proration, card up front) still open — needed before Phase 5. | `TRIAL_DAYS=14`. |
 | D-13 | 2026-12-17 | **Data residency:** Canadian region (Supabase `ca-central-1`, Vercel functions `yul1`). Quebec Law 25 in scope. | |
 | D-14 | 2026-12-17 | **Public booking verification:** CAPTCHA (Cloudflare Turnstile) **and a one-time code sent by email** (not SMS) before a booking is submitted. | Phase 5 abuse controls; booking schema reserves `verificationToken`. |
+| D-15 | 2026-12-25 | **Embeddable widget = loader + iframe.** `/widget.js` (packages/widget, ~5 kB) renders a "Book now" button (dialog) or an inline frame in a Shadow DOM and frames the real `/book/[slug]?embed=1`. Not a second vanilla-JS booking UI. | One booking UI; Turnstile and the email code run on our own domain, so they work on every shop's site without registering hostnames. `/book/*` is the only frameable path (`frame-ancestors *`); everything else `DENY`. Height and Escape travel by `postMessage`, checked against our origin and the frame. |
 
 - D-02 implementation note: a hold that has lapsed but not yet been expired by the 5-minute job still blocks
   its slot for at most ~5 minutes; staff can no longer accept it (`409`).

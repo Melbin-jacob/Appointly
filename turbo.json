@@ -6,7 +6,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"],
+      "outputs": [".next/**", "!.next/cache/**", "dist/**", "public/widget.js"],
       "env": ["NEXT_PUBLIC_*", "SUPABASE_*", "SENTRY_*", "TRIAL_DAYS", "PLATFORM_ADMIN_EMAILS"]
     },
     "typecheck": { "dependsOn": ["^typecheck"], "outputs": [] },

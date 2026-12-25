@@ -95,7 +95,7 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
       token
 - [ ] Booking page extras on the existing APIs: waitlist form when a day has no free times (`public.joinWaitlist`),
       review form on the manage page once a booking is completed (`public.submitReview`)
-- [ ] Embeddable widget build (`dist/widget.iife.js`) + demo page
+- [x] Embeddable widget build (`dist/widget.iife.js`) + demo page (loader + iframe, D-15; served at `/widget.js`)
 - [ ] Marketing landing, pricing page, legal pages (Terms, Privacy, Cancellation) 🔒 (lawyer review)
 - [ ] Realtime wiring (decisions/outcomes appear live) via query invalidation
 - [ ] Empty/loading/error states for every screen; a11y pass (focus traps, labels, contrast)
