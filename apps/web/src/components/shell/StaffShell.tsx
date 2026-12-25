@@ -5,11 +5,13 @@ import { en } from '@appointly/shared/copy';
 import type { ReactNode } from 'react';
 
 import { type ActiveBusiness, ActiveBusinessProvider } from './ActiveBusiness';
+import { LiveUpdates } from './LiveUpdates';
 
 /** Staff portal layout: a slim header (product, business, sign out) over one centred column. */
 export function StaffShell({ business, children }: { business: ActiveBusiness; children: ReactNode }) {
   return (
     <ActiveBusinessProvider value={business}>
+      <LiveUpdates />
       <a
         href="#main"
         className="bg-gold text-on-gold rounded-control sr-only z-50 px-4 py-2 focus:not-sr-only focus:fixed focus:start-4 focus:top-4"

@@ -4,6 +4,7 @@ import { en } from '@appointly/shared/copy';
 import { type ReactNode, useCallback, useEffect, useRef } from 'react';
 
 import { type ActiveBusiness, ActiveBusinessProvider } from './ActiveBusiness';
+import { LiveUpdates } from './LiveUpdates';
 import { SidebarContent } from './SidebarContent';
 
 /**
@@ -37,6 +38,7 @@ export function AdminShell({
 
   return (
     <ActiveBusinessProvider value={business}>
+      <LiveUpdates />
       <a
         href="#main"
         className="bg-gold text-on-gold rounded-control sr-only z-50 px-4 py-2 focus:not-sr-only focus:fixed focus:start-4 focus:top-4"

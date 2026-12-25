@@ -8,6 +8,10 @@ All notable changes to this project are documented here (Keep a Changelog style,
   notification, whose FK lock made the expiry job's `SKIP LOCKED` pass over the hold.
 
 ### Added
+- Live updates on the web: the admin and staff screens subscribe to booking changes (Supabase Realtime, RLS
+  applies; owners hear the business, staff their own bookings) and refresh booking lists, calendar, staff portal,
+  client reliability and analytics without a reload. Shared `appointmentsSubscription` / `appointmentChangeKeys`
+  for mobile.
 - Marketing site (D-17): landing page, `/pricing` ($30/month per business + $15/month per team member, CAD before
   tax; team-size calculator; FAQ) and draft legal pages `/legal/terms`, `/legal/privacy`, `/legal/cancellation`
   (corrected from the prototype, "pending legal review" banner, `noindex`). Prices live in `PRICING`

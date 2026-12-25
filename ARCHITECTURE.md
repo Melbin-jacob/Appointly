@@ -255,8 +255,15 @@ Wrapper: `server/cron.ts` (`withCron`); jobs: `server/jobs/`. Schedules: `apps/w
 `yul1`, D-13). Response: `{ job, ms, …counts, more }` (`more` = batch cap hit, next run continues).
 
 ### 3.10 Realtime channels (Supabase)
-`appointments` filtered by `business_id` (owner) or `staff_id` (staff) → clients invalidate queries;
-`notifications` by user.
+`appointments` (Postgres changes, publication `supabase_realtime`; RLS applies per subscriber) filtered by
+`business_id` (owner) or `staff_id` (staff) — `appointmentsSubscription()` in `packages/shared/src/realtime.ts`.
+Any change invalidates `appointmentChangeKeys()` (every booking-derived query, clients, analytics), debounced
+300 ms; payloads are never written into caches. Web: `components/shell/LiveUpdates.tsx` in the admin and staff
+shells; it sets the Realtime token from the session before joining (otherwise the socket is anonymous and RLS
+filters everything out) and refetches once after a reconnect (missed events are not replayed). A booking moved
+away from a staff member is not delivered to them (RLS hides the new row); their list catches up on the next
+refetch (focus / navigation). `notifications` by user: published, no web consumer yet (the in-app inbox ships
+with mobile push, Phase 4).
 
 Request/response schemas for every endpoint above live in `packages/shared/src/schemas/` (`business`, `staff`,
 `appointments`, `public`, `ops`); DB ↔ DTO mapping in `packages/db/src/mappers.ts`. The schemas are the contract —

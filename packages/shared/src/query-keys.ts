@@ -15,6 +15,10 @@ export const queryKeys = {
   /** Manage page: one booking, read with its manage token. */
   publicBooking: (id: string) => ['public-booking', id] as const,
   business: (businessId: string) => ['business', businessId] as const,
+  /** Prefix of every booking-derived query (lists, calendar, free times, staff portal lists). */
+  appointmentsAll: (businessId: string) => ['business', businessId, 'appointments'] as const,
+  /** Prefix of client lists and details (reliability counters change with show-up answers). */
+  clientsAll: (businessId: string) => ['business', businessId, 'clients'] as const,
   appointments: (businessId: string, filters?: Record<string, unknown>) =>
     ['business', businessId, 'appointments', filters ?? {}] as const,
   /** Free times for the booking form; under `appointments`, so booking changes refresh them. */
