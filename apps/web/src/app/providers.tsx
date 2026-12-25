@@ -1,12 +1,12 @@
 'use client';
 
-import type { Locale } from '@appointly/shared';
+import type { Copy } from '@appointly/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
 
 import { CopyProvider } from '@/lib/i18n/client';
 
-export function Providers({ locale, children }: { locale: Locale; children: ReactNode }) {
+export function Providers({ copy, children }: { copy: Copy; children: ReactNode }) {
   const [client] = useState(
     () =>
       new QueryClient({
@@ -14,7 +14,7 @@ export function Providers({ locale, children }: { locale: Locale; children: Reac
       }),
   );
   return (
-    <CopyProvider locale={locale}>
+    <CopyProvider copy={copy}>
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     </CopyProvider>
   );

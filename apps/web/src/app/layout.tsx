@@ -33,6 +33,7 @@ export const viewport: Viewport = {
 /** Language and direction follow the request's locale (D-19): saved choice, else the browser's. */
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
+  const copy = await getServerCopy();
   return (
     <html
       lang={locale}
@@ -48,7 +49,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <Script src="/theme-init.js" strategy="beforeInteractive" />
       </head>
       <body className="bg-paper text-ink min-h-dvh antialiased">
-        <Providers locale={locale}>{children}</Providers>
+        <Providers copy={copy}>{children}</Providers>
       </body>
     </html>
   );

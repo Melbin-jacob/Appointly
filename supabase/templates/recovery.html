@@ -1,4 +1,4 @@
-<!-- Password reset. Token-hash link: works even if opened in a different browser/device. Language follows the account's saved locale (D-19; French is a draft pending review). -->
+<!-- Password reset. Token-hash link: works even if opened in a different browser/device. Language follows the account's saved locale (D-19; translations other than English are drafts pending native review). -->
 {{ if eq (printf "%v" .Data.locale) "fr" }}
 <h2>Réinitialisez votre mot de passe</h2>
 <p>Touchez le bouton ci-dessous pour choisir un nouveau mot de passe. Le lien expire dans 1 heure et ne peut servir qu’une fois.</p>
@@ -8,6 +8,71 @@
   </a>
 </p>
 <p>Vous n’avez rien demandé? Vous pouvez ignorer ce courriel — votre mot de passe ne changera pas.</p>
+{{ else if eq (printf "%v" .Data.locale) "es" }}
+<h2>Restablezca su contraseña</h2>
+<p>Toque el botón de abajo para elegir una nueva contraseña. El enlace vence en 1 hora y se puede usar una vez.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/update-password" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    Elegir una nueva contraseña
+  </a>
+</p>
+<p>¿No lo pidió? Puede ignorar este correo: su contraseña no cambiará.</p>
+{{ else if eq (printf "%v" .Data.locale) "pt" }}
+<h2>Redefina sua senha</h2>
+<p>Toque no botão abaixo para escolher uma nova senha. O link expira em 1 hora e só pode ser usado uma vez.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/update-password" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    Escolher uma nova senha
+  </a>
+</p>
+<p>Não pediu isso? Pode ignorar este e-mail; sua senha não vai mudar.</p>
+{{ else if eq (printf "%v" .Data.locale) "pl" }}
+<h2>Zresetuj hasło</h2>
+<p>Stuknij przycisk poniżej, aby ustawić nowe hasło. Link wygasa po 1 godzinie i działa jeden raz.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/update-password" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    Ustaw nowe hasło
+  </a>
+</p>
+<p>To nie Ty? Zignoruj tę wiadomość — hasło się nie zmieni.</p>
+{{ else if eq (printf "%v" .Data.locale) "ar" }}
+<div dir="rtl">
+<h2>أعد تعيين كلمة المرور</h2>
+<p>اضغط الزر أدناه لاختيار كلمة مرور جديدة. تنتهي صلاحية الرابط خلال ساعة ويمكن استخدامه مرة واحدة.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/update-password" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    اختيار كلمة مرور جديدة
+  </a>
+</p>
+<p>لم تطلب ذلك؟ يمكنك تجاهل هذه الرسالة، ولن تتغير كلمة المرور.</p>
+</div>
+{{ else if eq (printf "%v" .Data.locale) "hi" }}
+<h2>अपना पासवर्ड रीसेट करें</h2>
+<p>नया पासवर्ड चुनने के लिए नीचे दिया बटन दबाएँ। लिंक 1 घंटे में खत्म हो जाएगा और एक ही बार काम करेगा।</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/update-password" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    नया पासवर्ड चुनें
+  </a>
+</p>
+<p>आपने यह नहीं माँगा? इस ईमेल को अनदेखा करें — आपका पासवर्ड नहीं बदलेगा।</p>
+{{ else if eq (printf "%v" .Data.locale) "ta" }}
+<h2>உங்கள் கடவுச்சொல்லை மீட்டமையுங்கள்</h2>
+<p>புதிய கடவுச்சொல்லைத் தேர்ந்தெடுக்க கீழே உள்ள பொத்தானைத் தட்டுங்கள். இணைப்பு 1 மணிநேரத்தில் காலாவதியாகும், ஒருமுறை மட்டுமே பயன்படுத்தலாம்.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/update-password" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    புதிய கடவுச்சொல்லைத் தேர்ந்தெடு
+  </a>
+</p>
+<p>நீங்கள் கேட்கவில்லையா? இந்த மின்னஞ்சலைப் புறக்கணிக்கலாம் — உங்கள் கடவுச்சொல் மாறாது.</p>
+{{ else if eq (printf "%v" .Data.locale) "zh" }}
+<h2>重置您的密码</h2>
+<p>点击下方按钮设置新密码。链接 1 小时内有效，且只能使用一次。</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/update-password" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    设置新密码
+  </a>
+</p>
+<p>不是您本人操作？请忽略此邮件，您的密码不会改变。</p>
 {{ else }}
 <h2>Reset your password</h2>
 <p>Tap the button below to choose a new password. The link expires in 1 hour and can be used once.</p>

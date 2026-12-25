@@ -1,4 +1,4 @@
-import { getCopy } from '@appointly/shared';
+import { AVAILABLE_LOCALES, dirFor, getCopy } from '@appointly/shared';
 import { en, format } from '@appointly/shared/copy';
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
@@ -142,28 +142,83 @@ test('a French visitor books in French; their emails are French, the English own
   await v.context().close();
 });
 
-test('owner screens in French: translated, accessible and without horizontal scroll', async ({
+for (const locale of ['fr', 'ar'] as const) {
+  test(`owner screens in ${locale}: translated, accessible and without horizontal scroll`, async ({
+    page,
+    baseURL,
+  }) => {
+    test.setTimeout(180_000);
+    const t = getCopy(locale);
+    await shopWithTeam(page, `Salon ${locale}`);
+    await page
+      .context()
+      .addCookies([{ name: 'locale', value: locale, url: baseURL ?? 'http://localhost:3000' }]);
+    for (const [path, heading] of [
+      ['/admin', t.dashboard.title],
+      ['/admin/calendar', t.calendar.title],
+      ['/admin/appointments', t.appointments.title],
+      ['/admin/clients', t.clients.title],
+      ['/admin/waitlist', t.waitlist.title],
+      ['/admin/staff', t.staff.title],
+      ['/admin/services', t.services.title],
+      ['/admin/settings', t.settings.title],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.locator('html')).toHaveAttribute('dir', dirFor(locale));
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await expectNoSidewaysScroll(page, `${path} (${locale})`);
+      await expectAccessible(page, `${path} (${locale})`);
+    }
+  });
+}
+
+test('every offered language: landing, booking page and dashboard are translated and fit', async ({
   page,
   baseURL,
 }) => {
-  test.setTimeout(180_000);
-  await shopWithTeam(page, 'Salon Français');
-  await page.context().addCookies([{ name: 'locale', value: 'fr', url: baseURL ?? 'http://localhost:3000' }]);
-  for (const [path, heading] of [
-    ['/admin', fr.dashboard.title],
-    ['/admin/calendar', fr.calendar.title],
-    ['/admin/appointments', fr.appointments.title],
-    ['/admin/clients', fr.clients.title],
-    ['/admin/waitlist', fr.waitlist.title],
-    ['/admin/staff', fr.staff.title],
-    ['/admin/services', fr.services.title],
-    ['/admin/settings', fr.settings.title],
-  ] as const) {
-    await page.goto(path);
-    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
-    await page.waitForLoadState('networkidle');
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect.soft(overflow, `${path} scrolls sideways`).toBeLessThanOrEqual(0);
-    await expectAccessible(page, `${path} (fr)`);
+  test.setTimeout(240_000);
+  const shop = await shopWithTeam(page, 'Polyglot Cuts');
+  for (const locale of AVAILABLE_LOCALES) {
+    const t = getCopy(locale);
+    await page
+      .context()
+      .addCookies([{ name: 'locale', value: locale, url: baseURL ?? 'http://localhost:3000' }]);
+    for (const [path, heading] of [
+      ['/', t.marketing.landing.heroTitle],
+      [`/book/${shop.slug}`, t.book.chooseService],
+      ['/admin', t.dashboard.title],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(page.locator('html')).toHaveAttribute('dir', dirFor(locale));
+      await expect(page.getByRole('heading', { name: heading }).first()).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await expectNoSidewaysScroll(page, `${path} (${locale})`);
+      await expectAccessible(page, `${path} (${locale})`);
+    }
   }
 });
+
+test('an Arabic sign-up gets the right-to-left Arabic confirmation email', async ({ browser }) => {
+  const ar = getCopy('ar');
+  const ctx = await browser.newContext({
+    locale: 'ar',
+    extraHTTPHeaders: { 'x-forwarded-for': `198.18.0.${String(1 + Math.floor(Math.random() * 254))}` },
+  });
+  const p = await ctx.newPage();
+  const email = uniqueEmail('owner-ar');
+  await p.goto('/signup');
+  await expect(p.locator('html')).toHaveAttribute('dir', 'rtl');
+  await p.getByLabel(ar.auth.email).fill(email);
+  await p.getByLabel(ar.auth.password).fill('correct-horse-42');
+  await p.getByRole('button', { name: ar.auth.signUpCta }).click();
+  await expect(p.getByRole('heading', { name: ar.auth.checkEmailTitle })).toBeVisible();
+  expect(await emailText(email, 'أكّد بريدك الإلكتروني')).toContain('اضغط الزر');
+  await ctx.close();
+});
+
+async function expectNoSidewaysScroll(page: Page, what: string): Promise<void> {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect.soft(overflow, `${what} scrolls sideways`).toBeLessThanOrEqual(0);
+}

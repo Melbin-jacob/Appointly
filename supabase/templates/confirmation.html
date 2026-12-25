@@ -1,4 +1,4 @@
-<!-- Sign-up confirmation. Token-hash link: works even if opened in a different browser/device than sign-up. Language follows the account's saved locale (D-19; French is a draft pending review). -->
+<!-- Sign-up confirmation. Token-hash link: works even if opened in a different browser/device than sign-up. Language follows the account's saved locale (D-19; translations other than English are drafts pending native review). -->
 {{ if eq (printf "%v" .Data.locale) "fr" }}
 <h2>Confirmez votre courriel</h2>
 <p>Touchez le bouton ci-dessous pour confirmer votre adresse courriel et terminer la configuration de votre entreprise.</p>
@@ -9,6 +9,78 @@
 </p>
 <p>Si vous vous êtes inscrit dans l’application mobile, confirmez ici, puis connectez-vous sur votre téléphone.</p>
 <p>Vous n’avez pas créé de compte? Vous pouvez ignorer ce courriel.</p>
+{{ else if eq (printf "%v" .Data.locale) "es" }}
+<h2>Confirme su correo</h2>
+<p>Toque el botón de abajo para confirmar su correo electrónico y terminar de configurar su negocio.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup&next=/onboarding" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    Confirmar correo
+  </a>
+</p>
+<p>Si se registró en la aplicación móvil, confirme aquí y luego inicie sesión en su teléfono.</p>
+<p>¿No creó una cuenta? Puede ignorar este correo.</p>
+{{ else if eq (printf "%v" .Data.locale) "pt" }}
+<h2>Confirme seu e-mail</h2>
+<p>Toque no botão abaixo para confirmar seu e-mail e terminar de configurar seu negócio.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup&next=/onboarding" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    Confirmar e-mail
+  </a>
+</p>
+<p>Se você se cadastrou no app, confirme aqui e depois entre pelo celular.</p>
+<p>Não criou uma conta? Pode ignorar este e-mail.</p>
+{{ else if eq (printf "%v" .Data.locale) "pl" }}
+<h2>Potwierdź adres e-mail</h2>
+<p>Stuknij przycisk poniżej, aby potwierdzić adres e-mail i dokończyć konfigurację firmy.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup&next=/onboarding" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    Potwierdź e-mail
+  </a>
+</p>
+<p>Jeśli zakładasz konto w aplikacji mobilnej, potwierdź tutaj, a potem zaloguj się w telefonie.</p>
+<p>Nie zakładałeś konta? Zignoruj tę wiadomość.</p>
+{{ else if eq (printf "%v" .Data.locale) "ar" }}
+<div dir="rtl">
+<h2>أكّد بريدك الإلكتروني</h2>
+<p>اضغط الزر أدناه لتأكيد بريدك الإلكتروني وإكمال إعداد نشاطك التجاري.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup&next=/onboarding" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    تأكيد البريد
+  </a>
+</p>
+<p>إذا سجّلت عبر تطبيق الهاتف، فأكّد هنا ثم سجّل الدخول على هاتفك.</p>
+<p>لم تنشئ حسابًا؟ يمكنك تجاهل هذه الرسالة.</p>
+</div>
+{{ else if eq (printf "%v" .Data.locale) "hi" }}
+<h2>अपना ईमेल कन्फ़र्म करें</h2>
+<p>अपना ईमेल पता कन्फ़र्म करने और बिज़नेस सेटअप पूरा करने के लिए नीचे दिया बटन दबाएँ।</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup&next=/onboarding" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    ईमेल कन्फ़र्म करें
+  </a>
+</p>
+<p>अगर आपने मोबाइल ऐप में साइन अप किया है, तो यहाँ कन्फ़र्म करें और फिर फ़ोन पर साइन इन करें।</p>
+<p>आपने खाता नहीं बनाया? इस ईमेल को अनदेखा करें।</p>
+{{ else if eq (printf "%v" .Data.locale) "ta" }}
+<h2>உங்கள் மின்னஞ்சலை உறுதிப்படுத்துங்கள்</h2>
+<p>உங்கள் மின்னஞ்சல் முகவரியை உறுதிப்படுத்தி வணிக அமைப்பை முடிக்க கீழே உள்ள பொத்தானைத் தட்டுங்கள்.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup&next=/onboarding" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    மின்னஞ்சலை உறுதிப்படுத்து
+  </a>
+</p>
+<p>மொபைல் செயலியில் பதிவு செய்திருந்தால், இங்கே உறுதிப்படுத்தி, பின்னர் உங்கள் தொலைபேசியில் உள்நுழையுங்கள்.</p>
+<p>நீங்கள் கணக்கை உருவாக்கவில்லையா? இந்த மின்னஞ்சலைப் புறக்கணிக்கலாம்.</p>
+{{ else if eq (printf "%v" .Data.locale) "zh" }}
+<h2>请验证您的邮箱</h2>
+<p>点击下方按钮验证您的邮箱地址，完成商家设置。</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup&next=/onboarding" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    验证邮箱
+  </a>
+</p>
+<p>如果您是在手机应用中注册的，请在此确认，然后在手机上登录。</p>
+<p>没有创建过账户？请忽略此邮件。</p>
 {{ else }}
 <h2>Confirm your email</h2>
 <p>Tap the button below to confirm your email address and finish setting up your business.</p>

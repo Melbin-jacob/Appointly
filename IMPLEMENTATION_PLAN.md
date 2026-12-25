@@ -111,7 +111,9 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
         cookie + account, `customers.locale`, every email / alert / auth email in the recipient's language,
         legal pages English with a note) + **French** draft (`packages/shared/src/copy/fr.ts`),
         `e2e/phase3-i18n.spec.ts`
-  - [ ] Stage 2: es, pt, pl, ar (RTL check on every screen), hi, ta, zh drafts; add each to `AVAILABLE_LOCALES`
+  - [x] Stage 2: es, pt, pl, ar (RTL check on every screen), hi, ta, zh drafts; add each to `AVAILABLE_LOCALES`
+    (all nine offered; auth email templates in all nine; e2e: Arabic owner screens + every language's landing,
+    booking page and dashboard: axe, no sideways scroll at 400 px)
   - [ ] Stage 3: mobile wiring (Phase 4 i18n item)
   - [ ] 🔒 Native-speaker review of each draft: fr (first, Quebec), es, pt, pl, ar, hi, ta, zh
   - [ ] 🔒 French versions of the legal pages after the lawyer review (Quebec; D-19 open point)

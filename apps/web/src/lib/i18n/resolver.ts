@@ -15,7 +15,7 @@ function translateTree(node: unknown, t: Copy, seen = new Set<object>()): void {
 
 /**
  * Wraps a form resolver so the shared schemas' messages (English constants, `validationCopy`) show in the
- * active language. Zod's own default messages are switched by `z.config` in `CopyProvider`.
+ * active language. Zod's own default messages are switched by `z.config` in `CopyProvider` (loaded on demand).
  */
 export function localized<F extends FieldValues, C, O extends FieldValues>(
   resolver: Resolver<F, C, O>,

@@ -44,7 +44,9 @@ export async function BusinessHeader({ pub }: { pub: PublicBusiness }) {
           />
         ) : null}
         <div className="min-w-0 [overflow-wrap:anywhere]">
-          <h1 className="text-3xl">{b.name}</h1>
+          <h1 className="text-3xl">
+            <bdi>{b.name}</bdi>
+          </h1>
           {b.rating.count > 0 ? (
             <p className="text-ink-2 text-sm">
               {plural(t.locale, t.book.rating, b.rating.count, { avg: b.rating.average.toFixed(1) })}
@@ -52,11 +54,17 @@ export async function BusinessHeader({ pub }: { pub: PublicBusiness }) {
           ) : null}
         </div>
       </div>
-      {b.description ? <p className="text-ink-2 [overflow-wrap:anywhere]">{b.description}</p> : null}
+      {b.description ? (
+        <p className="text-ink-2 [overflow-wrap:anywhere]">
+          <bdi>{b.description}</bdi>
+        </p>
+      ) : null}
       <dl className="text-ink-2 grid gap-1 text-sm">
         <div className="[overflow-wrap:anywhere]">
           <dt className="sr-only">{t.book.directions}</dt>
-          <dd>{b.address}</dd>
+          <dd>
+            <bdi>{b.address}</bdi>
+          </dd>
         </div>
         <div>
           <dt className="sr-only">{t.book.hours}</dt>

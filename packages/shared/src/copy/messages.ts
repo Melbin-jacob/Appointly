@@ -1,8 +1,15 @@
 import { DEFAULT_LOCALE, type Locale } from '../i18n';
+import { ar } from './ar';
 import { en } from './en';
+import { es } from './es';
 import { fr } from './fr';
+import { hi } from './hi';
+import { pl } from './pl';
 import type { Plural } from './plural';
+import { pt } from './pt';
+import { ta } from './ta';
 import { validationCopy, type ValidationKey } from './validation';
+import { zh } from './zh';
 
 /** Widens the English literals to the shape a translation must fill (plural entries stay plural). */
 type Widen<T> = T extends string
@@ -22,7 +29,7 @@ export type Copy = Widen<Omit<typeof en, 'locale'>> & { readonly locale: Locale 
  */
 export type Messages = Omit<Copy, 'legal'> & { readonly legal: Omit<Copy['legal'], 'pages'> };
 
-const TRANSLATIONS: Partial<Record<Locale, Messages>> = { fr };
+const TRANSLATIONS: Partial<Record<Locale, Messages>> = { fr, es, pt, pl, ar, hi, ta, zh };
 
 const cache = new Map<Locale, Copy>();
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { AVAILABLE_LOCALES, LOCALES } from '../i18n';
+import { AVAILABLE_LOCALES, intlLocale, LOCALES } from '../i18n';
 import { en } from './en';
 import { errorCopy, format } from './index';
 import { getCopy, hasTranslation, translateValidation } from './messages';
@@ -77,6 +77,22 @@ describe('translations', () => {
       expect(same / total).toBeLessThan(0.1);
       // The legal documents stay in English until the legal review (D-19).
       expect(copy.legal.pages).toBe(en.legal.pages);
+    });
+
+    it(`${locale}: every counted phrase has each plural form the language uses for whole numbers`, () => {
+      const rules = new Intl.PluralRules(intlLocale(locale));
+      const needed = new Set(Array.from({ length: 201 }, (_, n) => rules.select(n)));
+      const missing: string[] = [];
+      const walk = (value: unknown, path: string): void => {
+        if (!value || typeof value !== 'object') return;
+        if ('other' in value && typeof value.other === 'string') {
+          for (const form of needed) if (!(form in value)) missing.push(`${path}.${form}`);
+          return;
+        }
+        for (const [k, v] of Object.entries(value)) walk(v, path ? `${path}.${k}` : k);
+      };
+      walk(getCopy(locale), '');
+      expect(missing).toEqual([]);
     });
   }
 

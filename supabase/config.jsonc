@@ -293,15 +293,15 @@
       // Paste the same templates into the hosted project: Authentication → Emails.
       "template": {
         "confirmation": {
-          "subject": "{{ if eq (printf \"%v\" .Data.locale) \"fr\" }}Confirmez votre courriel{{ else }}Confirm your email{{ end }}",
+          "subject": "{{ if eq (printf \"%v\" .Data.locale) \"fr\" }}Confirmez votre courriel{{ else if eq (printf \"%v\" .Data.locale) \"es\" }}Confirme su correo{{ else if eq (printf \"%v\" .Data.locale) \"pt\" }}Confirme seu e-mail{{ else if eq (printf \"%v\" .Data.locale) \"pl\" }}Potwierdź adres e-mail{{ else if eq (printf \"%v\" .Data.locale) \"ar\" }}أكّد بريدك الإلكتروني{{ else if eq (printf \"%v\" .Data.locale) \"hi\" }}अपना ईमेल कन्फ़र्म करें{{ else if eq (printf \"%v\" .Data.locale) \"ta\" }}உங்கள் மின்னஞ்சலை உறுதிப்படுத்துங்கள்{{ else if eq (printf \"%v\" .Data.locale) \"zh\" }}请验证您的邮箱{{ else }}Confirm your email{{ end }}",
           "content_path": "./supabase/templates/confirmation.html"
         },
         "recovery": {
-          "subject": "{{ if eq (printf \"%v\" .Data.locale) \"fr\" }}Réinitialisez votre mot de passe{{ else }}Reset your password{{ end }}",
+          "subject": "{{ if eq (printf \"%v\" .Data.locale) \"fr\" }}Réinitialisez votre mot de passe{{ else if eq (printf \"%v\" .Data.locale) \"es\" }}Restablezca su contraseña{{ else if eq (printf \"%v\" .Data.locale) \"pt\" }}Redefina sua senha{{ else if eq (printf \"%v\" .Data.locale) \"pl\" }}Zresetuj hasło{{ else if eq (printf \"%v\" .Data.locale) \"ar\" }}أعد تعيين كلمة المرور{{ else if eq (printf \"%v\" .Data.locale) \"hi\" }}अपना पासवर्ड रीसेट करें{{ else if eq (printf \"%v\" .Data.locale) \"ta\" }}உங்கள் கடவுச்சொல்லை மீட்டமையுங்கள்{{ else if eq (printf \"%v\" .Data.locale) \"zh\" }}重置您的密码{{ else }}Reset your password{{ end }}",
           "content_path": "./supabase/templates/recovery.html"
         },
         "email_change": {
-          "subject": "{{ if eq (printf \"%v\" .Data.locale) \"fr\" }}Confirmez votre nouveau courriel{{ else }}Confirm your new email{{ end }}",
+          "subject": "{{ if eq (printf \"%v\" .Data.locale) \"fr\" }}Confirmez votre nouveau courriel{{ else if eq (printf \"%v\" .Data.locale) \"es\" }}Confirme su nuevo correo{{ else if eq (printf \"%v\" .Data.locale) \"pt\" }}Confirme seu novo e-mail{{ else if eq (printf \"%v\" .Data.locale) \"pl\" }}Potwierdź nowy adres e-mail{{ else if eq (printf \"%v\" .Data.locale) \"ar\" }}أكّد بريدك الإلكتروني الجديد{{ else if eq (printf \"%v\" .Data.locale) \"hi\" }}अपना नया ईमेल कन्फ़र्म करें{{ else if eq (printf \"%v\" .Data.locale) \"ta\" }}உங்கள் புதிய மின்னஞ்சலை உறுதிப்படுத்துங்கள்{{ else if eq (printf \"%v\" .Data.locale) \"zh\" }}请验证您的新邮箱{{ else }}Confirm your new email{{ end }}",
           "content_path": "./supabase/templates/email_change.html"
         }
       },

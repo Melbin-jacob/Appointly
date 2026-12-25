@@ -255,7 +255,11 @@ export function BookingFlow({
           </h2>
           {groups.map(([category, list]) => (
             <div key={category ?? '-'} className="flex flex-col gap-2">
-              {category ? <h3 className="text-ink-2 font-semibold">{category}</h3> : null}
+              {category ? (
+                <h3 className="text-ink-2 font-semibold">
+                  <bdi>{category}</bdi>
+                </h3>
+              ) : null}
               <ul className="flex flex-col gap-2">
                 {list.map((s) => {
                   const price = priceLabel(s.price, s.currency, t.locale);
@@ -275,9 +279,13 @@ export function BookingFlow({
                           </span>
                         ) : null}
                         <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                          <span className="block font-semibold">{s.name}</span>
+                          <span className="block font-semibold">
+                            <bdi>{s.name}</bdi>
+                          </span>
                           {s.description ? (
-                            <span className="text-ink-2 block text-sm">{s.description}</span>
+                            <span className="text-ink-2 block text-sm">
+                              <bdi>{s.description}</bdi>
+                            </span>
                           ) : null}
                         </span>
                         <span className="text-ink-2 shrink-0 text-end text-sm">
@@ -318,7 +326,11 @@ export function BookingFlow({
                   <StaffAvatar name={p.displayName} color={null} photoUrl={p.photoUrl} />
                   <span className="min-w-0 [overflow-wrap:anywhere]">
                     <span className="block font-semibold">{p.displayName}</span>
-                    {p.role ? <span className="text-ink-2 block text-sm">{p.role}</span> : null}
+                    {p.role ? (
+                      <span className="text-ink-2 block text-sm">
+                        <bdi>{p.role}</bdi>
+                      </span>
+                    ) : null}
                   </span>
                 </button>
               </li>
@@ -654,7 +666,11 @@ function PolicyNote({ pub }: { pub: PublicBusiness }) {
       <h2 className="text-ink mb-1 font-semibold">{t.book.policyTitle}</h2>
       {/* The shop's own wording when it has one; otherwise the notice period. */}
       {!p.policyText && p.hoursNotice ? <p>{format(t.book.policyNotice, { hours: p.hoursNotice })}</p> : null}
-      {p.policyText ? <p className="[overflow-wrap:anywhere] whitespace-pre-line">{p.policyText}</p> : null}
+      {p.policyText ? (
+        <p className="[overflow-wrap:anywhere] whitespace-pre-line">
+          <bdi>{p.policyText}</bdi>
+        </p>
+      ) : null}
     </aside>
   );
 }

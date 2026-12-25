@@ -9,6 +9,13 @@ All notable changes to this project are documented here (Keep a Changelog style,
   notification, whose FK lock made the expiry job's `SKIP LOCKED` pass over the hold.
 
 ### Added
+- Languages, stage 2 (D-19): Spanish, Portuguese (Brazil), Polish, Arabic (right-to-left), Hindi, Tamil and Chinese
+  (Simplified) join English and French on the web app, booking pages, marketing site, every message we send and
+  Supabase's sign-up, reset and email-change emails. All drafts pending native-speaker review. Polish and Arabic use
+  their full plural forms. On an Arabic page, English text a business typed (names, descriptions, policy) keeps its
+  punctuation in place.
+- Pages no longer download every translation: the server hands each page its own language's copy (about 100 KB
+  gzipped less JavaScript per page than with English and French).
 - Languages, stage 1 (D-19): the web app, booking pages, marketing site and every message we send now work in
   English and French (draft, pending native review). The language follows the browser until someone picks one in
   the new language menu; the choice is kept in this browser and on the account. Customers get their codes,

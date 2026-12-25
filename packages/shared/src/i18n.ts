@@ -6,10 +6,10 @@ export const LOCALES = ['en', 'fr', 'es', 'pt', 'pl', 'ar', 'hi', 'ta', 'zh'] as
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'en';
 /**
- * Locales with a translation shipped and offered in the picker. i18n lands in stages (D-19): English and French
- * first; the rest are added here as their copy files arrive (a test checks each one has its copy).
+ * Locales with a translation shipped and offered in the picker (D-19: all nine since stage 2). Kept separate from
+ * `LOCALES` so a new language can land in code before it is offered (a test checks each one has its copy).
  */
-export const AVAILABLE_LOCALES: readonly Locale[] = ['en', 'fr'];
+export const AVAILABLE_LOCALES: readonly Locale[] = LOCALES;
 export const LOCALE_COOKIE = 'locale';
 
 /** Each language in its own name, for the language picker. */

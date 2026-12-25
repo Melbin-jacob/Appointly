@@ -301,7 +301,10 @@ restore an account's saved language on a new browser. Route handlers take the lo
 (`requestLocale(req)`): public booking stores it on the customer; invites go in the inviter's language. The
 notifications service words each message for its recipient (customer: `customers.locale`, else the owner's; team
 members: their saved language), including the `notifications` rows. Supabase's auth emails
-(`supabase/templates/*.html` and their subjects) branch on `.Data.locale`.
+(`supabase/templates/*.html` and their subjects) branch on `.Data.locale`. Business-entered text on public pages is wrapped in
+`<bdi>` so its reading order comes from its own words on a right-to-left page. The root layout hands the request's copy to
+`CopyProvider` (client components read it with `useCopy`), so the browser bundle carries no translations; Zod's own
+messages for the page language load on demand.
 Setup wizard: `/admin/setup/{hours,services,team,share}` reuse the same API calls as the later Settings / Services /
 Staff pages. The booking-link QR is rendered server-side from a module matrix (`lib/qr.ts`, `uqr`, no innerHTML) and
 offered as a download at `GET /admin/setup/qr` (session cookie, SVG).

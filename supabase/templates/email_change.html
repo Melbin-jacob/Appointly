@@ -1,4 +1,4 @@
-<!-- Email change confirmation (sent to both addresses: double_confirm_changes = true). Language follows the account's saved locale (D-19; French is a draft pending review). -->
+<!-- Email change confirmation (sent to both addresses: double_confirm_changes = true). Language follows the account's saved locale (D-19; translations other than English are drafts pending native review). -->
 {{ if eq (printf "%v" .Data.locale) "fr" }}
 <h2>Confirmez votre nouveau courriel</h2>
 <p>Touchez le bouton ci-dessous pour confirmer le changement de votre courriel de connexion de {{ .Email }} à {{ .NewEmail }}.</p>
@@ -8,6 +8,71 @@
   </a>
 </p>
 <p>Vous n’avez rien demandé? Réinitialisez votre mot de passe sans tarder.</p>
+{{ else if eq (printf "%v" .Data.locale) "es" }}
+<h2>Confirme su nuevo correo</h2>
+<p>Toque el botón de abajo para confirmar el cambio de su correo de acceso de {{ .Email }} a {{ .NewEmail }}.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next=/admin" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    Confirmar el cambio
+  </a>
+</p>
+<p>¿No lo pidió? Restablezca su contraseña de inmediato.</p>
+{{ else if eq (printf "%v" .Data.locale) "pt" }}
+<h2>Confirme seu novo e-mail</h2>
+<p>Toque no botão abaixo para confirmar a troca do seu e-mail de acesso de {{ .Email }} para {{ .NewEmail }}.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next=/admin" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    Confirmar a troca
+  </a>
+</p>
+<p>Não pediu isso? Redefina sua senha agora mesmo.</p>
+{{ else if eq (printf "%v" .Data.locale) "pl" }}
+<h2>Potwierdź nowy adres e-mail</h2>
+<p>Stuknij przycisk poniżej, aby potwierdzić zmianę adresu logowania z {{ .Email }} na {{ .NewEmail }}.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next=/admin" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    Potwierdź zmianę
+  </a>
+</p>
+<p>To nie Ty? Natychmiast zresetuj hasło.</p>
+{{ else if eq (printf "%v" .Data.locale) "ar" }}
+<div dir="rtl">
+<h2>أكّد بريدك الإلكتروني الجديد</h2>
+<p>اضغط الزر أدناه لتأكيد تغيير بريد تسجيل الدخول من {{ .Email }} إلى {{ .NewEmail }}.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next=/admin" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    تأكيد التغيير
+  </a>
+</p>
+<p>لم تطلب ذلك؟ أعد تعيين كلمة المرور فورًا.</p>
+</div>
+{{ else if eq (printf "%v" .Data.locale) "hi" }}
+<h2>अपना नया ईमेल कन्फ़र्म करें</h2>
+<p>साइन-इन ईमेल को {{ .Email }} से {{ .NewEmail }} में बदलने की पुष्टि के लिए नीचे दिया बटन दबाएँ।</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next=/admin" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    बदलाव कन्फ़र्म करें
+  </a>
+</p>
+<p>आपने यह नहीं माँगा? तुरंत अपना पासवर्ड रीसेट करें।</p>
+{{ else if eq (printf "%v" .Data.locale) "ta" }}
+<h2>உங்கள் புதிய மின்னஞ்சலை உறுதிப்படுத்துங்கள்</h2>
+<p>உள்நுழைவு மின்னஞ்சலை {{ .Email }} இலிருந்து {{ .NewEmail }} க்கு மாற்றுவதை உறுதிப்படுத்த கீழே உள்ள பொத்தானைத் தட்டுங்கள்.</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next=/admin" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    மாற்றத்தை உறுதிப்படுத்து
+  </a>
+</p>
+<p>நீங்கள் கேட்கவில்லையா? உடனே உங்கள் கடவுச்சொல்லை மீட்டமையுங்கள்.</p>
+{{ else if eq (printf "%v" .Data.locale) "zh" }}
+<h2>请验证您的新邮箱</h2>
+<p>点击下方按钮，确认将登录邮箱从 {{ .Email }} 更改为 {{ .NewEmail }}。</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next=/admin" style="display: inline-block; padding: 12px 20px; border-radius: 10px; background: #1f2937; color: #ffffff; text-decoration: none; font-weight: 600;">
+    确认更改
+  </a>
+</p>
+<p>不是您本人操作？请立即重置密码。</p>
 {{ else }}
 <h2>Confirm your new email</h2>
 <p>Tap the button below to confirm changing your sign-in email from {{ .Email }} to {{ .NewEmail }}.</p>
