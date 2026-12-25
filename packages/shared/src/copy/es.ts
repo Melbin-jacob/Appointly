@@ -1033,6 +1033,7 @@ export const es: Messages = {
       settings: 'Configuración',
     },
     language: 'Idioma',
+    languageRestart: 'Reinicie la app para cambiar la dirección del diseño.',
     theme: {
       label: 'Tema',
       system: 'Sistema',
@@ -1043,6 +1044,7 @@ export const es: Messages = {
   common: {
     loading: 'Un momento…',
     retry: 'Reintentar',
+    close: 'Cerrar',
     continue: 'Continuar',
     tapAgain: 'Toque de nuevo para confirmar',
   },

@@ -305,6 +305,11 @@ members: their saved language), including the `notifications` rows. Supabase's a
 `<bdi>` so its reading order comes from its own words on a right-to-left page. The root layout hands the request's copy to
 `CopyProvider` (client components read it with `useCopy`), so the browser bundle carries no translations; Zod's own
 messages for the page language load on demand.
+Mobile: `LocaleProvider` (`apps/mobile/src/providers/locale.tsx`) picks the language saved on the device
+(SecureStore), else the device's (`Intl`), and offers `useCopy()`; the picker saves on the device and the account,
+and sign-in adopts the account's language (same rule as the web). `applyLocale` switches Zod's messages and
+`I18nManager`'s direction, which React Native applies on the next launch. `authErrorMessage` and
+`translateFormErrors` live in `packages/shared/src/copy` for both apps.
 Setup wizard: `/admin/setup/{hours,services,team,share}` reuse the same API calls as the later Settings / Services /
 Staff pages. The booking-link QR is rendered server-side from a module matrix (`lib/qr.ts`, `uqr`, no innerHTML) and
 offered as a download at `GET /admin/setup/qr` (session cookie, SVG).

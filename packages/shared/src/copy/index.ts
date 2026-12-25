@@ -2,6 +2,7 @@ import type { ErrorCode } from '../errors';
 import { en } from './en';
 
 export { en };
+export { authErrorMessage } from './auth-errors';
 export { format } from './format';
 export {
   LEGAL_DRAFT_DATE,
@@ -10,7 +11,14 @@ export {
   type LegalPageId,
   type LegalSection,
 } from './legal';
-export { type Copy, getCopy, hasTranslation, type Messages, translateValidation } from './messages';
+export {
+  type Copy,
+  getCopy,
+  hasTranslation,
+  type Messages,
+  translateFormErrors,
+  translateValidation,
+} from './messages';
 export { type Plural, plural } from './plural';
 
 /** Error code → user copy, in the copy's language (English by default). */

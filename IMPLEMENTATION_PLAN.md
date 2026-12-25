@@ -114,7 +114,9 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
   - [x] Stage 2: es, pt, pl, ar (RTL check on every screen), hi, ta, zh drafts; add each to `AVAILABLE_LOCALES`
     (all nine offered; auth email templates in all nine; e2e: Arabic owner screens + every language's landing,
     booking page and dashboard: axe, no sideways scroll at 400 px)
-  - [ ] Stage 3: mobile wiring (Phase 4 i18n item)
+  - [x] Stage 3: mobile wiring (Phase 4 i18n item): `LocaleProvider` (saved choice in SecureStore, else device
+        language), account language adopted at sign-in and set at sign-up, picker on sign-in / sign-up / home,
+        Zod messages, `I18nManager` right-to-left for Arabic (applies on next launch)
   - [ ] 🔒 Native-speaker review of each draft: fr (first, Quebec), es, pt, pl, ar, hi, ta, zh
   - [ ] 🔒 French versions of the legal pages after the lawyer review (Quebec; D-19 open point)
 - [ ] PostHog analytics events (signup, first_service, first_staff_invite, invite_accepted, first_booking,
@@ -150,13 +152,14 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [ ] Share link + QR screen; booking link copy
 - [ ] Setup wizard after registration (hours → services → team → share), web parity with `/admin/setup`
 - [ ] Theme (light/dark) from `ui-tokens` + explicit System/Light/Dark choice (web parity); RTL support for Arabic
-- [ ] i18n: use the shared copy + `getCopy(locale)` from the device language and the account's saved language
-      (D-19 stage 3); Zod messages via `translateValidation`
+- [x] i18n: use the shared copy + `getCopy(locale)` from the device language and the account's saved language
+      (D-19 stage 3); Zod messages via `translateValidation` (screens added later use `useCopy()` too)
 - [ ] In-app account deletion (App Store / Play requirement)
 - [ ] Mobile unit tests for hooks/logic; Maestro flows (login, accept request, show-up)
 - [ ] EAS profiles (`development`, `preview`, `production`); first internal builds iOS + Android
 - [ ] Web/mobile parity table in this file: every web feature ↔ mobile status
-- [ ] Phase 4 gate: TestFlight + Play internal build installed on real devices; push received
+- [ ] Phase 4 gate: TestFlight + Play internal build installed on real devices; push received; Arabic on a
+      device: right-to-left after the restart the picker asks for, and on first launch with an Arabic device
 
 ## Phase 5 — Payments, security & GTM polish
 - [ ] Stripe: products/prices (CAD, flat, D-12), checkout, portal, webhook with idempotency table, Stripe Tax 🔒

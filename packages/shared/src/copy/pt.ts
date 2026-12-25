@@ -1042,6 +1042,7 @@ export const pt: Messages = {
       settings: 'Configurações',
     },
     language: 'Idioma',
+    languageRestart: 'Reinicie o app para mudar a direção do layout.',
     theme: {
       label: 'Tema',
       system: 'Sistema',
@@ -1052,6 +1053,7 @@ export const pt: Messages = {
   common: {
     loading: 'Só um instante…',
     retry: 'Tentar de novo',
+    close: 'Fechar',
     continue: 'Continuar',
     tapAgain: 'Toque de novo para confirmar',
   },

@@ -1,19 +1,22 @@
-import { ApiError } from '@appointly/shared';
-import { en, errorCopy, format } from '@appointly/shared/copy';
+import { ApiError, intlLocale } from '@appointly/shared';
+import { errorCopy, format } from '@appointly/shared/copy';
 import { Redirect } from 'expo-router';
 import { ActivityIndicator } from 'react-native';
 
+import { LanguagePicker } from '@/components/LanguagePicker';
 import { Body, Button, Notice, Screen } from '@/components/ui';
 import { useMe } from '@/hooks/use-me';
 import { supabase } from '@/lib/supabase';
+import { useCopy } from '@/providers/locale';
 
 /** Phase 1: empty dashboard. Role-based tabs arrive in Phase 4. */
 export default function Dashboard() {
+  const t = useCopy();
   const me = useMe();
 
   if (me.isPending) {
     return (
-      <Screen title={en.dashboard.title}>
+      <Screen title={t.dashboard.title}>
         <ActivityIndicator />
       </Screen>
     );
@@ -21,9 +24,9 @@ export default function Dashboard() {
   if (me.isError) {
     const code = me.error instanceof ApiError ? me.error.code : 'INTERNAL';
     return (
-      <Screen title={en.dashboard.title}>
-        <Notice tone="error">{errorCopy(code)}</Notice>
-        <Button label={en.common.retry} onPress={() => void me.refetch()} />
+      <Screen title={t.dashboard.title}>
+        <Notice tone="error">{errorCopy(code, t)}</Notice>
+        <Button label={t.common.retry} onPress={() => void me.refetch()} />
       </Screen>
     );
   }
@@ -32,15 +35,15 @@ export default function Dashboard() {
   if (!biz && me.data.memberships.length === 0) return <Redirect href="/onboarding" />;
 
   return (
-    <Screen title={en.dashboard.title}>
+    <Screen title={t.dashboard.title}>
       {biz ? (
         <>
           <Body>{biz.name}</Body>
-          <Notice tone="info">{en.dashboard.emptyBody}</Notice>
+          <Notice tone="info">{t.dashboard.emptyBody}</Notice>
           {biz.subscriptionStatus === 'trialing' && biz.trialEndsAt ? (
             <Body>
-              {format(en.dashboard.trialEnds, {
-                date: new Intl.DateTimeFormat('en-CA', {
+              {format(t.dashboard.trialEnds, {
+                date: new Intl.DateTimeFormat(intlLocale(t.locale), {
                   dateStyle: 'medium',
                   timeZone: biz.timezone,
                 }).format(new Date(biz.trialEndsAt)),
@@ -49,9 +52,10 @@ export default function Dashboard() {
           ) : null}
         </>
       ) : (
-        <Body>{en.dashboard.noBusiness}</Body>
+        <Body>{t.dashboard.noBusiness}</Body>
       )}
-      <Button variant="ghost" label={en.auth.signOut} onPress={() => void supabase.auth.signOut()} />
+      <LanguagePicker />
+      <Button variant="ghost" label={t.auth.signOut} onPress={() => void supabase.auth.signOut()} />
     </Screen>
   );
 }

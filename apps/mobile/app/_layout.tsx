@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { initSentry } from '@/lib/sentry';
 import { AuthProvider } from '@/providers/auth';
+import { LocaleProvider } from '@/providers/locale';
 
 initSentry();
 
@@ -16,10 +17,12 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={client}>
-        <AuthProvider>
-          <StatusBar style="auto" />
-          <Stack screenOptions={{ headerShown: false }} />
-        </AuthProvider>
+        <LocaleProvider>
+          <AuthProvider>
+            <StatusBar style="auto" />
+            <Stack screenOptions={{ headerShown: false }} />
+          </AuthProvider>
+        </LocaleProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
   );

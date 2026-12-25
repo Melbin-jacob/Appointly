@@ -847,6 +847,8 @@ export const en = {
       settings: 'Settings',
     },
     language: 'Language',
+    /** Mobile: the layout direction (Arabic is right-to-left) changes on the next launch. */
+    languageRestart: 'Restart the app to switch the layout direction.',
     theme: {
       label: 'Theme',
       system: 'System',
@@ -857,6 +859,7 @@ export const en = {
   common: {
     loading: 'One moment…',
     retry: 'Try again',
+    close: 'Close',
     continue: 'Continue',
     tapAgain: 'Tap again to confirm',
   },

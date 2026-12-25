@@ -1,6 +1,7 @@
 'use client';
 
 import { type UpdatePasswordInput, updatePasswordSchema } from '@appointly/shared';
+import { authErrorMessage } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -10,7 +11,6 @@ import { AuthCard } from '@/components/auth-card';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { TextField } from '@/components/ui/text-field';
-import { authErrorMessage } from '@/lib/auth-errors';
 import { useCopy } from '@/lib/i18n/client';
 import { localized } from '@/lib/i18n/resolver';
 import { supabaseBrowser } from '@/lib/supabase-browser';

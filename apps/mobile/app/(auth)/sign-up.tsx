@@ -1,19 +1,22 @@
 import { type SignUpInput, signUpSchema } from '@appointly/shared';
-import { en } from '@appointly/shared/copy';
+import { authErrorMessage } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
+import { LanguagePicker } from '@/components/LanguagePicker';
 import { Button, Field, Notice, Screen } from '@/components/ui';
-import { authErrorMessage } from '@/lib/auth-errors';
 import { env } from '@/lib/env';
+import { localized } from '@/lib/i18n';
 import { supabase } from '@/lib/supabase';
+import { useCopy } from '@/providers/locale';
 
 export default function SignUp() {
+  const t = useCopy();
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<SignUpInput>({
-    resolver: zodResolver(signUpSchema),
+    resolver: localized(zodResolver(signUpSchema), t),
     defaultValues: { email: '', password: '' },
   });
 
@@ -22,24 +25,28 @@ export default function SignUp() {
     const { error } = await supabase.auth.signUp({
       ...values,
       // The confirmation link opens the web app; the user then signs in here.
-      options: { emailRedirectTo: `${env.EXPO_PUBLIC_APP_URL}/auth/confirm?next=/onboarding` },
+      // The account keeps this language; Supabase's confirmation email and ours follow it (D-19).
+      options: {
+        emailRedirectTo: `${env.EXPO_PUBLIC_APP_URL}/auth/confirm?next=/onboarding`,
+        data: { locale: t.locale },
+      },
     });
     if (error) {
-      setFormError(authErrorMessage(error));
+      setFormError(authErrorMessage(error, t));
       return;
     }
     router.replace({ pathname: '/check-email', params: { email: values.email } });
   });
 
   return (
-    <Screen title={en.auth.signUpTitle}>
+    <Screen title={t.auth.signUpTitle}>
       {formError ? <Notice tone="error">{formError}</Notice> : null}
       <Controller
         control={control}
         name="email"
         render={({ field, fieldState }) => (
           <Field
-            label={en.auth.email}
+            label={t.auth.email}
             autoCapitalize="none"
             autoComplete="email"
             keyboardType="email-address"
@@ -55,7 +62,7 @@ export default function SignUp() {
         name="password"
         render={({ field, fieldState }) => (
           <Field
-            label={en.auth.password}
+            label={t.auth.password}
             secureTextEntry
             autoComplete="new-password"
             textContentType="newPassword"
@@ -67,8 +74,9 @@ export default function SignUp() {
           />
         )}
       />
-      <Button label={en.auth.signUpCta} busy={formState.isSubmitting} onPress={() => void submit()} />
-      <Link href="/sign-in">{en.auth.haveAccount}</Link>
+      <Button label={t.auth.signUpCta} busy={formState.isSubmitting} onPress={() => void submit()} />
+      <Link href="/sign-in">{t.auth.haveAccount}</Link>
+      <LanguagePicker />
     </Screen>
   );
 }

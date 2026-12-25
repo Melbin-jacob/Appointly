@@ -1,37 +1,45 @@
 import { type SignInInput, signInSchema } from '@appointly/shared';
-import { en } from '@appointly/shared/copy';
+import { authErrorMessage } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
+import { LanguagePicker } from '@/components/LanguagePicker';
 import { Button, Field, Notice, Screen } from '@/components/ui';
-import { authErrorMessage } from '@/lib/auth-errors';
+import { localized } from '@/lib/i18n';
 import { supabase } from '@/lib/supabase';
+import { useCopy, useLocaleChoice } from '@/providers/locale';
 
 export default function SignIn() {
+  const t = useCopy();
+  const { syncAccount } = useLocaleChoice();
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, formState } = useForm<SignInInput>({
-    resolver: zodResolver(signInSchema),
+    resolver: localized(zodResolver(signInSchema), t),
     defaultValues: { email: '', password: '' },
   });
 
   const submit = handleSubmit(async (values) => {
     setFormError(null);
-    const { error } = await supabase.auth.signInWithPassword(values);
-    if (error) setFormError(authErrorMessage(error));
+    const { data, error } = await supabase.auth.signInWithPassword(values);
+    if (error) {
+      setFormError(authErrorMessage(error, t));
+      return;
+    }
+    await syncAccount(data.user.user_metadata);
     // Success: AuthProvider sees the session and (auth)/_layout redirects into the app.
   });
 
   return (
-    <Screen title={en.auth.signInTitle}>
+    <Screen title={t.auth.signInTitle}>
       {formError ? <Notice tone="error">{formError}</Notice> : null}
       <Controller
         control={control}
         name="email"
         render={({ field, fieldState }) => (
           <Field
-            label={en.auth.email}
+            label={t.auth.email}
             autoCapitalize="none"
             autoComplete="email"
             keyboardType="email-address"
@@ -48,7 +56,7 @@ export default function SignIn() {
         name="password"
         render={({ field, fieldState }) => (
           <Field
-            label={en.auth.password}
+            label={t.auth.password}
             secureTextEntry
             autoComplete="current-password"
             textContentType="password"
@@ -59,9 +67,10 @@ export default function SignIn() {
           />
         )}
       />
-      <Button label={en.auth.signInCta} busy={formState.isSubmitting} onPress={() => void submit()} />
-      <Link href="/forgot-password">{en.auth.forgotPassword}</Link>
-      <Link href="/sign-up">{en.auth.noAccount}</Link>
+      <Button label={t.auth.signInCta} busy={formState.isSubmitting} onPress={() => void submit()} />
+      <Link href="/forgot-password">{t.auth.forgotPassword}</Link>
+      <Link href="/sign-up">{t.auth.noAccount}</Link>
+      <LanguagePicker />
     </Screen>
   );
 }

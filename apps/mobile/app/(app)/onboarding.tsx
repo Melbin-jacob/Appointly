@@ -6,7 +6,7 @@ import {
   type RegisterBusinessInput,
   registerBusinessSchema,
 } from '@appointly/shared';
-import { en, errorCopy, format } from '@appointly/shared/copy';
+import { errorCopy, format } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -14,6 +14,8 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { Body, Button, Field, Notice, Screen } from '@/components/ui';
 import { api } from '@/lib/api';
+import { localized } from '@/lib/i18n';
+import { useCopy } from '@/providers/locale';
 
 function deviceTimeZone(): string {
   try {
@@ -24,9 +26,10 @@ function deviceTimeZone(): string {
 }
 
 export default function Onboarding() {
+  const t = useCopy();
   const qc = useQueryClient();
   const { control, handleSubmit, setError } = useForm<RegisterBusinessInput>({
-    resolver: zodResolver(registerBusinessSchema),
+    resolver: localized(zodResolver(registerBusinessSchema), t),
     defaultValues: { businessName: '', username: '', address: '', timezone: deviceTimeZone() },
   });
   const username = useWatch({ control, name: 'username' });
@@ -38,7 +41,7 @@ export default function Onboarding() {
     },
     onError: (e) => {
       if (e instanceof ApiError && e.code === 'USERNAME_TAKEN')
-        setError('username', { message: errorCopy('USERNAME_TAKEN') });
+        setError('username', { message: errorCopy('USERNAME_TAKEN', t) });
     },
   });
   const apiError =
@@ -68,20 +71,20 @@ export default function Onboarding() {
   );
 
   return (
-    <Screen title={en.onboarding.title}>
-      <Body>{en.onboarding.hint}</Body>
-      {apiError ? <Notice tone="error">{errorCopy(apiError.code)}</Notice> : null}
-      {text('businessName', en.onboarding.businessName)}
-      {text('username', en.onboarding.username, {
+    <Screen title={t.onboarding.title}>
+      <Body>{t.onboarding.hint}</Body>
+      {apiError ? <Notice tone="error">{errorCopy(apiError.code, t)}</Notice> : null}
+      {text('businessName', t.onboarding.businessName)}
+      {text('username', t.onboarding.username, {
         autoCapitalize: 'none',
         autoCorrect: false,
-        hint: format(en.onboarding.usernameHint, { url: `${BRAND.domain}/book/${username || 'your-shop'}` }),
+        hint: format(t.onboarding.usernameHint, { url: `${BRAND.domain}/book/${username || 'your-shop'}` }),
       })}
-      {text('address', en.onboarding.address)}
-      {text('phone', en.onboarding.phone, { keyboardType: 'phone-pad' })}
-      {text('timezone', en.onboarding.timezone, { autoCapitalize: 'none' })}
+      {text('address', t.onboarding.address)}
+      {text('phone', t.onboarding.phone, { keyboardType: 'phone-pad' })}
+      {text('timezone', t.onboarding.timezone, { autoCapitalize: 'none' })}
       <Button
-        label={en.onboarding.cta}
+        label={t.onboarding.cta}
         busy={mutation.isPending}
         onPress={() =>
           void handleSubmit((v) => {

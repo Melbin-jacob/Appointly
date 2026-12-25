@@ -1053,6 +1053,7 @@ export const fr: Messages = {
       settings: 'Paramètres',
     },
     language: 'Langue',
+    languageRestart: 'Redémarrez l’app pour changer le sens de l’affichage.',
     theme: {
       label: 'Thème',
       system: 'Système',
@@ -1063,6 +1064,7 @@ export const fr: Messages = {
   common: {
     loading: 'Un instant…',
     retry: 'Réessayer',
+    close: 'Fermer',
     continue: 'Continuer',
     tapAgain: 'Touchez de nouveau pour confirmer',
   },

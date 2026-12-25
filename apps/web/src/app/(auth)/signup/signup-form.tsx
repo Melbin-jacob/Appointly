@@ -1,6 +1,7 @@
 'use client';
 
 import { type SignUpInput, signUpSchema } from '@appointly/shared';
+import { authErrorMessage } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -11,7 +12,6 @@ import { AuthCard } from '@/components/auth-card';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { TextField } from '@/components/ui/text-field';
-import { authErrorMessage } from '@/lib/auth-errors';
 import { formatNodes } from '@/lib/format-nodes';
 import { useCopy } from '@/lib/i18n/client';
 import { localized } from '@/lib/i18n/resolver';

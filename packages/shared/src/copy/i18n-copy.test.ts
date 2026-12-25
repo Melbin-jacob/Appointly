@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { AVAILABLE_LOCALES, intlLocale, LOCALES } from '../i18n';
 import { en } from './en';
 import { errorCopy, format } from './index';
-import { getCopy, hasTranslation, translateValidation } from './messages';
+import { getCopy, hasTranslation, translateFormErrors, translateValidation } from './messages';
 import { plural } from './plural';
 import { validationCopy } from './validation';
 
@@ -103,5 +103,22 @@ describe('translations', () => {
     expect(errorCopy('SLOT_TAKEN', fr)).toBe(fr.errors.SLOT_TAKEN);
     expect(errorCopy('SLOT_TAKEN')).toBe(en.errors.SLOT_TAKEN);
     expect(format(fr.book.codeSent, { email: 'a@b.c' })).toContain('a@b.c');
+  });
+});
+
+describe('translateFormErrors', () => {
+  it('rewrites nested field, array and root messages in place, and leaves refs and unknown text alone', () => {
+    const fr = getCopy('fr');
+    const ref = { message: validationCopy.checkDates };
+    const errors = {
+      dateTo: { type: 'custom', message: validationCopy.checkDates, ref },
+      hours: [undefined, { open: { message: validationCopy.setHoursOrClosed } }],
+      root: { message: 'Something only the server said' },
+    };
+    translateFormErrors(errors, fr);
+    expect(errors.dateTo.message).toBe(fr.validation.checkDates);
+    expect(errors.hours[1]?.open.message).toBe(fr.validation.setHoursOrClosed);
+    expect(errors.root.message).toBe('Something only the server said');
+    expect(ref.message).toBe(validationCopy.checkDates);
   });
 });

@@ -1032,6 +1032,7 @@ export const ta: Messages = {
       settings: 'அமைப்புகள்',
     },
     language: 'மொழி',
+    languageRestart: 'தளவமைப்பின் திசையை மாற்ற செயலியை மீண்டும் தொடங்கவும்.',
     theme: {
       label: 'தீம்',
       system: 'கணினி',
@@ -1042,6 +1043,7 @@ export const ta: Messages = {
   common: {
     loading: 'ஒரு கணம்…',
     retry: 'மீண்டும் முயல்',
+    close: 'மூடு',
     continue: 'தொடர்க',
     tapAgain: 'உறுதிப்படுத்த மீண்டும் தட்டுங்கள்',
   },

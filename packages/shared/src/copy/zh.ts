@@ -1010,6 +1010,7 @@ export const zh: Messages = {
       settings: '设置',
     },
     language: '语言',
+    languageRestart: '重新启动应用以切换布局方向。',
     theme: {
       label: '主题',
       system: '跟随系统',
@@ -1020,6 +1021,7 @@ export const zh: Messages = {
   common: {
     loading: '请稍候…',
     retry: '重试',
+    close: '关闭',
     continue: '继续',
     tapAgain: '再点一次以确认',
   },

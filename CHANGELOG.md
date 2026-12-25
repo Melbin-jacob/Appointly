@@ -9,6 +9,9 @@ All notable changes to this project are documented here (Keep a Changelog style,
   notification, whose FK lock made the expiry job's `SKIP LOCKED` pass over the hold.
 
 ### Added
+- Languages, stage 3 (D-19): the mobile app speaks all nine languages. It follows the device language or the
+  choice in its language menu (sign-in, sign-up, home), keeps the account's language across devices and sets it at
+  sign-up, shows form errors translated, and switches to right-to-left for Arabic on the next launch.
 - Languages, stage 2 (D-19): Spanish, Portuguese (Brazil), Polish, Arabic (right-to-left), Hindi, Tamil and Chinese
   (Simplified) join English and French on the web app, booking pages, marketing site, every message we send and
   Supabase's sign-up, reset and email-change emails. All drafts pending native-speaker review. Polish and Arabic use

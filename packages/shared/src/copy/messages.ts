@@ -53,3 +53,18 @@ export function translateValidation(copy: Messages, message: string | undefined)
   const key = (Object.keys(validationCopy) as ValidationKey[]).find((k) => validationCopy[k] === message);
   return key ? copy.validation[key] : message;
 }
+
+/**
+ * Rewrites every `message` in a form-errors tree (react-hook-form's nested fields, arrays and `root`) into the
+ * copy's language, in place. Skips `ref` (a DOM element or native view).
+ */
+export function translateFormErrors(node: unknown, copy: Messages, seen = new Set<object>()): void {
+  if (!node || typeof node !== 'object' || seen.has(node)) return;
+  seen.add(node);
+  const record = node as Record<string, unknown>;
+  for (const [key, value] of Object.entries(record)) {
+    if (key === 'ref') continue;
+    if (key === 'message' && typeof value === 'string') record[key] = translateValidation(copy, value);
+    else translateFormErrors(value, copy, seen);
+  }
+}

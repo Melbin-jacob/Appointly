@@ -1081,6 +1081,7 @@ export const pl: Messages = {
       settings: 'Ustawienia',
     },
     language: 'Język',
+    languageRestart: 'Uruchom aplikację ponownie, aby zmienić kierunek układu.',
     theme: {
       label: 'Motyw',
       system: 'Systemowy',
@@ -1091,6 +1092,7 @@ export const pl: Messages = {
   common: {
     loading: 'Chwileczkę…',
     retry: 'Spróbuj ponownie',
+    close: 'Zamknij',
     continue: 'Dalej',
     tapAgain: 'Stuknij ponownie, aby potwierdzić',
   },

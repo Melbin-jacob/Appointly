@@ -1111,6 +1111,7 @@ export const ar: Messages = {
       settings: 'الإعدادات',
     },
     language: 'اللغة',
+    languageRestart: 'أعد تشغيل التطبيق لتغيير اتجاه العرض.',
     theme: {
       label: 'المظهر',
       system: 'النظام',
@@ -1121,6 +1122,7 @@ export const ar: Messages = {
   common: {
     loading: 'لحظة من فضلك…',
     retry: 'إعادة المحاولة',
+    close: 'إغلاق',
     continue: 'متابعة',
     tapAgain: 'اضغط مرة أخرى للتأكيد',
   },

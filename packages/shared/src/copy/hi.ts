@@ -1017,6 +1017,7 @@ export const hi: Messages = {
       settings: 'सेटिंग्स',
     },
     language: 'भाषा',
+    languageRestart: 'लेआउट की दिशा बदलने के लिए ऐप को फिर से शुरू करें।',
     theme: {
       label: 'थीम',
       system: 'सिस्टम',
@@ -1027,6 +1028,7 @@ export const hi: Messages = {
   common: {
     loading: 'एक पल…',
     retry: 'फिर कोशिश करें',
+    close: 'बंद करें',
     continue: 'आगे बढ़ें',
     tapAgain: 'कन्फ़र्म करने के लिए फिर टैप करें',
   },
