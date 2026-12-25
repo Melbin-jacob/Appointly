@@ -44,8 +44,20 @@ export default defineConfig({
       : {},
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile-400', use: { ...devices['Desktop Chrome'], viewport: { width: 400, height: 860 } } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: /lighthouse\// },
+    {
+      name: 'mobile-400',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 400, height: 860 } },
+      testIgnore: /lighthouse\//,
+    },
+    // Phase 3 gate: Lighthouse on /book, after the e2e projects so nothing competes for the CPU.
+    // Alone: `pnpm exec playwright test --project=lighthouse --no-deps`.
+    {
+      name: 'lighthouse',
+      testDir: './e2e/lighthouse',
+      testMatch: /\.lh\.spec\.ts$/,
+      dependencies: ['desktop', 'mobile-400'],
+    },
   ],
   webServer: {
     command: 'node scripts/widget.mjs && pnpm exec next build && pnpm exec next start -p 3000',

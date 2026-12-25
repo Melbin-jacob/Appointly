@@ -109,8 +109,12 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [ ] i18n: all 9 locales (D-11), RTL for Arabic on web
 - [ ] PostHog analytics events (signup, first_service, first_staff_invite, invite_accepted, first_booking,
       trial_to_paid, no_show_marked)
-- [ ] Playwright e2e: signup→setup→invite→join→book→staff accept→show-up no-show→badge appears on next booking
-- [ ] Phase 3 gate: e2e + lighthouse ≥ 90 perf/a11y on /book
+- [x] Playwright e2e: signup→setup→invite→join→book→staff accept→show-up no-show→badge appears on next booking
+      (`e2e/phase3-journey.spec.ts`; the badge shows for the staff member deciding and for the owner)
+- [ ] Phase 3 gate: e2e + lighthouse ≥ 90 perf/a11y on /book — checks built and passing in CI (Playwright project
+      `lighthouse`, `e2e/lighthouse/book.lh.spec.ts`; first run: mobile 99/100, desktop 100/100). Tick once the
+      open Phase 3 items above (i18n, PostHog events, waitlist offers) are done; the lawyer review is tracked
+      separately
 
 ## Phase 4 — Mobile MVP
 - [ ] Navigation (expo-router): role-based tabs (owner vs staff)

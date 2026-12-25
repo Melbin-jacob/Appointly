@@ -8,6 +8,10 @@ All notable changes to this project are documented here (Keep a Changelog style,
   notification, whose FK lock made the expiry job's `SKIP LOCKED` pass over the hold.
 
 ### Added
+- Phase 3 gate checks: an end-to-end journey test (owner signs up and runs the setup wizard → invites a barber who
+  joins → client books online → barber accepts → two no-shows → the next request shows "2 no-shows" to the barber
+  and the owner) and Lighthouse on `/book` (performance and accessibility ≥ 90, mobile and desktop presets) as a
+  Playwright project that runs after the e2e suite. New dev dependency `lighthouse` (gate scores).
 - Accessibility pass (D-18): every web screen and dialog passes an automated WCAG 2.2 AA scan (axe) in light and dark
   at desktop and 400 px. Text colours adjusted for contrast (muted hints, status colours, new `gold-text`,
   `on-rose`, `on-success` tokens); reduced motion turns off all transitions; legal contents links and the Try again

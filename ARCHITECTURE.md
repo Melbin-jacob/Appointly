@@ -317,6 +317,9 @@ tone against paper, card and its tint. `prefers-reduced-motion` disables all tra
 loading data render `<ApiErrorNotice error={q.error} retry />` (Try again refetches every failed active query);
 errors from actions render it without `retry`. Dialogs are native modal `<dialog>` (focus kept inside, Esc closes,
 focus returns). `e2e/a11y.ts` `expectAccessible()` runs axe on a page or open dialog in both themes.
+Phase 3 gate: `pnpm e2e` also runs the Playwright project `lighthouse` (after `desktop` and `mobile-400`, against
+the same production build): Lighthouse mobile + desktop presets on `/book/mikes-luxury`, performance and
+accessibility ≥ 90. Alone: `pnpm --filter web exec playwright test --project=lighthouse --no-deps`.
 
 Marketing site (D-17): `app/(marketing)` (header + footer layout) serves `/` (landing), `/pricing` (prices from
 `PRICING` in `packages/shared/src/pricing.ts`, `monthlyPrice()`; a browser-only calculator) and `/legal/[page]`
