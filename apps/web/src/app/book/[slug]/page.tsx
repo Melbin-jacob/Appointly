@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { EmbedFrame } from '@/components/book/EmbedFrame';
+import { PrivacyLink } from '@/components/book/PrivacyLink';
 import { publicEnv } from '@/lib/public-env';
 import { loadPublicBusiness } from '@/server/public-business';
 
@@ -44,6 +45,7 @@ export default async function BookPage({
         embedded={embedded}
         turnstileSiteKey={publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null}
       />
+      <PrivacyLink embedded={embedded} />
     </main>
   );
   return embedded ? <EmbedFrame>{page}</EmbedFrame> : page;

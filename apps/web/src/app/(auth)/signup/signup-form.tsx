@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { TextField } from '@/components/ui/text-field';
 import { authErrorMessage } from '@/lib/auth-errors';
+import { formatNodes } from '@/lib/format-nodes';
 import { isJoinPath, rememberJoinReturn } from '@/lib/join-return';
 import { publicEnv } from '@/lib/public-env';
 import { supabaseBrowser } from '@/lib/supabase-browser';
@@ -73,6 +74,20 @@ export function SignupForm() {
           error={formState.errors.password?.message}
           {...register('password')}
         />
+        <p className="text-ink-2 text-sm">
+          {formatNodes(en.legal.agreeSignup, {
+            terms: (
+              <Link href="/legal/terms" className="text-gold underline">
+                {en.legal.termsLink}
+              </Link>
+            ),
+            privacy: (
+              <Link href="/legal/privacy" className="text-gold underline">
+                {en.legal.privacyLink}
+              </Link>
+            ),
+          })}
+        </p>
         <Button type="submit" disabled={formState.isSubmitting}>
           {formState.isSubmitting ? en.common.loading : en.auth.signUpCta}
         </Button>

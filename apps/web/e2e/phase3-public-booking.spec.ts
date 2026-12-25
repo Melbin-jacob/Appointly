@@ -1,4 +1,5 @@
-import { en } from '@appointly/shared/copy';
+import { siteValues } from '@appointly/shared';
+import { en, format } from '@appointly/shared/copy';
 import { expect, test } from '@playwright/test';
 
 import { admin, detailsAndCode, firstTime, pickDay, shopWithTeam, visitor } from './book-helpers';
@@ -13,6 +14,10 @@ test('a visitor books with a chosen team member, then cancels from the manage li
   const v = await visitor(browser);
   await v.goto(`/book/${shop.slug}`);
   await expect(v.getByRole('heading', { level: 1, name: 'Book Cuts' })).toBeVisible();
+  await expect(v.getByRole('link', { name: format(en.legal.bookingPrivacy, siteValues()) })).toHaveAttribute(
+    'href',
+    '/legal/privacy',
+  );
 
   // Service (price and length shown) → who → day → time.
   await expect(v.getByRole('button', { name: /Fade.*30 min.*\$45\.00/ })).toBeVisible();

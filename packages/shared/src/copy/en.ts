@@ -1,4 +1,6 @@
 import type { ErrorCode } from '../errors';
+import { legalCopy } from './legal';
+import { marketingCopy } from './marketing';
 import { widgetCopy } from './widget';
 
 /**
@@ -103,6 +105,8 @@ export const en = {
     unknownStaff: 'Staff',
   },
   widget: widgetCopy,
+  marketing: marketingCopy,
+  legal: legalCopy,
   // Owner waitlist (`/admin/waitlist`).
   waitlist: {
     title: 'Waitlist',

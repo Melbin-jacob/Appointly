@@ -304,6 +304,13 @@ leaves a `join_return` cookie (path `/auth`, 24 h, exact `/join/<token>` paths o
 (`joinFormSchema` → `toAcceptInvite`) and calls `invites.accept`, then opens `/staff?welcome=1` ("Welcome aboard
 ✓"). The photo is added later from the portal Profile tab: uploads need membership.
 
+Marketing site (D-17): `app/(marketing)` (header + footer layout) serves `/` (landing), `/pricing` (prices from
+`PRICING` in `packages/shared/src/pricing.ts`, `monthlyPrice()`; a browser-only calculator) and `/legal/[page]`
+(`terms`, `privacy`, `cancellation`, statically generated from `copy/legal.ts`; draft banner + `noindex` until the
+lawyer review). Copy uses `{product}`, `{entity}`, email and price placeholders filled by `siteValues()` from
+`BRAND` + `PRICING`, so a rename or price change touches one file. Sign-up links the Terms and Privacy Policy; booking
+and manage pages link the Privacy Policy (a new tab inside the widget).
+
 Public booking: `/book/[slug]` loads the business on the server (`server/public-business.ts`, the same
 `public_business` RPC as `public.business`; unknown slug → 404) and runs the steps in the browser
 (`app/book/[slug]/BookingFlow.tsx`): service → team member or "Anyone available" (skipped when only one offers it) →

@@ -69,7 +69,7 @@ Example monthly price (30-day month): owner only $30 · owner + 1 staff $45 · o
 1. **Monthly amount:** `$1/day × days in that month` (28–31 days; invoice varies) **or** a flat $30 owner + $15 per staff? Recommend flat monthly prices, marketed as "$1/day".
 2. **First invoice:** billing is on the 1st, but the trial ends on an arbitrary day. Charge a **partial first month** (prorated to month end) or start billing on the 1st after the trial ends (free days)? 
 3. **Seat count rule given "changes apply next billing date":** a staff member added on the 2nd would be free until the next 1st if seats are snapshotted on the invoice date, and one added on the 30th would be charged a full month. Recommended: **invoice on the 1st for the seats listed on that day; additions mid-month are free until the next invoice** (simple, matches your rule) — or charge on **peak staff count during the month** (fairer, slightly more complex). Removed staff stop being charged from the next invoice.
-4. **Card up front** during the 14-day trial? Are staff seats free during the trial? (Assumed yes: free.)
+4. ~~**Card up front** during the 14-day trial?~~ No card (D-17). Are staff seats free during the trial? (Assumed yes: free.)
 5. **Tax:** Ontario HST 13% — show prices before tax and use Stripe Tax? 
 6. **What counts as "listed":** `is_active = true` staff rows (deactivated/removed staff don't count). Confirm.
 
@@ -103,6 +103,7 @@ Example monthly price (30-day month): owner only $30 · owner + 1 staff $45 · o
 - **Staff portal access** card: "✉️ Invite Staff", list of active staff (hours summary, "Remove access" two-tap confirm) and pending invites (Copy link / Revoke).
 - **👁 Preview staff portal** (admin-only; sample Devon K. data; nothing saved). Web: `/admin/staff/preview` renders the real portal screens with sample data; every save says "Preview: nothing was saved."
 - **Legal footer pages**: Terms of Service, Privacy Policy (PIPEDA/CASL/GDPR), Cancellation & Refund Policy. Governing law: Ontario; courts of Toronto. Contact addresses: privacy@, billing@, support@, legal@appointly.com. Entity text: "Appointly Inc., Toronto, Ontario, Canada · Registered in Ontario".
+  - *Web build (Phase 3, D-17):* landing `/`, `/pricing` (prices, calculator, FAQ) and `/legal/terms|privacy|cancellation`, a draft corrected to match the product (Law 25, Canadian hosting, service providers; unverified security and compliance claims removed), shown with a "Draft, pending legal review" banner and not indexed until review. Trial: no credit card.
 - Light/dark theme (system + explicit `data-theme`).
 
 **Staff portal** (each staff member, own login)

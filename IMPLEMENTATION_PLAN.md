@@ -99,7 +99,9 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [ ] Waitlist offers: email waiting customers when a matching time frees up (cancel / decline / expiry), with a
       claim link; needs a product decision on who gets the offer first (D-16 follow-up)
 - [x] Embeddable widget build (`dist/widget.iife.js`) + demo page (loader + iframe, D-15; served at `/widget.js`)
-- [ ] Marketing landing, pricing page, legal pages (Terms, Privacy, Cancellation) 🔒 (lawyer review)
+- [x] Marketing landing, pricing page (with calculator), legal pages (Terms, Privacy, Cancellation) as a corrected
+      draft with a "pending legal review" banner and `noindex` (D-17)
+- [ ] 🔒 Lawyer review of the legal pages (D-17 open points); then remove the draft banner and `noindex`
 - [ ] Realtime wiring (decisions/outcomes appear live) via query invalidation
 - [ ] Empty/loading/error states for every screen; a11y pass (focus traps, labels, contrast)
 - [ ] i18n: all 9 locales (D-11), RTL for Arabic on web
@@ -122,6 +124,7 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [ ] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile +
       photo picker/resize
 - [ ] Join flow via deep link `<scheme>://join/<token>` / universal link
+- [ ] Links to Terms and Privacy (`/legal/*` on the web) in sign-up and settings (store requirement; D-17)
 - [ ] Push: register token (`/devices`), handle taps → deep link, foreground banners; show-up prompt on push + in-app
       modal
 - [ ] Share link + QR screen; booking link copy

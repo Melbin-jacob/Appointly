@@ -8,6 +8,11 @@ All notable changes to this project are documented here (Keep a Changelog style,
   notification, whose FK lock made the expiry job's `SKIP LOCKED` pass over the hold.
 
 ### Added
+- Marketing site (D-17): landing page, `/pricing` ($30/month per business + $15/month per team member, CAD before
+  tax; team-size calculator; FAQ) and draft legal pages `/legal/terms`, `/legal/privacy`, `/legal/cancellation`
+  (corrected from the prototype, "pending legal review" banner, `noindex`). Prices live in `PRICING`
+  (`packages/shared/src/pricing.ts`). Sign-up now links the Terms and Privacy Policy; booking pages link the
+  Privacy Policy. 14-day trial with no credit card.
 - Booking extras (D-16): a fully booked day on `/book/[slug]` offers **Join the waitlist** (email code as for
   booking; a code checked earlier in the visit is reused). Owners get **Waitlist** in the admin menu
   (`GET /waitlist`, `PATCH /waitlist/:id`): who, service, dates, preferred time, email/phone links, and Contacted /
