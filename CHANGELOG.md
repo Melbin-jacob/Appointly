@@ -8,6 +8,10 @@ All notable changes to this project are documented here (Keep a Changelog style,
   notification, whose FK lock made the expiry job's `SKIP LOCKED` pass over the hold.
 
 ### Added
+- Web public booking page (`/book/[slug]`): service → team member or anyone → day and free times → details →
+  emailed 6-digit code (Cloudflare Turnstile when `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set) → request sent; a time
+  taken meanwhile sends the visitor back with fresh times. Manage page (`/book/[slug]/manage/[id]#token`): status and
+  cancel. Shared `bookingDetailsFormSchema`, `bookingCodeFormSchema`, `toPublicBooking`; public query keys.
 - Web join flow (`/join/[token]`): checks the invite, then sign up (email prefilled, confirmation returns to the
   join screen) or sign in, then profile + weekly hours → `invites.accept` → staff portal with "Welcome aboard ✓".
   Shared `joinFormSchema`, `toAcceptInvite`, `DEFAULT_JOIN_WEEKDAYS`; portal weekday rows extracted to

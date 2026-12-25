@@ -293,6 +293,16 @@ leaves a `join_return` cookie (path `/auth`, 24 h, exact `/join/<token>` paths o
 (`joinFormSchema` → `toAcceptInvite`) and calls `invites.accept`, then opens `/staff?welcome=1` ("Welcome aboard
 ✓"). The photo is added later from the portal Profile tab: uploads need membership.
 
+Public booking: `/book/[slug]` loads the business on the server (`server/public-business.ts`, the same
+`public_business` RPC as `public.business`; unknown slug → 404) and runs the steps in the browser
+(`app/book/[slug]/BookingFlow.tsx`): service → team member or "Anyone available" (skipped when only one offers it) →
+day strip (14 business-local days, plus a date field) and free times from `public.availability` only → details →
+Turnstile (when `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is set) + `public.verifyStart` → 6-digit code → `public.verifyCheck` →
+`public.createBooking` with an `Idempotency-Key` per chosen time. A `SLOT_TAKEN`-type error returns the visitor to the
+time step with fresh times; the verification token (30 min, per email + business) is kept in memory, so the next
+time books without a new code. The manage page `/book/[slug]/manage/[id]#<token>` reads the token from the URL
+fragment (never sent to the server) and calls `public.viewBooking` / `public.cancelBooking`.
+
 ## 5. Data model (baseline, Phase 1)
 All tables in `public`, RLS enabled on every table. Private helpers in schema `app_private` (not exposed).
 

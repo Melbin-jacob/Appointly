@@ -23,6 +23,8 @@ export const webPublicEnvSchema = z.object({
   NEXT_PUBLIC_SENTRY_DSN: optionalUrl,
   NEXT_PUBLIC_POSTHOG_KEY: optionalString,
   NEXT_PUBLIC_POSTHOG_HOST: optionalUrl,
+  /** Cloudflare Turnstile site key for the booking page; blank = no widget (the server then skips the check). */
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: optionalString,
 });
 export type WebPublicEnv = z.infer<typeof webPublicEnvSchema>;
 

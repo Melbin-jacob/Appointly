@@ -3,6 +3,12 @@ export const queryKeys = {
   me: () => ['me'] as const,
   /** Join screen invite lookup (public, before the joiner belongs to the business). */
   inviteLookup: (token: string) => ['invite', token] as const,
+  /** Public booking page (anonymous; keyed by slug, outside any business membership). */
+  publicBusiness: (slug: string) => ['public', slug] as const,
+  publicAvailability: (slug: string, q: Record<string, unknown>) =>
+    ['public', slug, 'availability', q] as const,
+  /** Manage page: one booking, read with its manage token. */
+  publicBooking: (id: string) => ['public-booking', id] as const,
   business: (businessId: string) => ['business', businessId] as const,
   appointments: (businessId: string, filters?: Record<string, unknown>) =>
     ['business', businessId, 'appointments', filters ?? {}] as const,

@@ -18,7 +18,7 @@ secret in our env.
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | web | `sb_publishable_…` (local CLI prints it) |
 | `NEXT_PUBLIC_SENTRY_DSN` | web | optional; Sentry off when empty |
 | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | web | Phase 3 |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | web | Phase 5 (booking widget UI) |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | web | Cloudflare Turnstile site key for the `/book/[slug]` code step. Blank = no widget (local dev, tests); set it together with `TURNSTILE_SECRET_KEY` in production |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | web | Phase 5 |
 | `SUPABASE_SECRET_KEY` | server | `sb_secret_…`; register-business, invites, public booking writes, webhooks, cron |
 | `DATABASE_URL` | CI/migrations only | |

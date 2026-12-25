@@ -152,6 +152,7 @@ Example monthly price (30-day month): owner only $30 · owner + 1 staff $45 · o
 **B. Customer booking**
 1. Open `/book/<slug>` → choose service → choose staff (or "any") → choose date → see **only free start times** (algorithm in CLAUDE.md §6.1) → enter name/phone/email/note → submit.
 2. Booking is created `pending`, routed to the chosen staff member (flow D). Customer receives "request received" email.
+   - *Web build (Phase 3):* before the booking is sent the visitor confirms their email with a 6-digit code (D-14; Cloudflare Turnstile when configured). "Anyone available" books the first free team member at that time. If the time is taken meanwhile, the visitor is sent back to pick another and does not need a new code. The confirmation screen and every email link to `/book/<slug>/manage/<id>`, where the customer sees the status and can cancel (with an optional reason; a late cancellation is flagged).
 3. On accept → confirmation email (+SMS if enabled); on decline → decline email.
 4. 24 h before: reminder email (+SMS if enabled).
 

@@ -1,0 +1,150 @@
+'use client';
+
+import { ApiError, manageTokenSchema, queryKeys, uuidSchema } from '@appointly/shared';
+import { en, format } from '@appointly/shared/copy';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
+import { useState, useSyncExternalStore } from 'react';
+
+import { ApiErrorNotice } from '@/components/admin/ApiErrorNotice';
+import { Notice } from '@/components/ui/notice';
+import { TextAreaField } from '@/components/ui/TextAreaField';
+import { TwoTapButton } from '@/components/ui/TwoTapButton';
+import { api } from '@/lib/api-client';
+import { whenLabel } from '@/lib/book/helpers';
+
+const card = 'rounded-card border-border bg-card shadow-card flex flex-col gap-4 border p-4 sm:p-6';
+
+function subscribe(onChange: () => void) {
+  window.addEventListener('hashchange', onChange);
+  return () => {
+    window.removeEventListener('hashchange', onChange);
+  };
+}
+/** The manage token from `#…` (client only; null while server rendering). */
+function useHashToken(): string | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => window.location.hash.slice(1),
+    () => null,
+  );
+}
+
+function statusLabel(status: string): string {
+  const labels: Record<string, string> = en.book.manage.status;
+  return labels[status] ?? status;
+}
+
+export function ManageBooking({ slug, id }: { slug: string; id: string }) {
+  const hash = useHashToken();
+  const token = hash !== null && manageTokenSchema.safeParse(hash).success ? hash : null;
+  const validId = uuidSchema.safeParse(id).success;
+  const qc = useQueryClient();
+  const [reason, setReason] = useState('');
+
+  const view = useQuery({
+    queryKey: queryKeys.publicBooking(id),
+    queryFn: () => api.call('public.viewBooking', { params: { id }, body: { token: token ?? '' } }),
+    enabled: token !== null && validId,
+    retry: false,
+  });
+  const cancel = useMutation({
+    mutationFn: () =>
+      api.call('public.cancelBooking', { params: { id }, body: { token: token ?? '', reason } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.publicBooking(id) }),
+  });
+
+  const invalidLink = hash !== null && (!token || !validId);
+  if (invalidLink || view.isError) {
+    const status = view.error instanceof ApiError ? view.error.status : null;
+    return (
+      <section className={card}>
+        <h1 className="text-2xl">{en.book.manage.title}</h1>
+        {invalidLink || status === 404 ? (
+          <p>{en.book.manage.notFound}</p>
+        ) : (
+          <ApiErrorNotice error={view.error} onRetry={() => void view.refetch()} />
+        )}
+        <Link href={`/book/${slug}`} className="text-gold font-semibold underline">
+          {en.book.manage.bookAgain}
+        </Link>
+      </section>
+    );
+  }
+  const b = view.data;
+  if (!b) {
+    return (
+      <section className={card} aria-busy="true">
+        <h1 className="text-2xl">{en.book.manage.loading}</h1>
+      </section>
+    );
+  }
+  return (
+    <section className={card} aria-labelledby="manage-title">
+      <div>
+        <p className="text-ink-3 text-sm">{b.businessName}</p>
+        <h1 id="manage-title" className="text-3xl">
+          {en.book.manage.title}
+        </h1>
+      </div>
+      <dl className="grid gap-2">
+        <div>
+          <dt className="text-ink-3 text-sm">{en.book.service}</dt>
+          <dd className="font-semibold">
+            {b.serviceName} · {b.staffName}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-ink-3 text-sm">{en.book.time}</dt>
+          <dd className="font-semibold">{whenLabel(b.start, b.timezone)}</dd>
+        </div>
+        <div>
+          <dt className="sr-only">Status</dt>
+          <dd>
+            <span className="rounded-control bg-paper border-border inline-block border px-2 py-0.5 text-sm font-semibold">
+              {statusLabel(b.status)}
+            </span>
+          </dd>
+        </div>
+      </dl>
+
+      {cancel.isSuccess ? (
+        <Notice tone="success">
+          {en.book.manage.cancelled}
+          {cancel.data.lateCancel ? <span className="block">{en.book.manage.lateCancel}</span> : null}
+        </Notice>
+      ) : null}
+
+      {b.canCancel && !cancel.isSuccess ? (
+        <div className="border-border flex flex-col gap-3 border-t pt-4">
+          <TextAreaField
+            label={en.book.manage.reason}
+            maxLength={500}
+            value={reason}
+            onChange={(e) => {
+              setReason(e.target.value);
+            }}
+          />
+          <ApiErrorNotice error={cancel.error} />
+          <div>
+            <TwoTapButton
+              label={en.book.manage.cancel}
+              ariaLabel={format('{label}: {when}', {
+                label: en.book.manage.cancel,
+                when: whenLabel(b.start, b.timezone),
+              })}
+              disabled={cancel.isPending}
+              onConfirm={() => {
+                cancel.mutate();
+              }}
+            />
+          </div>
+        </div>
+      ) : null}
+
+      <Link href={`/book/${b.businessSlug}`} className="text-gold font-semibold underline">
+        {en.book.manage.bookAgain}
+      </Link>
+    </section>
+  );
+}

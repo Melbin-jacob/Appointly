@@ -7,6 +7,8 @@ import {
   emailSchema,
   isoDateTimeSchema,
   optionalText,
+  personNameSchema,
+  phoneSchema,
   usernameSchema,
   uuidSchema,
 } from './common';
@@ -188,3 +190,39 @@ export type PublicReviewInput = z.infer<typeof publicReviewSchema>;
 export const idempotencyKeySchema = z
   .string()
   .regex(/^[\w.:-]{8,100}$/, { error: 'Invalid Idempotency-Key' });
+
+// ── Booking page forms (`/book/[slug]`) ─────────────────────────────────────────────────────────────
+/** "Your details" step: string inputs (blank phone / note allowed); `toPublicBooking` builds the request. */
+export const bookingDetailsFormSchema = z.object({
+  name: personNameSchema,
+  email: emailSchema,
+  phone: z.union([z.literal(''), phoneSchema]),
+  note: z.string().trim().max(1000),
+  smsConsent: z.boolean(),
+});
+export type BookingDetailsFormValues = z.input<typeof bookingDetailsFormSchema>;
+export type BookingDetailsFormOutput = z.output<typeof bookingDetailsFormSchema>;
+
+/** The 6-digit code step. */
+export const bookingCodeFormSchema = verifyCheckSchema.pick({ code: true });
+export type BookingCodeForm = z.infer<typeof bookingCodeFormSchema>;
+
+export function toPublicBooking(
+  pick: {
+    businessSlug: string;
+    serviceId: string;
+    staffId: string;
+    start: string;
+    verificationToken: string;
+  },
+  v: BookingDetailsFormOutput,
+): PublicBookingInput {
+  const phone = v.phone === '' ? undefined : v.phone;
+  return {
+    ...pick,
+    customer: { name: v.name, email: v.email, ...(phone ? { phone } : {}) },
+    note: v.note === '' ? null : v.note,
+    // SMS needs a number to text; email consent is required to book at all (CASL: transactional).
+    consent: { email: true, sms: phone ? v.smsConsent : false },
+  };
+}

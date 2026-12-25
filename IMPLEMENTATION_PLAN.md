@@ -91,8 +91,10 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
       card, ✓/✕, aria-labels) (+ Booking updates from own recent decisions; "any team member" services locked
       ticked; staff are routed `/admin` → `/staff`)
 - [x] `/join/[token]` flow (lookup → signup/login → profile + hours → accept)
-- [ ] Public booking `/book/[slug]` (service → staff → date → free times → details → confirm page), manage/cancel by
+- [x] Public booking `/book/[slug]` (service → staff → date → free times → details → confirm page), manage/cancel by
       token
+- [ ] Booking page extras on the existing APIs: waitlist form when a day has no free times (`public.joinWaitlist`),
+      review form on the manage page once a booking is completed (`public.submitReview`)
 - [ ] Embeddable widget build (`dist/widget.iife.js`) + demo page
 - [ ] Marketing landing, pricing page, legal pages (Terms, Privacy, Cancellation) 🔒 (lawyer review)
 - [ ] Realtime wiring (decisions/outcomes appear live) via query invalidation
