@@ -8,6 +8,10 @@ All notable changes to this project are documented here (Keep a Changelog style,
   notification, whose FK lock made the expiry job's `SKIP LOCKED` pass over the hold.
 
 ### Added
+- Web join flow (`/join/[token]`): checks the invite, then sign up (email prefilled, confirmation returns to the
+  join screen) or sign in, then profile + weekly hours → `invites.accept` → staff portal with "Welcome aboard ✓".
+  Shared `joinFormSchema`, `toAcceptInvite`, `DEFAULT_JOIN_WEEKDAYS`; portal weekday rows extracted to
+  `WeekdayHoursFields` for reuse.
 - Web staff portal (`/staff`): Requests with reliability badge, availability warnings, ✓ Accept / ✕ Decline and
   "Booking updates"; my appointments; weekly hours and time off; services I offer; profile with photo; show-up
   card (✓ / ✕). Staff are routed there from `/admin`. Owner "👁 Preview staff portal" (`/admin/staff/preview`)

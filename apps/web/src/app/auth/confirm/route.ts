@@ -1,6 +1,7 @@
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { type NextRequest, NextResponse } from 'next/server';
 
+import { isJoinPath, JOIN_RETURN_COOKIE } from '@/lib/join-return';
 import { safeNext } from '@/lib/safe-next';
 import { createCookieClient } from '@/server/supabase';
 
@@ -40,11 +41,15 @@ export async function GET(request: NextRequest) {
 
   const to = request.nextUrl.clone();
   to.search = '';
+  // A new account created from an invite goes back to its join screen (see lib/join-return).
+  const joinReturn = decodeURIComponent(request.cookies.get(JOIN_RETURN_COOKIE)?.value ?? '');
   if (ok) {
-    to.pathname = next.split('?')[0] ?? '/admin';
+    to.pathname = type === 'signup' && isJoinPath(joinReturn) ? joinReturn : (next.split('?')[0] ?? '/admin');
   } else {
     to.pathname = '/login';
     to.searchParams.set('error', 'link');
   }
-  return NextResponse.redirect(to);
+  const res = NextResponse.redirect(to);
+  if (ok && joinReturn) res.cookies.delete({ name: JOIN_RETURN_COOKIE, path: '/auth' });
+  return res;
 }

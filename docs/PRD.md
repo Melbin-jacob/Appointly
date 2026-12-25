@@ -160,6 +160,7 @@ Example monthly price (30-day month): owner only $30 · owner + 1 staff $45 · o
 2. App creates `invites/<token>` (12-char token from alphabet `abcdefghijkmnpqrstuvwxyz23456789`) with `status:'pending'`, shows personal link `JOIN_BASE + '#join-' + token`, **Copy** button and **✉️ Open in email app** (`mailto:` with prefilled body).
 3. Staff opens link while signed in → "Checking your invitation…" → join screen **"Join <Business>"** → *Your profile* (name, role, email, photo) + *Weekly hours* → **Create my profile**.
 4. Creates `staff/<userId>` (random colour, schedule, `timeOff: []`, services = all, `apptName` = invite name, `inviteToken`, `joinedAt`) → hash cleared → portal opens, toast **"Welcome aboard ✓"**.
+   - *Web build (Phase 3):* `/join/<token>` works signed out too: "Sign in required" with **Create account** (email prefilled; the confirmation link returns to the join screen) or **I already have an account**. Weekly hours start at Mon–Fri 9–5. The photo is added afterwards from the portal's Profile tab (uploading needs membership). A used, revoked or unknown link shows "Invitation not found"; an expired one asks for a new invite.
 5. Admin list flips the invite to an active staff row.
 6. Revoke: delete `invites/<token>`. Remove access: delete `staff/<id>` (two-tap confirm).
 

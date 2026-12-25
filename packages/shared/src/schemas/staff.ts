@@ -209,3 +209,28 @@ export function toCreateTimeOff(v: TimeOffForm): CreateTimeOffInput {
     reason: v.reason === '' ? null : v.reason,
   };
 }
+
+/** Join screen (`/join/[token]`): profile + weekly hours in one form. Photo is added later from the portal. */
+export const joinFormSchema = z.object({
+  displayName: profileFields.displayName,
+  role: z.string().trim().max(60),
+  weekdays: staffHoursSchema.shape.weekdays,
+});
+export type JoinFormValues = z.input<typeof joinFormSchema>;
+export type JoinFormOutput = z.output<typeof joinFormSchema>;
+
+/** Mon–Fri 09:00–17:00 to start from; the joiner adjusts before accepting (0 = Monday … 6 = Sunday). */
+export const DEFAULT_JOIN_WEEKDAYS: StaffDayHours[] = Array.from({ length: 7 }, (_, weekday) => ({
+  weekday,
+  isWorking: weekday < 5,
+  startMin: 9 * 60,
+  endMin: 17 * 60,
+}));
+
+export function toAcceptInvite(token: string, v: JoinFormOutput): AcceptInviteInput {
+  return {
+    token,
+    profile: { displayName: v.displayName, role: v.role === '' ? null : v.role },
+    hours: [...v.weekdays].sort((a, b) => a.weekday - b.weekday),
+  };
+}

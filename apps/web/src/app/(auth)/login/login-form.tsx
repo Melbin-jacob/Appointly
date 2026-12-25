@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { TextField } from '@/components/ui/text-field';
 import { authErrorMessage } from '@/lib/auth-errors';
+import { isJoinPath } from '@/lib/join-return';
 import { safeNext } from '@/lib/safe-next';
 import { supabaseBrowser } from '@/lib/supabase-browser';
 
@@ -43,7 +44,14 @@ export function LoginForm() {
           <Link href="/forgot-password" className="text-gold underline">
             {en.auth.forgotPassword}
           </Link>
-          <Link href="/signup" className="underline">
+          <Link
+            href={
+              isJoinPath(params.get('next'))
+                ? `/signup?next=${encodeURIComponent(params.get('next') ?? '')}`
+                : '/signup'
+            }
+            className="underline"
+          >
             {en.auth.noAccount}
           </Link>
         </>

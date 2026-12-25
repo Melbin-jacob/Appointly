@@ -285,6 +285,14 @@ profile/hours/time off under `staff`); `previewSource` (`lib/portal/preview.ts`)
 the owner's `/admin/staff/preview` under separate `portal-preview` keys and its writes do nothing. "Booking
 updates" are the staff member's own bookings decided in the last 14 days (no extra notifications needed).
 
+Join: `/join/[token]` is public (not in the proxy's protected list) so the invite is checked before sign-in
+(`invites.lookup`, token in the POST body). Signed out, it links to `/signup?next=/join/…&email=…` or
+`/login?next=/join/…`. The confirmation email template always says `next=/onboarding`, so sign-up from an invite
+leaves a `join_return` cookie (path `/auth`, 24 h, exact `/join/<token>` paths only, `lib/join-return.ts`) and
+`/auth/confirm` returns there after a signup confirmation. Signed in, the screen takes name, role and weekly hours
+(`joinFormSchema` → `toAcceptInvite`) and calls `invites.accept`, then opens `/staff?welcome=1` ("Welcome aboard
+✓"). The photo is added later from the portal Profile tab: uploads need membership.
+
 ## 5. Data model (baseline, Phase 1)
 All tables in `public`, RLS enabled on every table. Private helpers in schema `app_private` (not exposed).
 

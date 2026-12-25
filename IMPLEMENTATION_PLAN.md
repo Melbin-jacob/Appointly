@@ -90,7 +90,7 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [x] Staff portal `/staff`: Requests, Appointments, Hours & time off, Services, Profile + show-up prompt (bottom
       card, ✓/✕, aria-labels) (+ Booking updates from own recent decisions; "any team member" services locked
       ticked; staff are routed `/admin` → `/staff`)
-- [ ] `/join/[token]` flow (lookup → signup/login → profile + hours → accept)
+- [x] `/join/[token]` flow (lookup → signup/login → profile + hours → accept)
 - [ ] Public booking `/book/[slug]` (service → staff → date → free times → details → confirm page), manage/cancel by
       token
 - [ ] Embeddable widget build (`dist/widget.iife.js`) + demo page

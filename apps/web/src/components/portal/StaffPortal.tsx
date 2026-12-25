@@ -28,13 +28,16 @@ export function StaffPortal({
   businessId,
   timeZone,
   email,
+  initialStatus = '',
 }: {
   source: PortalSource;
   businessId: string;
   timeZone: string;
   email: string | null;
+  /** First status line, e.g. "Welcome aboard ✓" straight after joining. */
+  initialStatus?: string;
 }) {
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState(initialStatus);
   const value = useMemo(
     () => ({ source, businessId, timeZone, say: setStatus }),
     [source, businessId, timeZone],

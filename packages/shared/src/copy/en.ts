@@ -101,6 +101,33 @@ export const en = {
     unknownService: 'Service',
     unknownStaff: 'Staff',
   },
+  // PRD §5.4 join screen microcopy.
+  join: {
+    checking: 'Checking your invitation…',
+    title: 'Join {business}',
+    intro:
+      "Set up your profile and the hours you're available. You can change everything later from your staff portal.",
+    greeting: 'Hi {name}, {business} invited you to join their team.',
+    notFoundHint:
+      'This link may have been used already or replaced by a newer one. Ask your admin to send a new invite.',
+    signInRequired: 'Sign in required',
+    signInHint: 'Create an account or sign in with your email to accept this invitation.',
+    createAccount: 'Create account',
+    signIn: 'I already have an account',
+    profileTitle: 'Your profile',
+    name: 'Name',
+    role: 'Role',
+    roleHint: 'Optional, e.g. Senior Barber',
+    email: 'Email',
+    emailHint: 'You join with the email you signed in with.',
+    photoHint: 'You can add a photo from your staff portal.',
+    hoursTitle: 'Weekly hours',
+    hoursIntro: 'Tick the days you work and choose your start and finish times.',
+    cta: 'Create my profile',
+    welcome: 'Welcome aboard ✓',
+    alreadyMember: "You're already part of this business.",
+    goToPortal: 'Go to your staff portal',
+  },
   // PRD §5.4 "Staff portal" microcopy.
   portal: {
     title: 'Staff portal',

@@ -4,7 +4,7 @@ import { type SignUpInput, signUpSchema } from '@appointly/shared';
 import { en } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -13,16 +13,25 @@ import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { TextField } from '@/components/ui/text-field';
 import { authErrorMessage } from '@/lib/auth-errors';
+import { isJoinPath, rememberJoinReturn } from '@/lib/join-return';
 import { publicEnv } from '@/lib/public-env';
 import { supabaseBrowser } from '@/lib/supabase-browser';
 
 export function SignupForm() {
   const router = useRouter();
+  const params = useSearchParams();
+  // Only an invite join path is carried through sign-up; everyone else continues to onboarding.
+  const next = params.get('next');
+  const joinPath = isJoinPath(next) ? next : null;
   const [formError, setFormError] = useState<string | null>(null);
-  const { register, handleSubmit, formState } = useForm<SignUpInput>({ resolver: zodResolver(signUpSchema) });
+  const { register, handleSubmit, formState } = useForm<SignUpInput>({
+    resolver: zodResolver(signUpSchema),
+    defaultValues: { email: params.get('email')?.slice(0, 254) ?? '', password: '' },
+  });
 
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
+    if (joinPath) rememberJoinReturn(joinPath);
     const { error } = await supabaseBrowser().auth.signUp({
       ...values,
       options: { emailRedirectTo: `${publicEnv.NEXT_PUBLIC_APP_URL}/auth/confirm?next=/onboarding` },
@@ -39,7 +48,10 @@ export function SignupForm() {
     <AuthCard
       title={en.auth.signUpTitle}
       footer={
-        <Link href="/login" className="underline">
+        <Link
+          href={joinPath ? `/login?next=${encodeURIComponent(joinPath)}` : '/login'}
+          className="underline"
+        >
           {en.auth.haveAccount}
         </Link>
       }

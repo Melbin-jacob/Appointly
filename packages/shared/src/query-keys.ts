@@ -1,6 +1,8 @@
 /** TanStack Query keys — the only place keys are built (CLAUDE.md "State"). */
 export const queryKeys = {
   me: () => ['me'] as const,
+  /** Join screen invite lookup (public, before the joiner belongs to the business). */
+  inviteLookup: (token: string) => ['invite', token] as const,
   business: (businessId: string) => ['business', businessId] as const,
   appointments: (businessId: string, filters?: Record<string, unknown>) =>
     ['business', businessId, 'appointments', filters ?? {}] as const,

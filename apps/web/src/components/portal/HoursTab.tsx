@@ -10,14 +10,14 @@ import {
 } from '@appointly/shared';
 import { en, format } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 
 import { ApiErrorNotice } from '@/components/admin/ApiErrorNotice';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
-import { minToTimeInput, timeInputToMin } from '@/lib/time-input';
 
 import { usePortalQuery, usePortalWrite } from './PortalContext';
+import { WeekdayHoursFields } from './WeekdayHoursFields';
 
 const dayFmt = new Intl.DateTimeFormat('en-CA', { dateStyle: 'medium', timeZone: 'UTC' });
 /** "YYYY-MM-DD" calendar date → "Mar 12, 2027" (not an instant: formatted in UTC). */
@@ -47,90 +47,37 @@ export function HoursTab() {
   );
 }
 
-/** Per-day working toggle + start/end (0 = Monday … 6 = Sunday). */
+/** The staff member's weekly hours (0 = Monday … 6 = Sunday). */
 function WeekForm({ initial }: { initial: StaffHours }) {
-  const { control, register, handleSubmit, formState } = useForm<StaffHours>({
+  const form = useForm<StaffHours>({
     resolver: zodResolver(staffHoursSchema),
     defaultValues: { weekdays: [...initial.weekdays].sort((a, b) => a.weekday - b.weekday) },
   });
-  const days = useWatch({ control, name: 'weekdays' });
   const save = usePortalWrite(
     'hours',
     (s, v: StaffHours) => s.setHours(v),
     () => en.portal.hours.saved,
   );
   return (
-    <form
-      noValidate
-      className="flex flex-col gap-4"
-      onSubmit={(e) => {
-        void handleSubmit((v) => {
-          save.mutate(v);
-        })(e);
-      }}
-    >
-      <ul className="flex flex-col gap-2">
-        {days.map((d, i) => {
-          const dayName = en.weekdayNames[d.weekday] ?? '';
-          const err = formState.errors.weekdays?.[i];
-          const msg = err?.message ?? err?.endMin?.message ?? err?.startMin?.message;
-          return (
-            <li
-              key={d.weekday}
-              className="rounded-control border-border bg-card flex flex-wrap items-center gap-x-4 gap-y-2 border p-3"
-            >
-              <label className="flex min-h-11 min-w-36 flex-1 cursor-pointer items-center gap-3 font-medium">
-                <input
-                  type="checkbox"
-                  className="accent-gold size-5"
-                  aria-label={format(en.portal.hours.workOn, { day: dayName })}
-                  {...register(`weekdays.${i}.isWorking`)}
-                />
-                <span>{dayName}</span>
-              </label>
-              {d.isWorking ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  {(['startMin', 'endMin'] as const).map((field) => (
-                    <Controller
-                      key={field}
-                      control={control}
-                      name={`weekdays.${i}.${field}`}
-                      render={({ field: f }) => (
-                        <input
-                          type="time"
-                          step={300}
-                          aria-label={`${dayName} ${field === 'startMin' ? en.portal.hours.starts : en.portal.hours.ends}`}
-                          value={Number.isNaN(f.value) ? '' : minToTimeInput(f.value)}
-                          onChange={(e) => {
-                            f.onChange(timeInputToMin(e.target.value));
-                          }}
-                          onBlur={f.onBlur}
-                          aria-invalid={msg ? true : undefined}
-                          className="rounded-control border-border bg-paper text-ink aria-invalid:border-rose min-h-11 border px-2"
-                        />
-                      )}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <span className="text-ink-3">{en.portal.hours.off}</span>
-              )}
-              {msg ? (
-                <p role="alert" className="text-rose w-full text-sm">
-                  {msg}
-                </p>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
-      <ApiErrorNotice error={save.error} />
-      <div>
-        <Button type="submit" disabled={save.isPending}>
-          {save.isPending ? en.common.loading : en.portal.hours.save}
-        </Button>
-      </div>
-    </form>
+    <FormProvider {...form}>
+      <form
+        noValidate
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          void form.handleSubmit((v) => {
+            save.mutate(v);
+          })(e);
+        }}
+      >
+        <WeekdayHoursFields />
+        <ApiErrorNotice error={save.error} />
+        <div>
+          <Button type="submit" disabled={save.isPending}>
+            {save.isPending ? en.common.loading : en.portal.hours.save}
+          </Button>
+        </div>
+      </form>
+    </FormProvider>
   );
 }
 
