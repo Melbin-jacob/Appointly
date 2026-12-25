@@ -66,7 +66,7 @@ export function JoinFlow({
             {code === 'INVITE_EXPIRED' ? en.errors.INVITE_EXPIRED : en.join.notFoundHint}
           </p>
         ) : (
-          <ApiErrorNotice error={invite.error} onRetry={() => void invite.refetch()} />
+          <ApiErrorNotice error={invite.error} retry />
         )}
       </section>
     );

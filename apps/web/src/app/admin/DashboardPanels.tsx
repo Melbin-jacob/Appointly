@@ -97,7 +97,7 @@ export function DashboardPanels() {
         <h2 id="stats-title" className="sr-only">
           {en.dashboard.statsLabel}
         </h2>
-        <ApiErrorNotice error={statsError} />
+        <ApiErrorNotice error={statsError} retry />
         {todayStats.data && monthStats.data && profile.data ? (
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <StatCard
@@ -179,7 +179,7 @@ export function DashboardPanels() {
         <div id="dash-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={0}>
           {pane.q.error ? (
             <div className="p-4">
-              <ApiErrorNotice error={pane.q.error} onRetry={() => void pane.q.refetch()} />
+              <ApiErrorNotice error={pane.q.error} retry />
             </div>
           ) : pane.q.isPending ? (
             <p className="text-ink-3 p-4">{en.common.loading}</p>

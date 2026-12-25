@@ -77,12 +77,12 @@ export function SignupForm() {
         <p className="text-ink-2 text-sm">
           {formatNodes(en.legal.agreeSignup, {
             terms: (
-              <Link href="/legal/terms" className="text-gold underline">
+              <Link href="/legal/terms" className="text-gold-text underline">
                 {en.legal.termsLink}
               </Link>
             ),
             privacy: (
-              <Link href="/legal/privacy" className="text-gold underline">
+              <Link href="/legal/privacy" className="text-gold-text underline">
                 {en.legal.privacyLink}
               </Link>
             ),

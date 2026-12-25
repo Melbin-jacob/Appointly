@@ -34,7 +34,7 @@ export function PolicySection({ businessId }: { businessId: string }) {
   });
   return (
     <SettingsCard id="policy" title={en.settings.policy.title} intro={en.settings.policy.intro}>
-      <ApiErrorNotice error={policy.error} onRetry={() => void policy.refetch()} />
+      <ApiErrorNotice error={policy.error} retry />
       {policy.data ? (
         <PolicyFormView
           businessId={businessId}

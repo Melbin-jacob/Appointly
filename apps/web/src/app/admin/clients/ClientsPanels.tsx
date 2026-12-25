@@ -90,7 +90,7 @@ export function ClientsPanels() {
       >
         {list.error && !list.data ? (
           <div className="p-4">
-            <ApiErrorNotice error={list.error} onRetry={() => void list.refetch()} />
+            <ApiErrorNotice error={list.error} retry />
           </div>
         ) : list.isPending ? (
           <p className="text-ink-3 p-4">{en.common.loading}</p>
@@ -156,7 +156,7 @@ export function ClientsPanels() {
             ) : null}
             {list.error ? (
               <div className="px-4 pb-4">
-                <ApiErrorNotice error={list.error} onRetry={() => void list.refetch()} />
+                <ApiErrorNotice error={list.error} retry />
               </div>
             ) : null}
           </>

@@ -488,7 +488,7 @@ function TimeStep({
       <div className="flex flex-col gap-2" aria-live="polite">
         <h3 className="font-semibold">{format(en.book.timesFor, { day: dayLabel(date, true) })}</h3>
         {times.error ? (
-          <ApiErrorNotice error={times.error} onRetry={() => void times.refetch()} />
+          <ApiErrorNotice error={times.error} retry />
         ) : !times.data ? (
           <p className="text-ink-3 text-sm">{en.bookingForm.loadingTimes}</p>
         ) : times.data.status === 'closed' ? (

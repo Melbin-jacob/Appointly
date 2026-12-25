@@ -39,7 +39,7 @@ export function HoursTab() {
           </h2>
           <p className="text-ink-2">{en.portal.hours.intro}</p>
         </div>
-        <ApiErrorNotice error={hours.error} onRetry={() => void hours.refetch()} />
+        <ApiErrorNotice error={hours.error} retry />
         {hours.data ? <WeekForm initial={hours.data} /> : <p className="text-ink-3">{en.common.loading}</p>}
       </section>
       <TimeOffSection />
@@ -147,10 +147,7 @@ function TimeOffSection() {
           </Button>
         </div>
       </form>
-      <ApiErrorNotice
-        error={list.error ?? remove.error}
-        onRetry={list.error ? () => void list.refetch() : undefined}
-      />
+      <ApiErrorNotice error={list.error ?? remove.error} retry={Boolean(list.error)} />
       {list.isPending ? (
         <p className="text-ink-3">{en.common.loading}</p>
       ) : items.length === 0 ? (

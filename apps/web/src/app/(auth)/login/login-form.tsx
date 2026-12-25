@@ -41,7 +41,7 @@ export function LoginForm() {
       title={en.auth.signInTitle}
       footer={
         <>
-          <Link href="/forgot-password" className="text-gold underline">
+          <Link href="/forgot-password" className="text-gold-text underline">
             {en.auth.forgotPassword}
           </Link>
           <Link

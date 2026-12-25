@@ -104,7 +104,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [ ] 🔒 Lawyer review of the legal pages (D-17 open points); then remove the draft banner and `noindex`
 - [x] Realtime wiring (decisions/outcomes appear live) via query invalidation (`LiveUpdates`, shared
       `appointmentsSubscription` / `appointmentChangeKeys`)
-- [ ] Empty/loading/error states for every screen; a11y pass (focus traps, labels, contrast)
+- [x] Empty/loading/error states for every screen; a11y pass (focus traps, labels, contrast) — D-18; axe scan
+      `e2e/phase3-a11y.spec.ts`, failing-API + focus checks `e2e/phase3-states.spec.ts`
 - [ ] i18n: all 9 locales (D-11), RTL for Arabic on web
 - [ ] PostHog analytics events (signup, first_service, first_staff_invite, invite_accepted, first_booking,
       trial_to_paid, no_show_marked)
@@ -125,6 +126,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [ ] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile +
       photo picker/resize
 - [ ] Join flow via deep link `<scheme>://join/<token>` / universal link
+- [ ] Accessibility pass on mobile (D-18): VoiceOver/TalkBack labels, 44 pt targets, Dynamic Type, reduced
+      motion; error states with Try again
 - [ ] Realtime on mobile: same `appointmentsSubscription` / `appointmentChangeKeys`, set the token before
       joining, refetch on reconnect and on app foreground
 - [ ] Links to Terms and Privacy (`/legal/*` on the web) in sign-up and settings (store requirement; D-17)

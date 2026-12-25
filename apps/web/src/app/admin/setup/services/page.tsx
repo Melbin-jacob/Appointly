@@ -57,10 +57,7 @@ export default function ServicesStep() {
         {en.setup.services.title}
       </h2>
       <p className="text-ink-2">{en.setup.services.intro}</p>
-      <ApiErrorNotice
-        error={services.error ?? add.error ?? remove.error}
-        onRetry={services.error ? () => void services.refetch() : undefined}
-      />
+      <ApiErrorNotice error={services.error ?? add.error ?? remove.error} retry={Boolean(services.error)} />
 
       <form
         noValidate

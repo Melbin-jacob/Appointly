@@ -22,7 +22,7 @@ export function AppointmentsTab() {
         </h2>
         <p className="text-ink-2">{en.portal.appointments.intro}</p>
       </div>
-      <ApiErrorNotice error={upcoming.error} onRetry={() => void upcoming.refetch()} />
+      <ApiErrorNotice error={upcoming.error} retry />
       {upcoming.isPending ? (
         <p className="text-ink-3">{en.common.loading}</p>
       ) : items.length === 0 ? (

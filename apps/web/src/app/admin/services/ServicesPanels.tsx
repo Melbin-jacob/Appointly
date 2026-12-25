@@ -53,13 +53,7 @@ export function ServicesPanels() {
       <p role="status" className="text-success font-semibold empty:hidden">
         {status}
       </p>
-      <ApiErrorNotice
-        error={services.error ?? staff.error}
-        onRetry={() => {
-          void services.refetch();
-          void staff.refetch();
-        }}
-      />
+      <ApiErrorNotice error={services.error ?? staff.error} retry />
 
       <section aria-labelledby="services-title" className="flex flex-col gap-2">
         <h2 id="services-title" className="sr-only">

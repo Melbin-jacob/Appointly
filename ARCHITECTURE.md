@@ -311,6 +311,13 @@ leaves a `join_return` cookie (path `/auth`, 24 h, exact `/join/<token>` paths o
 (`joinFormSchema` → `toAcceptInvite`) and calls `invites.accept`, then opens `/staff?welcome=1` ("Welcome aboard
 ✓"). The photo is added later from the portal Profile tab: uploads need membership.
 
+Accessibility (D-18): WCAG 2.2 AA. Gold text uses `text-gold-text` (brand `text-gold` only on the dark
+sidebar); text on rose / green fills uses `text-on-rose` / `text-on-success`; `packages/ui-tokens` tests every text
+tone against paper, card and its tint. `prefers-reduced-motion` disables all transitions (globals.css). Errors from
+loading data render `<ApiErrorNotice error={q.error} retry />` (Try again refetches every failed active query);
+errors from actions render it without `retry`. Dialogs are native modal `<dialog>` (focus kept inside, Esc closes,
+focus returns). `e2e/a11y.ts` `expectAccessible()` runs axe on a page or open dialog in both themes.
+
 Marketing site (D-17): `app/(marketing)` (header + footer layout) serves `/` (landing), `/pricing` (prices from
 `PRICING` in `packages/shared/src/pricing.ts`, `monthlyPrice()`; a browser-only calculator) and `/legal/[page]`
 (`terms`, `privacy`, `cancellation`, statically generated from `copy/legal.ts`; draft banner + `noindex` until the

@@ -78,13 +78,7 @@ export function StaffPanels() {
       <p role="status" className="text-success font-semibold empty:hidden">
         {status}
       </p>
-      <ApiErrorNotice
-        error={staff.error ?? invites.error}
-        onRetry={() => {
-          void staff.refetch();
-          if (isOwner) void invites.refetch();
-        }}
-      />
+      <ApiErrorNotice error={staff.error ?? invites.error} retry />
 
       <section aria-labelledby="team-title" className="flex flex-col gap-2">
         <h2 id="team-title" className="text-xl">

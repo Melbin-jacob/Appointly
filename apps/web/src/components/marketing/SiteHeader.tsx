@@ -17,7 +17,7 @@ export function SiteHeader() {
         <Link
           href="/"
           aria-label={site(m.home)}
-          className="font-heading text-gold min-h-11 content-center text-2xl font-bold"
+          className="font-heading text-gold-text min-h-11 content-center text-2xl font-bold"
         >
           {BRAND.name}
         </Link>

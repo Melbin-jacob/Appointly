@@ -75,9 +75,9 @@ export function ManageBooking({
         {invalidLink || status === 404 ? (
           <p>{en.book.manage.notFound}</p>
         ) : (
-          <ApiErrorNotice error={view.error} onRetry={() => void view.refetch()} />
+          <ApiErrorNotice error={view.error} retry />
         )}
-        <Link href={bookHref(slug)} className="text-gold font-semibold underline">
+        <Link href={bookHref(slug)} className="text-gold-text font-semibold underline">
           {en.book.manage.bookAgain}
         </Link>
       </section>
@@ -167,7 +167,7 @@ export function ManageBooking({
         />
       ) : null}
 
-      <Link href={bookHref(b.businessSlug)} className="text-gold font-semibold underline">
+      <Link href={bookHref(b.businessSlug)} className="text-gold-text font-semibold underline">
         {en.book.manage.bookAgain}
       </Link>
     </section>

@@ -15,7 +15,7 @@ export function AuthCard({
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
-        <Link href="/" className="font-heading text-gold mb-6 block text-center text-2xl font-bold">
+        <Link href="/" className="font-heading text-gold-text mb-6 block text-center text-2xl font-bold">
           {BRAND.name}
         </Link>
         <section className="rounded-card bg-card shadow-card border-border border p-6">

@@ -115,7 +115,7 @@ export default function PricingPage() {
           ))}
         </dl>
         <p className="mt-4">
-          <Link href="/legal/cancellation" className="text-gold font-semibold underline">
+          <Link href="/legal/cancellation" className="text-gold-text font-semibold underline">
             {p.cancellationLink}
           </Link>
         </p>

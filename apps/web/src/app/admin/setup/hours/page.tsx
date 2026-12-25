@@ -32,10 +32,7 @@ export default function HoursStep() {
         {en.setup.hours.title}
       </h2>
       <p className="text-ink-2">{en.setup.hours.intro}</p>
-      <ApiErrorNotice
-        error={hours.error ?? save.error}
-        onRetry={hours.error ? () => void hours.refetch() : undefined}
-      />
+      <ApiErrorNotice error={hours.error ?? save.error} retry={Boolean(hours.error)} />
       {hours.data ? (
         <HoursForm
           initial={hours.data}

@@ -57,10 +57,7 @@ export function SpecialDaysSection({ businessId }: { businessId: string }) {
 
   return (
     <SettingsCard id="special-days" title={en.settings.special.title} intro={en.settings.special.intro}>
-      <ApiErrorNotice
-        error={days.error ?? remove.error}
-        onRetry={days.error ? () => void days.refetch() : undefined}
-      />
+      <ApiErrorNotice error={days.error ?? remove.error} retry={Boolean(days.error)} />
       <SpecialDayFormView
         businessId={businessId}
         today={today}

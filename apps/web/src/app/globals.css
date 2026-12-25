@@ -68,10 +68,15 @@
       translate: -100% 0;
     }
   }
+  /* Reduced motion: no slides or fades anywhere (WCAG 2.3.3), not only the drawer and sheet. */
   @media (prefers-reduced-motion: reduce) {
-    .drawer,
-    .sheet {
-      transition: none;
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0s !important;
+      animation-duration: 0s !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
     }
   }
 }

@@ -40,7 +40,7 @@ export function ProfileSection({ businessId }: { businessId: string }) {
   });
   return (
     <SettingsCard id="profile" title={en.settings.profile.title}>
-      <ApiErrorNotice error={business.error} onRetry={() => void business.refetch()} />
+      <ApiErrorNotice error={business.error} retry />
       {business.data ? (
         <>
           <LogoField businessId={businessId} business={business.data.business} />

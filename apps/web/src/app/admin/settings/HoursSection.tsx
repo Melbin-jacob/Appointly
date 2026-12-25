@@ -29,10 +29,7 @@ export function HoursSection({ businessId }: { businessId: string }) {
 
   return (
     <SettingsCard id="hours" title={en.settings.hours.title} intro={en.settings.hours.intro}>
-      <ApiErrorNotice
-        error={hours.error ?? save.error}
-        onRetry={hours.error ? () => void hours.refetch() : undefined}
-      />
+      <ApiErrorNotice error={hours.error ?? save.error} retry={Boolean(hours.error)} />
       {hours.data ? (
         <HoursForm
           initial={hours.data}

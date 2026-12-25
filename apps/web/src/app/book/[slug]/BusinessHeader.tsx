@@ -62,12 +62,12 @@ export function BusinessHeader({ pub }: { pub: PublicBusiness }) {
       </dl>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
         {b.phone ? (
-          <a className="text-gold underline" href={`tel:${b.phone.replace(/[^\d+]/g, '')}`}>
+          <a className="text-gold-text underline" href={`tel:${b.phone.replace(/[^\d+]/g, '')}`}>
             {format(en.book.callUs, { phone: b.phone })}
           </a>
         ) : null}
         {maps ? (
-          <a className="text-gold underline" href={maps} target="_blank" rel="noopener noreferrer">
+          <a className="text-gold-text underline" href={maps} target="_blank" rel="noopener noreferrer">
             {en.book.directions}
           </a>
         ) : null}

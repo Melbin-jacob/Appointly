@@ -72,7 +72,7 @@ export function ClientDetail({ id }: { id: string }) {
         {missing ? (
           <p className="text-ink-2">{en.clients.notFound}</p>
         ) : (
-          <ApiErrorNotice error={client.error} onRetry={() => void client.refetch()} />
+          <ApiErrorNotice error={client.error} retry />
         )}
       </div>
     );

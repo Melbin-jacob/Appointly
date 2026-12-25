@@ -68,10 +68,13 @@ export default async function LegalDocument({ params }: PageProps<'/legal/[page]
         <h2 id="legal-toc" className="mb-2 font-semibold">
           {en.legal.contents}
         </h2>
-        <ol className="grid gap-1 text-sm sm:grid-cols-2">
+        <ol className="grid text-sm sm:grid-cols-2">
           {doc.sections.map((s) => (
             <li key={s.id}>
-              <a href={`#${s.id}`} className="text-ink-2 hover:text-ink underline-offset-2 hover:underline">
+              <a
+                href={`#${s.id}`}
+                className="text-ink-2 hover:text-ink inline-block py-1.5 underline-offset-2 hover:underline"
+              >
                 {s.heading}
               </a>
             </li>
@@ -105,7 +108,7 @@ export default async function LegalDocument({ params }: PageProps<'/legal/[page]
       <p className="border-border mt-10 border-t pt-4 text-sm [overflow-wrap:anywhere]">
         {format(en.legal.questions, { email: '' })}
         <a
-          className="text-gold underline"
+          className="text-gold-text underline"
           href={`mailto:${page === 'privacy' ? BRAND.emails.privacy : BRAND.emails.legal}`}
         >
           {page === 'privacy' ? BRAND.emails.privacy : BRAND.emails.legal}

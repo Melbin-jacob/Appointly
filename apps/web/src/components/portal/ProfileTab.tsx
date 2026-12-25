@@ -30,7 +30,7 @@ export function ProfileTab({ email }: { email: string | null }) {
         </h2>
         {email ? <p className="text-ink-2">{format(en.portal.profile.signedInAs, { email })}</p> : null}
       </div>
-      <ApiErrorNotice error={me.error} onRetry={() => void me.refetch()} />
+      <ApiErrorNotice error={me.error} retry />
       {me.data ? <ProfileForm me={me.data} /> : <p className="text-ink-3">{en.common.loading}</p>}
     </section>
   );

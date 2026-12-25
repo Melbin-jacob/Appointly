@@ -8,6 +8,11 @@ All notable changes to this project are documented here (Keep a Changelog style,
   notification, whose FK lock made the expiry job's `SKIP LOCKED` pass over the hold.
 
 ### Added
+- Accessibility pass (D-18): every web screen and dialog passes an automated WCAG 2.2 AA scan (axe) in light and dark
+  at desktop and 400 px. Text colours adjusted for contrast (muted hints, status colours, new `gold-text`,
+  `on-rose`, `on-success` tokens); reduced motion turns off all transitions; legal contents links and the Try again
+  button are larger targets; "Remove access for {name}" matches its visible label. Every failed load offers Try
+  again, which reloads all failed parts of the screen. New dev dependency `@axe-core/playwright` (WCAG rules in e2e).
 - Live updates on the web: the admin and staff screens subscribe to booking changes (Supabase Realtime, RLS
   applies; owners hear the business, staff their own bookings) and refresh booking lists, calendar, staff portal,
   client reliability and analytics without a reload. Shared `appointmentsSubscription` / `appointmentChangeKeys`

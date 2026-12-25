@@ -55,7 +55,7 @@ export function ShowUpCard() {
         onClick={() => {
           reply(true);
         }}
-        className={`${btn} bg-success text-white`}
+        className={`${btn} bg-success text-on-success`}
       >
         <span aria-hidden="true">{en.portal.showUp.yes}</span>
       </button>
@@ -66,7 +66,7 @@ export function ShowUpCard() {
         onClick={() => {
           reply(false);
         }}
-        className={`${btn} bg-rose text-white`}
+        className={`${btn} bg-rose text-on-rose`}
       >
         <span aria-hidden="true">{en.portal.showUp.no}</span>
       </button>

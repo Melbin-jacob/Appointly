@@ -77,7 +77,7 @@ export function ReviewForm({
               <span
                 aria-hidden="true"
                 className={`peer-focus-visible:ring-gold-ring rounded-control flex size-11 items-center justify-center text-3xl leading-none peer-focus-visible:ring-2 ${
-                  Number(n) <= rating ? 'text-gold' : 'text-ink-3'
+                  Number(n) <= rating ? 'text-gold-text' : 'text-ink-3'
                 }`}
               >
                 {Number(n) <= rating ? '★' : '☆'}

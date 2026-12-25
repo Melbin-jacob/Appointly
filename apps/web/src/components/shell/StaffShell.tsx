@@ -19,7 +19,7 @@ export function StaffShell({ business, children }: { business: ActiveBusiness; c
         {en.shell.skipToContent}
       </a>
       <header className="border-border bg-paper/90 sticky top-0 z-20 flex min-h-14 items-center gap-3 border-b px-4 backdrop-blur sm:px-8">
-        <p className="text-gold font-heading shrink-0 text-lg">{BRAND.name}</p>
+        <p className="text-gold-text font-heading shrink-0 text-lg">{BRAND.name}</p>
         <p className="min-w-0 flex-1 truncate font-semibold">{business.name}</p>
         <form action="/auth/signout" method="post">
           <button

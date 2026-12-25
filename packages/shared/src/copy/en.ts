@@ -487,7 +487,7 @@ export const en = {
     edit: 'Edit',
     editLabel: 'Edit {name}',
     removeAccess: 'Remove access',
-    removeLabel: 'Remove {name}',
+    removeLabel: 'Remove access for {name}',
     removed: 'Access removed',
     formerLabel: 'Former team members',
     invitesLabel: 'Invites waiting to join',

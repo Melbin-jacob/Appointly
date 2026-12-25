@@ -17,7 +17,7 @@ export function StatCard({
   tone?: 'ink' | 'gold' | 'rose';
 }) {
   const shown = useCountUp(value);
-  const color = tone === 'gold' ? 'text-gold' : tone === 'rose' ? 'text-rose' : 'text-ink';
+  const color = tone === 'gold' ? 'text-gold-text' : tone === 'rose' ? 'text-rose' : 'text-ink';
   return (
     <div className="rounded-card border-border bg-card shadow-card flex min-w-0 flex-col gap-1 border p-4">
       <dt className="text-ink-3 text-xs font-semibold tracking-wide [overflow-wrap:anywhere] uppercase">

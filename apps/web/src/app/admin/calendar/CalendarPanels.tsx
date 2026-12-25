@@ -165,7 +165,7 @@ export function CalendarPanels() {
         <section className="rounded-card border-border bg-card shadow-card min-w-0 flex-1 border">
           {week.error ? (
             <div className="p-4">
-              <ApiErrorNotice error={week.error} onRetry={() => void week.refetch()} />
+              <ApiErrorNotice error={week.error} retry />
             </div>
           ) : !grid ? (
             <p className="text-ink-3 p-4">{en.common.loading}</p>
@@ -206,7 +206,7 @@ export function CalendarPanels() {
                           key={d.date}
                           scope="col"
                           className={`border-border border-s px-2 py-2 text-start font-semibold ${
-                            d.date === today ? 'text-gold' : ''
+                            d.date === today ? 'text-gold-text' : ''
                           } ${d.hours.isOpen ? '' : 'bg-paper'}`}
                         >
                           <span aria-current={d.date === today ? 'date' : undefined}>
@@ -230,8 +230,8 @@ export function CalendarPanels() {
                       <tr key={row.minute}>
                         <th
                           scope="row"
-                          className={`border-border bg-card text-ink-3 sticky start-0 z-[1] border-t px-2 py-1.5 text-start text-xs font-normal whitespace-nowrap tabular-nums ${
-                            row.minute % 60 ? 'opacity-70' : ''
+                          className={`border-border bg-card sticky start-0 z-[1] border-t px-2 py-1.5 text-start text-xs font-normal whitespace-nowrap tabular-nums ${
+                            row.minute % 60 ? 'text-ink-3' : 'text-ink-2'
                           }`}
                         >
                           {fmtRow(row.minute)}

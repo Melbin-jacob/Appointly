@@ -65,10 +65,7 @@ export function WaitlistPanels() {
       <p role="status" className="text-success font-semibold empty:hidden">
         {status}
       </p>
-      <ApiErrorNotice
-        error={list.error ?? update.error}
-        onRetry={list.error ? () => void list.refetch() : undefined}
-      />
+      <ApiErrorNotice error={list.error ?? update.error} retry={Boolean(list.error)} />
       {list.isPending ? (
         <p className="text-ink-3">{en.common.loading}</p>
       ) : items.length === 0 ? (
@@ -99,13 +96,13 @@ export function WaitlistPanels() {
                 </p>
                 <p className="flex flex-wrap gap-x-3 text-sm">
                   {e.customer.email ? (
-                    <a className="text-gold underline" href={`mailto:${e.customer.email}`}>
+                    <a className="text-gold-text underline" href={`mailto:${e.customer.email}`}>
                       {e.customer.email}
                     </a>
                   ) : null}
                   {e.customer.phone ? (
                     <a
-                      className="text-gold underline"
+                      className="text-gold-text underline"
                       href={`tel:${e.customer.phone.replace(/[^\d+]/g, '')}`}
                     >
                       {e.customer.phone}

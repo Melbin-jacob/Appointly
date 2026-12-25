@@ -75,11 +75,7 @@ export default function TeamStep() {
       <p className="text-ink-2">{en.setup.team.intro}</p>
       <ApiErrorNotice
         error={staff.error ?? invites.error ?? addListed.error ?? invite.error}
-        onRetry={
-          staff.error || invites.error
-            ? () => void qc.invalidateQueries({ queryKey: ['business', businessId] })
-            : undefined
-        }
+        retry={Boolean(staff.error ?? invites.error)}
       />
 
       <div className="grid gap-4 md:grid-cols-2">

@@ -45,7 +45,7 @@ export default async function ShareStep() {
         <QrCode value={url} label={format(en.setup.share.qrLabel, { url })} className="size-44 shrink-0" />
         <div className="flex min-w-0 flex-col gap-3">
           <p className="text-ink-2">{en.setup.share.qrHint}</p>
-          <a href="/admin/setup/qr" download className="text-gold font-semibold underline">
+          <a href="/admin/setup/qr" download className="text-gold-text font-semibold underline">
             {en.setup.share.downloadQr}
           </a>
         </div>

@@ -32,7 +32,7 @@ export function RequestsTab() {
           </h2>
           <p className="text-ink-2">{en.portal.requests.intro}</p>
         </div>
-        <ApiErrorNotice error={pending.error} onRetry={() => void pending.refetch()} />
+        <ApiErrorNotice error={pending.error} retry />
         {pending.isPending ? (
           <p className="text-ink-3">{en.common.loading}</p>
         ) : (pending.data ?? []).length === 0 ? (
@@ -61,7 +61,7 @@ export function RequestsTab() {
           </h2>
           <p className="text-ink-2">{en.portal.updates.intro}</p>
         </div>
-        <ApiErrorNotice error={updates.error} onRetry={() => void updates.refetch()} />
+        <ApiErrorNotice error={updates.error} retry />
         {updates.isPending ? (
           <p className="text-ink-3">{en.common.loading}</p>
         ) : (updates.data ?? []).length === 0 ? (

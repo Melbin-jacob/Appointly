@@ -25,13 +25,7 @@ export function ServicesTab() {
         </h2>
         <p className="text-ink-2">{en.portal.services.intro}</p>
       </div>
-      <ApiErrorNotice
-        error={me.error ?? services.error}
-        onRetry={() => {
-          void me.refetch();
-          void services.refetch();
-        }}
-      />
+      <ApiErrorNotice error={me.error ?? services.error} retry />
       {me.data && services.data ? (
         <ServicesForm me={me.data} services={services.data.filter((s) => s.isActive)} />
       ) : (

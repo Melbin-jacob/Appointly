@@ -120,7 +120,7 @@ export function AppointmentsPanels() {
         <div id="appts-panel" role="tabpanel" aria-labelledby={`appts-tab-${tab}`} tabIndex={0}>
           {q.error && !q.data ? (
             <div className="p-4">
-              <ApiErrorNotice error={q.error} onRetry={() => void q.refetch()} />
+              <ApiErrorNotice error={q.error} retry />
             </div>
           ) : q.isPending ? (
             <p className="text-ink-3 p-4">{en.common.loading}</p>
@@ -166,7 +166,7 @@ export function AppointmentsPanels() {
               ) : null}
               {q.error ? (
                 <div className="px-4 pb-4">
-                  <ApiErrorNotice error={q.error} onRetry={() => void q.refetch()} />
+                  <ApiErrorNotice error={q.error} retry />
                 </div>
               ) : null}
             </>

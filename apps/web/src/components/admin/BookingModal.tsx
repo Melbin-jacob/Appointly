@@ -87,13 +87,7 @@ export function BookingModal({
       </div>
       {services.error || staff.error ? (
         <div className="p-4">
-          <ApiErrorNotice
-            error={services.error ?? staff.error}
-            onRetry={() => {
-              void services.refetch();
-              void staff.refetch();
-            }}
-          />
+          <ApiErrorNotice error={services.error ?? staff.error} retry />
         </div>
       ) : !services.data || !staff.data ? (
         <p className="text-ink-3 p-4">{en.common.loading}</p>
@@ -338,7 +332,7 @@ function BookingFields({
             {en.bookingForm.time}
           </legend>
           {!ready ? null : times.error ? (
-            <ApiErrorNotice error={times.error} onRetry={() => void times.refetch()} />
+            <ApiErrorNotice error={times.error} retry />
           ) : !times.data ? (
             <p className="text-ink-3 text-sm">{en.bookingForm.loadingTimes}</p>
           ) : times.data.status === 'closed' ? (
