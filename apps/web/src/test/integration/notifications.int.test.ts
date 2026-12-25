@@ -289,6 +289,14 @@ describe('booking lifecycle notifications', () => {
   it('an expired hold emails the customer (D-02)', async () => {
     const email = `n5-${String(Date.now())}@example.com`;
     const b = await book(devon.staffId, email, { n: 6 });
+    // Booking fires its "requested" notification detached. Its `notifications` insert briefly holds a
+    // key-share lock on the booking row (FK), and the job's FOR UPDATE SKIP LOCKED skips locked rows (in
+    // production the next run picks it up). Let that notification land first, or the job may skip this hold.
+    await waitFor(
+      async () =>
+        (await admin.from('notifications').select('id').eq('appointment_id', b.appointmentId)).data ?? [],
+      (rows) => rows.length > 0,
+    );
     await admin
       .from('appointments')
       .update({ hold_expires_at: new Date(Date.now() - 60_000).toISOString() })

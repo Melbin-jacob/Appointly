@@ -3,6 +3,10 @@
 All notable changes to this project are documented here (Keep a Changelog style, newest first).
 
 ## [Unreleased]
+### Fixed
+- Flaky integration test "an expired hold emails the customer": it now waits for the booking's background
+  notification, whose FK lock made the expiry job's `SKIP LOCKED` pass over the hold.
+
 ### Added
 - Web staff portal (`/staff`): Requests with reliability badge, availability warnings, ✓ Accept / ✕ Decline and
   "Booking updates"; my appointments; weekly hours and time off; services I offer; profile with photo; show-up
