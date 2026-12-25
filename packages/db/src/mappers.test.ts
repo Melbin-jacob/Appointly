@@ -308,3 +308,30 @@ describe('phase 2 mappers', () => {
     expect(() => toAnalyticsSummary({ nope: true })).toThrow();
   });
 });
+
+describe('toWaitlistEntry', () => {
+  it('maps the embedded customer, service and staff and parses as the API schema', async () => {
+    const { toWaitlistEntry } = await import('./mappers');
+    const { waitlistEntrySchema } = await import('@appointly/shared');
+    const entry = toWaitlistEntry({
+      id: '0e4c5d6a-1111-4000-8000-000000000001',
+      status: 'waiting',
+      date_from: '2027-03-11',
+      date_to: null,
+      preferred_time: 'Mornings',
+      created_at: '2027-03-01T15:00:00+00:00',
+      service_id: '0e4c5d6a-1111-4000-8000-000000000002',
+      staff_id: null,
+      customers: {
+        id: '0e4c5d6a-1111-4000-8000-000000000003',
+        name: 'Ana',
+        email: 'ana@example.com',
+        phone: null,
+      },
+      services: { name: 'Haircut' },
+      staff: null,
+    });
+    expect(entry).toMatchObject({ serviceName: 'Haircut', staffName: null, customer: { name: 'Ana' } });
+    expect(waitlistEntrySchema.safeParse(entry).success).toBe(true);
+  });
+});

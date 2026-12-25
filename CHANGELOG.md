@@ -8,6 +8,12 @@ All notable changes to this project are documented here (Keep a Changelog style,
   notification, whose FK lock made the expiry job's `SKIP LOCKED` pass over the hold.
 
 ### Added
+- Booking extras (D-16): a fully booked day on `/book/[slug]` offers **Join the waitlist** (email code as for
+  booking; a code checked earlier in the visit is reused). Owners get **Waitlist** in the admin menu
+  (`GET /waitlist`, `PATCH /waitlist/:id`): who, service, dates, preferred time, email/phone links, and Contacted /
+  Booked / Remove (two taps). A visit marked completed sends one "How was your visit?" email (email consent only),
+  and the manage page shows a 1–5 star rating (radio group) + comment. Migration `waitlist_rejoin`: joining again
+  for the same day updates the entry's end date and preferred time. pgTAP `160-waitlist`.
 - Embeddable booking widget (`packages/widget` → `/widget.js`, ~5 kB): a "Book now" button that opens the booking
   page in a dialog, or `data-mode="inline"` to show it in the page, sized to its content (D-15: loader + iframe).
   Snippet with Copy on the setup "Share" step; demo at `/widget-demo.html`. Only `/book/*` may be framed

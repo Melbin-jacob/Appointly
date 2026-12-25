@@ -26,8 +26,11 @@ import { formatWhen, renderEmail } from './templates';
  * | escalated             | —                   | owner                                               |
  * | showup_prompt         | —                   | assigned staff (owner if no account)                |
  * | reminder              | email + SMS*        | —                                                   |
+ * | review_request        | email**             | —                                                   |
  *
  * *SMS only when the business has the add-on, the customer consented and the number is E.164.
+ * **Once per visit, when it is completed, only if the customer gave email consent (online booking) and has
+ * not reviewed it yet; it links to the manage page, which carries the star rating.
  * Delivery is best effort: errors are logged with the event kind, never thrown into the caller's request.
  */
 
@@ -40,15 +43,30 @@ export type AppointmentEvent =
   | 'expired'
   | 'escalated'
   | 'showup_prompt'
-  | 'reminder';
+  | 'reminder'
+  | 'review_request';
 
 const SELECT =
-  'id, business_id, starts_at, status, decision_note, cancel_reason, businesses(name, slug, timezone, address, owner_id, sms_enabled), staff(display_name, user_id), customers(name, email, phone, sms_consent_at), services(name)';
+  'id, business_id, starts_at, status, decision_note, cancel_reason, businesses(name, slug, timezone, address, owner_id, sms_enabled), staff(display_name, user_id), customers(name, email, phone, email_consent_at, sms_consent_at), services(name)';
 
 async function loadContext(db: Db, appointmentId: string) {
   const { data, error } = await db.from('appointments').select(SELECT).eq('id', appointmentId).single();
   if (error) throw error;
   return data;
+}
+
+/** A review request goes only for a completed visit, to a consenting customer, before any review of it. */
+async function wantsReviewRequest(
+  db: Db,
+  a: { id: string; status: string; customers: { email: string | null; email_consent_at: string | null } },
+): Promise<boolean> {
+  if (a.status !== 'completed' || !a.customers.email || a.customers.email_consent_at === null) return false;
+  const { count, error } = await db
+    .from('reviews')
+    .select('id', { count: 'exact', head: true })
+    .eq('appointment_id', a.id);
+  if (error) throw error;
+  return count === 0;
 }
 
 /** Claim the event; false when it was already dispatched (retry, rerun, repeated no-op decision). */
@@ -71,6 +89,8 @@ export async function notifyAppointment(
 ): Promise<void> {
   const a = await loadContext(db, appointmentId);
   const b = a.businesses;
+  // Checked before claiming, so a corrected answer (no-show → showed) can still send it once.
+  if (event === 'review_request' && !(await wantsReviewRequest(db, a))) return;
   // A reminder belongs to one start time: a rescheduled booking gets its own.
   const key = event === 'reminder' ? `reminder:${a.id}:${a.starts_at}` : `${event}:${a.id}`;
   if (!(await claim(db, key, a.business_id))) return;
@@ -166,6 +186,9 @@ export async function notifyAppointment(
     case 'reminder':
       email(c.reminderSubject, c.reminderBody);
       sms(en.notify.sms.reminder);
+      break;
+    case 'review_request':
+      email(c.reviewSubject, c.reviewBody);
       break;
   }
   await Promise.allSettled(tasks);

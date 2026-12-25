@@ -14,6 +14,7 @@ export const ADMIN_NAV: { href: Route; label: string; exact?: boolean }[] = [
   { href: '/admin/calendar', label: en.shell.nav.calendar },
   { href: '/admin/appointments', label: en.shell.nav.appointments },
   { href: '/admin/clients', label: en.shell.nav.clients },
+  { href: '/admin/waitlist', label: en.shell.nav.waitlist },
   { href: '/admin/staff', label: en.shell.nav.staff },
   { href: '/admin/services', label: en.shell.nav.services },
   { href: '/admin/settings', label: en.shell.nav.settings },

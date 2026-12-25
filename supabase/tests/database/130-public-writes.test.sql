@@ -1,6 +1,6 @@
 -- Public booking writes: secret key only; verification codes, bookings, manage link, waitlist, reviews.
 begin;
-select plan(31);
+select plan(33);
 
 insert into auth.users (id, email, email_confirmed_at) values
   ('ac130000-0000-4000-8000-000000000001', 'owner@pw.dev', now());
@@ -125,6 +125,11 @@ create temporary table t_w as select public.public_join_waitlist('write-shop', '
   '{"name":"Ana","email":"ana@pw.dev"}', current_date + 3) as id;
 select is(public.public_join_waitlist('write-shop', 'ac130000-3333-4000-8000-000000000001',
   '{"name":"Ana","email":"ana@pw.dev"}', current_date + 3), (select id from t_w), 'joining twice returns the same entry');
+select is(public.public_join_waitlist('write-shop', 'ac130000-3333-4000-8000-000000000001',
+  '{"name":"Ana","email":"ana@pw.dev"}', current_date + 3, current_date + 5, null, ' Evenings '), (select id from t_w),
+  'joining again with new details keeps one entry');
+select results_eq($$ select date_to, preferred_time from public.waitlist where id = (select id from t_w) $$,
+  $$ values (current_date + 5, 'Evenings'::text) $$, '… and keeps the latest end date and preferred time');
 select throws_ok($$ select public.public_join_waitlist('write-shop', 'ac130000-3333-4000-8000-000000000001',
   '{"name":"Ana","email":"ana@pw.dev"}', current_date - 3) $$, 'P0001', 'VALIDATION', 'past dates are refused');
 

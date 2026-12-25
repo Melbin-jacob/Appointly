@@ -2,8 +2,6 @@
 
 import {
   ApiError,
-  type BookingCodeForm,
-  bookingCodeFormSchema,
   type BookingDetailsFormOutput,
   bookingDetailsFormSchema,
   type BookingDetailsFormValues,
@@ -19,7 +17,6 @@ import { useForm } from 'react-hook-form';
 
 import { ApiErrorNotice } from '@/components/admin/ApiErrorNotice';
 import { StaffAvatar } from '@/components/admin/StaffAvatar';
-import { Turnstile } from '@/components/book/Turnstile';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { TextField } from '@/components/ui/text-field';
@@ -28,14 +25,13 @@ import { api } from '@/lib/api-client';
 import { dayLabel, nextDays, priceLabel, serviceGroups, staffFor, whenLabel } from '@/lib/book/helpers';
 import { isSlotError } from '@/lib/booking-form';
 
-type Step = 'service' | 'staff' | 'time' | 'details' | 'code' | 'done';
+import { card, CodeStep, useCaptcha } from './VerifyCode';
+import { WaitlistForm } from './WaitlistForm';
+
+type Step = 'service' | 'staff' | 'time' | 'details' | 'code' | 'done' | 'waitlist';
 type Slot = { start: string; staffId: string };
 const ANY = 'any';
 
-/** Without a Turnstile site key (local dev, tests) the server skips the check; any token will do. */
-const NO_CAPTCHA_TOKEN = 'no-captcha';
-
-const card = 'rounded-card border-border bg-card shadow-card flex flex-col gap-4 border p-4 sm:p-6';
 const choice =
   'rounded-control border-border hover:border-gold focus-visible:ring-gold-ring aria-pressed:border-gold aria-pressed:bg-gold-lt flex min-h-11 w-full items-center gap-3 border px-3 py-2 text-start focus-visible:ring-2 focus-visible:outline-none';
 
@@ -191,7 +187,7 @@ export function BookingFlow({
   }
 
   const order: Step[] = ['service', 'staff', 'time', 'details'];
-  const at = order.indexOf(step === 'code' ? 'details' : step);
+  const at = order.indexOf(step === 'code' ? 'details' : step === 'waitlist' ? 'time' : step);
   const summary: { key: Step; label: string; value: ReactNode }[] = [];
   if (service && at > 0) {
     const price = priceLabel(service.price, service.currency);
@@ -341,6 +337,28 @@ export function BookingFlow({
           showStaff={staffChoice === ANY}
           staffName={staffName}
           onPick={chooseSlot}
+          businessName={b.name}
+          onWaitlist={() => {
+            setNotice('');
+            setStep('waitlist');
+          }}
+        />
+      ) : null}
+
+      {step === 'waitlist' && serviceId && staffChoice ? (
+        <WaitlistForm
+          pub={pub}
+          serviceId={serviceId}
+          staffId={staffChoice === ANY ? undefined : staffChoice}
+          date={date}
+          today={today}
+          verified={verified}
+          onVerified={setVerified}
+          turnstileSiteKey={turnstileSiteKey}
+          headingRef={heading}
+          onBack={() => {
+            setStep('time');
+          }}
         />
       ) : null}
 
@@ -369,8 +387,8 @@ export function BookingFlow({
           email={details.email}
           slug={b.slug}
           headingRef={heading}
-          booking={book.isPending}
-          bookingError={book.error}
+          busy={book.isPending}
+          submitError={book.error instanceof ApiError && !isSlotError(book.error.code) ? book.error : null}
           turnstileSiteKey={turnstileSiteKey}
           onToken={(token) => {
             setVerified({ email: details.email.trim().toLowerCase(), token });
@@ -397,6 +415,8 @@ function TimeStep({
   showStaff,
   staffName,
   onPick,
+  businessName,
+  onWaitlist,
 }: {
   slug: string;
   serviceId: string;
@@ -410,6 +430,9 @@ function TimeStep({
   showStaff: boolean;
   staffName: (id: string) => string;
   onPick: (s: Slot) => void;
+  businessName: string;
+  /** A fully booked day (open, but no free times) offers the waitlist. */
+  onWaitlist: () => void;
 }) {
   const q = { serviceId, date, ...(staffId ? { staffId } : {}) };
   const times = useQuery({
@@ -477,7 +500,13 @@ function TimeStep({
         ) : times.data.status === 'staff_off' ? (
           <p className="text-ink-2">{format(en.bookingForm.staffOff, { name: staffName(staffId ?? '') })}</p>
         ) : times.data.slots.length === 0 ? (
-          <p className="text-ink-2">{en.book.noTimes}</p>
+          <div className="flex flex-col items-start gap-3">
+            <p className="text-ink-2">{en.book.noTimes}</p>
+            <p>{format(en.book.waitlist.offer, { business: businessName })}</p>
+            <Button type="button" variant="ghost" onClick={onWaitlist}>
+              {en.book.waitlist.join}
+            </Button>
+          </div>
         ) : (
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">
             {times.data.slots.map((s) => (
@@ -502,25 +531,6 @@ function TimeStep({
       </div>
     </section>
   );
-}
-
-/** Turnstile when configured; otherwise a placeholder token (the server skips the check outside production). */
-function useCaptcha(siteKey: string | null) {
-  const [token, setToken] = useState<string | null>(null);
-  const [resetKey, setResetKey] = useState(0);
-  return {
-    token: siteKey ? token : NO_CAPTCHA_TOKEN,
-    widget: siteKey ? (
-      <div className="flex flex-col gap-1">
-        <span className="text-ink-3 text-sm">{en.book.captcha}</span>
-        <Turnstile siteKey={siteKey} onToken={setToken} resetKey={resetKey} />
-      </div>
-    ) : null,
-    /** A token is single use: ask for a new one after sending it. */
-    used: () => {
-      if (siteKey) setResetKey((k) => k + 1);
-    },
-  };
 }
 
 function DetailsStep({
@@ -625,93 +635,6 @@ function DetailsStep({
               : en.book.sendCode}
         </Button>
       </div>
-    </form>
-  );
-}
-
-function CodeStep({
-  email,
-  slug,
-  headingRef,
-  booking,
-  bookingError,
-  turnstileSiteKey,
-  onToken,
-}: {
-  email: string;
-  slug: string;
-  headingRef: React.RefObject<HTMLHeadingElement | null>;
-  booking: boolean;
-  bookingError: unknown;
-  turnstileSiteKey: string | null;
-  onToken: (verificationToken: string) => void;
-}) {
-  const form = useForm<BookingCodeForm>({
-    resolver: zodResolver(bookingCodeFormSchema),
-    defaultValues: { code: '' },
-  });
-  const check = useMutation({
-    mutationFn: (code: string) => api.call('public.verifyCheck', { body: { email, code } }),
-    onSuccess: (r) => {
-      onToken(r.verificationToken);
-    },
-  });
-  const captcha = useCaptcha(turnstileSiteKey);
-  const resend = useMutation({
-    mutationFn: (token: string) =>
-      api.call('public.verifyStart', { body: { businessSlug: slug, email, turnstileToken: token } }),
-    onSettled: captcha.used,
-  });
-  // A booking failure the visitor can fix here (e.g. rate limit) shows below; slot / verification
-  // problems move the flow back a step instead.
-  const failure =
-    check.error ??
-    resend.error ??
-    (bookingError instanceof ApiError && !isSlotError(bookingError.code) ? bookingError : null);
-
-  return (
-    <form
-      noValidate
-      className={card}
-      aria-labelledby="book-code"
-      onSubmit={(e) => {
-        void form.handleSubmit((v) => {
-          check.mutate(v.code);
-        })(e);
-      }}
-    >
-      <h2 id="book-code" ref={headingRef} tabIndex={-1} className="text-2xl outline-none">
-        {en.book.codeTitle}
-      </h2>
-      <p className="[overflow-wrap:anywhere]">{format(en.book.codeSent, { email })}</p>
-      <TextField
-        label={en.book.code}
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        maxLength={6}
-        error={form.formState.errors.code?.message}
-        {...form.register('code')}
-      />
-      <ApiErrorNotice error={failure} />
-      <p role="status" className="text-success font-semibold empty:hidden">
-        {resend.isSuccess ? en.book.resent : ''}
-      </p>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={check.isPending || booking}>
-          {check.isPending || booking ? en.common.loading : en.book.submit}
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          disabled={resend.isPending || !captcha.token}
-          onClick={() => {
-            if (captcha.token) resend.mutate(captcha.token);
-          }}
-        >
-          {en.book.resend}
-        </Button>
-      </div>
-      {captcha.widget}
     </form>
   );
 }

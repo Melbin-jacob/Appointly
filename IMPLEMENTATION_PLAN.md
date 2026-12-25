@@ -93,8 +93,11 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [x] `/join/[token]` flow (lookup → signup/login → profile + hours → accept)
 - [x] Public booking `/book/[slug]` (service → staff → date → free times → details → confirm page), manage/cancel by
       token
-- [ ] Booking page extras on the existing APIs: waitlist form when a day has no free times (`public.joinWaitlist`),
-      review form on the manage page once a booking is completed (`public.submitReview`)
+- [x] Booking page extras on the existing APIs: waitlist form when a day has no free times (`public.joinWaitlist`),
+      review form on the manage page once a booking is completed (`public.submitReview`) — plus the owner
+      Waitlist page (`waitlist.list` / `waitlist.update`) and one review-request email per completed visit (D-16)
+- [ ] Waitlist offers: email waiting customers when a matching time frees up (cancel / decline / expiry), with a
+      claim link; needs a product decision on who gets the offer first (D-16 follow-up)
 - [x] Embeddable widget build (`dist/widget.iife.js`) + demo page (loader + iframe, D-15; served at `/widget.js`)
 - [ ] Marketing landing, pricing page, legal pages (Terms, Privacy, Cancellation) 🔒 (lawyer review)
 - [ ] Realtime wiring (decisions/outcomes appear live) via query invalidation
@@ -114,7 +117,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
       notes, tags, block), Staff (list, add/edit with `staffFormSchema` + photo via `POST /staff/:id/photo-upload`,
       invite, resend/revoke, two-tap remove), Services (`serviceFormSchema` + `toServiceInput`, restore),
       Settings (`businessProfileFormSchema`, `HoursForm` equivalent, `specialDayFormSchema`, `policyFormSchema`,
-      logo upload, SMS status), Preview staff portal (`buildPreviewData`), Billing status, Notifications
+      logo upload, SMS status), Preview staff portal (`buildPreviewData`), Waitlist (`waitlist.list` /
+      `waitlist.update`: contacted, booked, remove), Billing status, Notifications
 - [ ] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile +
       photo picker/resize
 - [ ] Join flow via deep link `<scheme>://join/<token>` / universal link

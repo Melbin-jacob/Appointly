@@ -13,6 +13,8 @@ import { TwoTapButton } from '@/components/ui/TwoTapButton';
 import { api } from '@/lib/api-client';
 import { whenLabel } from '@/lib/book/helpers';
 
+import { ReviewForm } from './ReviewForm';
+
 const card = 'rounded-card border-border bg-card shadow-card flex flex-col gap-4 border p-4 sm:p-6';
 
 function subscribe(onChange: () => void) {
@@ -50,6 +52,7 @@ export function ManageBooking({
   const validId = uuidSchema.safeParse(id).success;
   const qc = useQueryClient();
   const [reason, setReason] = useState('');
+  const [reviewed, setReviewed] = useState(false);
 
   const view = useQuery({
     queryKey: queryKeys.publicBooking(id),
@@ -149,6 +152,19 @@ export function ManageBooking({
             />
           </div>
         </div>
+      ) : null}
+
+      {b.canReview || reviewed ? (
+        <ReviewForm
+          appointmentId={id}
+          token={token ?? ''}
+          businessName={b.businessName}
+          onDone={() => {
+            // Keep the thanks on screen; the refreshed booking no longer offers the form.
+            setReviewed(true);
+            void qc.invalidateQueries({ queryKey: queryKeys.publicBooking(id) });
+          }}
+        />
       ) : null}
 
       <Link href={bookHref(b.businessSlug)} className="text-gold font-semibold underline">

@@ -5,6 +5,11 @@ export const queryKeys = {
   inviteLookup: (token: string) => ['invite', token] as const,
   /** Public booking page (anonymous; keyed by slug, outside any business membership). */
   publicBusiness: (slug: string) => ['public', slug] as const,
+  /** Owner waitlist (`view` = open | closed). */
+  waitlist: (businessId: string, view?: string) =>
+    view
+      ? (['business', businessId, 'waitlist', view] as const)
+      : (['business', businessId, 'waitlist'] as const),
   publicAvailability: (slug: string, q: Record<string, unknown>) =>
     ['public', slug, 'availability', q] as const,
   /** Manage page: one booking, read with its manage token. */

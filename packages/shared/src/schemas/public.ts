@@ -226,3 +226,48 @@ export function toPublicBooking(
     consent: { email: true, sms: phone ? v.smsConsent : false },
   };
 }
+
+/** "Join the waitlist" (a fully booked day): string inputs; `toPublicWaitlist` builds the request. */
+export const waitlistFormSchema = z
+  .object({
+    name: personNameSchema,
+    email: emailSchema,
+    phone: z.union([z.literal(''), phoneSchema]),
+    dateFrom: calendarDateSchema,
+    dateTo: z.union([z.literal(''), calendarDateSchema]),
+    preferredTime: z.string().trim().max(40),
+  })
+  .refine((v) => v.dateTo === '' || v.dateTo >= v.dateFrom, { error: 'Check the dates', path: ['dateTo'] });
+export type WaitlistFormValues = z.input<typeof waitlistFormSchema>;
+export type WaitlistFormOutput = z.output<typeof waitlistFormSchema>;
+
+export function toPublicWaitlist(
+  pick: { businessSlug: string; serviceId: string; staffId?: string; verificationToken: string },
+  v: WaitlistFormOutput,
+): PublicWaitlistInput {
+  return {
+    businessSlug: pick.businessSlug,
+    serviceId: pick.serviceId,
+    ...(pick.staffId ? { staffId: pick.staffId } : {}),
+    dateFrom: v.dateFrom,
+    ...(v.dateTo === '' ? {} : { dateTo: v.dateTo }),
+    preferredTime: v.preferredTime === '' ? null : v.preferredTime,
+    customer: { name: v.name, email: v.email, ...(v.phone === '' ? {} : { phone: v.phone }) },
+    verificationToken: pick.verificationToken,
+  };
+}
+
+/** Star rating on the manage page (radio values are strings); `toPublicReview` builds the request. */
+export const reviewFormSchema = z.object({
+  rating: z.enum(['1', '2', '3', '4', '5'], { error: 'Choose 1 to 5 stars' }),
+  comment: z.string().trim().max(2000),
+});
+export type ReviewFormValues = z.input<typeof reviewFormSchema>;
+export type ReviewFormOutput = z.output<typeof reviewFormSchema>;
+
+export function toPublicReview(
+  link: { appointmentId: string; token: string },
+  v: ReviewFormOutput,
+): PublicReviewInput {
+  return { ...link, rating: Number(v.rating), comment: v.comment === '' ? null : v.comment };
+}

@@ -28,6 +28,8 @@ import {
   type UpdateBusinessInput,
   type UpdateMyStaffInput,
   type UpdateStaffInput,
+  type WaitlistEntry,
+  waitlistStatusSchema,
 } from '@appointly/shared';
 import { z } from 'zod';
 
@@ -691,5 +693,37 @@ export function toNotification(row: Row<'notifications'>): Notification {
     appointmentId: row.appointment_id,
     isRead: row.is_read,
     createdAt: row.created_at,
+  };
+}
+
+// ── Waitlist ───────────────────────────────────────────────────────────────────────────────────────
+/** A waitlist row with its customer, service and staff embedded (owner list). */
+export type WaitlistRow = Pick<
+  Row<'waitlist'>,
+  'id' | 'status' | 'date_from' | 'date_to' | 'preferred_time' | 'created_at' | 'service_id' | 'staff_id'
+> & {
+  customers: Pick<Row<'customers'>, 'id' | 'name' | 'email' | 'phone'> | null;
+  services: Pick<Row<'services'>, 'name'> | null;
+  staff: Pick<Row<'staff'>, 'display_name'> | null;
+};
+
+export function toWaitlistEntry(row: WaitlistRow): WaitlistEntry {
+  return {
+    id: row.id,
+    status: waitlistStatusSchema.parse(row.status),
+    dateFrom: row.date_from,
+    dateTo: row.date_to,
+    preferredTime: row.preferred_time,
+    createdAt: row.created_at,
+    customer: {
+      id: row.customers?.id ?? '',
+      name: row.customers?.name ?? '',
+      email: row.customers?.email ?? null,
+      phone: row.customers?.phone ?? null,
+    },
+    serviceId: row.service_id,
+    serviceName: row.services?.name ?? null,
+    staffId: row.staff_id,
+    staffName: row.staff?.display_name ?? null,
   };
 }

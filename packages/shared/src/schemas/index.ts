@@ -5,3 +5,4 @@ export * from './common';
 export * from './ops';
 export * from './public';
 export * from './staff';
+export * from './waitlist';

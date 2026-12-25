@@ -62,7 +62,9 @@ Hold:     Cron pending-holds (server/jobs/pending-holds.ts, secret key): escalat
           hold_expires_at (slot freed) → email customer. Batched, skip-locked, idempotent
 Notify:   server/notify (secret key) after the response (`after()`), once per event (`notification_events`):
           customer email (+ SMS if business add-on + consent + E.164), staff/owner `notifications` row + Expo
-          push. Push tickets stored → cron checks receipts, prunes DeviceNotRegistered tokens
+          push. Push tickets stored → cron checks receipts, prunes DeviceNotRegistered tokens.
+          Review request (D-16): a show-up answer that leaves the visit completed → one email linking the
+          manage page (star rating), only with email consent (online booking) and no review yet
 Show-up:  Client prompt at start+5m (app open) · Cron showup-prompts pushes when app closed (showup_prompted_at)
           → POST /appointments/:id/show-up → status completed|no_show → client_reliability updated (trigger)
 Invite:   Owner POST /invites → Resend email → /join/[token] → Supabase signup/login
@@ -134,7 +136,7 @@ per business per hour (`RATE_LIMITED`).
 | POST `/public/bookings` | P + Idempotency-Key | `{ businessSlug, serviceId, staffId, start:ISO, customer:{name,phone,email}, note?, consent:{email:true, sms?:bool}, verificationToken }` | `201 { appointmentId, status:'pending', manageToken }` · errors `SLOT_TAKEN`, `SHOP_CLOSED`, `STAFF_OFF`, `OUTSIDE_HOURS`, `CLIENT_BLOCKED`, `SUBSCRIPTION_INACTIVE`, `VERIFICATION_REQUIRED`, `IDEMPOTENCY_CONFLICT` (same key, different request). Existing customer (same email) is reused; consent timestamps set |
 | POST `/public/bookings/:id/view` | P(token) | `{ token }` | `{ id, status, start, end, businessName, businessSlug, timezone, serviceName, staffName, canCancel, canReview }` · `404` wrong token |
 | POST `/public/bookings/:id/cancel` | P(token) | `{ token, reason? }` | `{ status:'cancelled', lateCancel:boolean }` (late if accepted and inside `hoursNotice`; repeat = no-op) · `409` started/settled |
-| POST `/public/waitlist` | P | `{ businessSlug, serviceId, staffId?, dateFrom, dateTo?, preferredTime?, customer, verificationToken }` | `201 { id }` (same request again → same id; ≤5 waiting per client) |
+| POST `/public/waitlist` | P | `{ businessSlug, serviceId, staffId?, dateFrom, dateTo?, preferredTime?, customer, verificationToken }` | `201 { id }` (same service, team member and first day again → same entry, with the latest `dateTo` / `preferredTime`; ≤5 waiting per client) |
 | POST `/public/reviews` | P(token) | `{ appointmentId, token, rating:1-5, comment? }` | `201 { id }` · `409` not completed / already reviewed |
 
 ### 3.2 Auth & onboarding
@@ -208,6 +210,14 @@ Staff see only clients they have served (RLS); `isBlocked` / `blockedReason` are
 | PUT `/clients/:id/tags` | O | `{ tags:[] }` (≤20, trimmed, de-duplicated) | `{ tags }` (`set_client_tags` RPC) |
 | POST/DELETE `/clients/:id/block` | O | `{ reason? }` | `204` (re-blocking updates the reason) |
 | GET `/export/clients.csv`, `/export/appointments.csv` | O | — | CSV download (UTF-8 BOM, CRLF; formula-like cells prefixed with `'`). Clients: reliability, tags, blocked, consent timestamps. Appointments: staff, service and client per row. PIPEDA / Law 25 portability |
+
+**Waitlist** (owner only; RLS `waitlist_owner`). Customers join from a fully booked day on `/book/[slug]` (D-16);
+the owner gets in touch and marks the entry. No automatic offers yet.
+
+| Method & path | Auth | Request | Response |
+|---|---|---|---|
+| GET `/waitlist?view=open\|closed` | O | `open` = waiting + contacted (by first wanted day), `closed` = booked + removed (newest first); ≤200 | `{ items:[{id,status,dateFrom,dateTo,preferredTime,createdAt,customer:{id,name,email,phone},serviceId,serviceName,staffId,staffName}] }` |
+| PATCH `/waitlist/:id` | O | `{ status: waiting\|notified\|booked\|expired }` (contacted = `notified`, removed = `expired`) | `{ entry }` · `404` not this business's |
 
 ### 3.7 Calendar, analytics, notifications
 | Method & path | Auth | Response |

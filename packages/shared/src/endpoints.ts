@@ -75,6 +75,7 @@ import {
   updateMyStaffSchema,
   updateServiceSchema,
   updateStaffSchema,
+  updateWaitlistSchema,
   uploadRequestSchema,
   uploadResponseSchema,
   usernameSchema,
@@ -82,6 +83,9 @@ import {
   verifyCheckResponseSchema,
   verifyCheckSchema,
   verifyStartSchema,
+  waitlistEntryResponseSchema,
+  waitlistPageSchema,
+  waitlistQuerySchema,
 } from './schemas';
 
 /**
@@ -729,6 +733,23 @@ export const ENDPOINTS = defineEndpoints({
     roles: ['owner', 'staff'],
     body: updateMyStaffSchema,
     response: staffResponseSchema,
+  },
+  'waitlist.list': {
+    method: 'GET',
+    path: '/waitlist',
+    auth: 'member',
+    roles: ['owner'],
+    query: waitlistQuerySchema,
+    response: waitlistPageSchema,
+  },
+  'waitlist.update': {
+    method: 'PATCH',
+    path: '/waitlist/:id',
+    auth: 'member',
+    roles: ['owner'],
+    params: idParams,
+    body: updateWaitlistSchema,
+    response: waitlistEntryResponseSchema,
   },
 });
 

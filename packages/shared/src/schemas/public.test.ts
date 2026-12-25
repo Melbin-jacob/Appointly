@@ -4,7 +4,13 @@ import {
   bookingCodeFormSchema,
   bookingDetailsFormSchema,
   publicBookingSchema,
+  publicReviewSchema,
+  publicWaitlistSchema,
+  reviewFormSchema,
   toPublicBooking,
+  toPublicReview,
+  toPublicWaitlist,
+  waitlistFormSchema,
 } from './public';
 
 const pick = {
@@ -61,5 +67,57 @@ describe('booking details form', () => {
   it('accepts only a 6-digit code', () => {
     expect(bookingCodeFormSchema.safeParse({ code: '123456' }).success).toBe(true);
     expect(bookingCodeFormSchema.safeParse({ code: '12345' }).success).toBe(false);
+  });
+});
+
+describe('waitlist form', () => {
+  const base = {
+    name: 'Ana',
+    email: 'ana@example.com',
+    phone: '',
+    dateFrom: '2027-03-11',
+    dateTo: '',
+    preferredTime: '',
+  };
+  const wpick = { businessSlug: 'mikes-luxury', serviceId: pick.serviceId, verificationToken: 'v1.x.y' };
+
+  it('builds a valid request: blanks dropped, "anyone" sends no staff', () => {
+    const body = toPublicWaitlist(wpick, waitlistFormSchema.parse(base));
+    expect(body).not.toHaveProperty('staffId');
+    expect(body).not.toHaveProperty('dateTo');
+    expect(body.preferredTime).toBeNull();
+    expect(body.customer).toEqual({ name: 'Ana', email: 'ana@example.com' });
+    expect(publicWaitlistSchema.safeParse(body).success).toBe(true);
+  });
+
+  it('keeps a chosen team member, a range and a preferred time', () => {
+    const v = waitlistFormSchema.parse({
+      ...base,
+      dateTo: '2027-03-13',
+      preferredTime: ' Mornings ',
+      phone: '+1 416 555 0100',
+    });
+    const body = toPublicWaitlist({ ...wpick, staffId: pick.staffId }, v);
+    expect(body).toMatchObject({ staffId: pick.staffId, dateTo: '2027-03-13', preferredTime: 'Mornings' });
+    expect(publicWaitlistSchema.safeParse(body).success).toBe(true);
+  });
+
+  it('rejects an end date before the start', () => {
+    const r = waitlistFormSchema.safeParse({ ...base, dateTo: '2027-03-10' });
+    expect(r.error?.issues[0]?.path).toEqual(['dateTo']);
+  });
+});
+
+describe('review form', () => {
+  const link = { appointmentId: pick.serviceId, token: 'a'.repeat(43) };
+  it('turns the chosen star into a number and a blank comment into null', () => {
+    const body = toPublicReview(link, reviewFormSchema.parse({ rating: '4', comment: '  ' }));
+    expect(body).toEqual({ ...link, rating: 4, comment: null });
+    expect(publicReviewSchema.safeParse(body).success).toBe(true);
+  });
+  it('needs a rating', () => {
+    expect(reviewFormSchema.safeParse({ rating: undefined, comment: '' }).error?.issues[0]?.message).toBe(
+      'Choose 1 to 5 stars',
+    );
   });
 });
