@@ -33,7 +33,11 @@ export const viewport: Viewport = {
 /** Language and direction follow the request's locale (D-19): saved choice, else the browser's. */
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
-  const copy = await getServerCopy();
+  // The legal documents are rendered on the server; keep them out of every page's payload.
+  const {
+    legal: { pages: _pages, ...legal },
+    ...rest
+  } = await getServerCopy();
   return (
     <html
       lang={locale}
@@ -49,7 +53,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <Script src="/theme-init.js" strategy="beforeInteractive" />
       </head>
       <body className="bg-paper text-ink min-h-dvh antialiased">
-        <Providers copy={copy}>{children}</Providers>
+        <Providers copy={{ ...rest, legal }}>{children}</Providers>
       </body>
     </html>
   );

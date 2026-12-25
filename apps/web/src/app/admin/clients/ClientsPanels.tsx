@@ -113,7 +113,7 @@ export function ClientsPanels() {
                     >
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-2 font-semibold [overflow-wrap:anywhere]">
-                          {c.name}
+                          <bdi>{c.name}</bdi>
                           <ReliabilityBadge reliability={c.reliability} />
                           {c.isBlocked ? (
                             <span className="bg-ink text-paper rounded-control px-1.5 text-xs font-semibold">

@@ -1,7 +1,7 @@
 'use client';
 
 import { ApiError, manageTokenSchema, queryKeys, uuidSchema } from '@appointly/shared';
-import { type Copy, format } from '@appointly/shared/copy';
+import { format, type Messages } from '@appointly/shared/copy';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState, useSyncExternalStore } from 'react';
@@ -33,7 +33,7 @@ function useHashToken(): string | null {
   );
 }
 
-function statusLabel(status: string, t: Copy): string {
+function statusLabel(status: string, t: Messages): string {
   const labels: Record<string, string> = t.book.manage.status;
   return labels[status] ?? status;
 }

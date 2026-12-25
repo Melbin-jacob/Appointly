@@ -1,7 +1,7 @@
 'use client';
 
 import { type CreateServiceInput, createServiceSchema, queryKeys, type Service } from '@appointly/shared';
-import { type Copy, format } from '@appointly/shared/copy';
+import { format, type Messages } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -21,7 +21,7 @@ import { StepFooter } from '../StepFooter';
 
 const DURATIONS = [15, 30, 45, 60, 75, 90, 120, 150, 180, 240];
 
-function summary(s: Service, t: Copy): string {
+function summary(s: Service, t: Messages): string {
   if (s.price === null) return format(t.setup.services.summary, { duration: s.durationMins });
   const price = numberFmt(t.locale, { style: 'currency', currency: s.currency }).format(s.price);
   return format(t.setup.services.summaryPrice, { duration: s.durationMins, price });

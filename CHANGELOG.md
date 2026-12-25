@@ -16,6 +16,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
   punctuation in place.
 - Pages no longer download every translation: the server hands each page its own language's copy (about 100 KB
   gzipped less JavaScript per page than with English and French).
+- Arabic owner screens: English service, category and client names keep their punctuation in place. Pages no
+  longer carry the full legal documents in their HTML (about 5 KB gzipped less per page load).
 - Languages, stage 1 (D-19): the web app, booking pages, marketing site and every message we send now work in
   English and French (draft, pending native review). The language follows the browser until someone picks one in
   the new language menu; the choice is kept in this browser and on the account. Customers get their codes,

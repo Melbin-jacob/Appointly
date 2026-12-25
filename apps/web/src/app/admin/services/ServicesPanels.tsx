@@ -151,8 +151,13 @@ function ServiceRow({
         </span>
         <div className="min-w-0 [overflow-wrap:anywhere]">
           <p className="font-semibold">
-            {service.name}
-            {service.category ? <span className="text-ink-3 font-normal"> · {service.category}</span> : null}
+            <bdi>{service.name}</bdi>
+            {service.category ? (
+              <span className="text-ink-3 font-normal">
+                {' · '}
+                <bdi>{service.category}</bdi>
+              </span>
+            ) : null}
           </p>
           <p className="text-ink-2 text-sm">{serviceMeta(service, t)}</p>
           <p className="text-ink-3 text-sm">{serviceStaffText(service, team, t)}</p>
@@ -209,7 +214,7 @@ function HiddenRow({
   return (
     <li className="rounded-control border-border flex flex-col gap-2 border border-dashed px-3 py-2 sm:flex-row sm:items-center">
       <span className="text-ink-2 min-w-0 flex-1 [overflow-wrap:anywhere]">
-        {service.name} <span className="text-ink-3 text-sm">· {serviceMeta(service, t)}</span>
+        <bdi>{service.name}</bdi> <span className="text-ink-3 text-sm">· {serviceMeta(service, t)}</span>
       </span>
       <Button
         type="button"

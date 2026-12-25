@@ -1,9 +1,9 @@
-import type { Copy } from '@appointly/shared/copy';
+import type { Messages } from '@appointly/shared/copy';
 
 /** Supabase Auth error → user copy. Unknown errors get a generic message (never raw server text). */
 export function authErrorMessage(
   error: { code?: string | undefined; status?: number | undefined } | null,
-  t: Copy,
+  t: Messages,
 ): string {
   if (!error) return t.errors.INTERNAL;
   switch (error.code) {

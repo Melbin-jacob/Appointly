@@ -89,7 +89,9 @@ export function ClientDetail({ id }: { id: string }) {
       <div className="flex flex-col gap-2">
         {back}
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl [overflow-wrap:anywhere]">{c.name}</h1>
+          <h1 className="text-3xl [overflow-wrap:anywhere]">
+            <bdi>{c.name}</bdi>
+          </h1>
           <ReliabilityBadge reliability={r} />
           {c.isBlocked ? (
             <span className="bg-ink text-paper rounded-control px-2 text-sm font-semibold">

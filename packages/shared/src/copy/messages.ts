@@ -48,7 +48,7 @@ export function hasTranslation(locale: Locale): boolean {
 }
 
 /** A schema's English validation message in the copy's language (unknown messages pass through). */
-export function translateValidation(copy: Copy, message: string | undefined): string | undefined {
+export function translateValidation(copy: Messages, message: string | undefined): string | undefined {
   if (message === undefined) return undefined;
   const key = (Object.keys(validationCopy) as ValidationKey[]).find((k) => validationCopy[k] === message);
   return key ? copy.validation[key] : message;

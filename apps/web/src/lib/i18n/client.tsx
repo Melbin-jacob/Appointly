@@ -1,12 +1,13 @@
 'use client';
 
-import type { Copy, Locale } from '@appointly/shared';
+import type { Locale } from '@appointly/shared';
+import type { Messages } from '@appointly/shared/copy';
 import { createContext, type ReactNode, useContext } from 'react';
 import { z } from 'zod';
 
 import { zodLocale } from './zod-locale';
 
-const CopyContext = createContext<Copy | null>(null);
+const CopyContext = createContext<Messages | null>(null);
 
 let zodConfigured: Locale | null = null;
 
@@ -20,15 +21,16 @@ function configureZod(locale: Locale): void {
 /**
  * Makes the request's copy available to client components (`useCopy`). The root layout passes the server's copy
  * for the request's language, so the browser never downloads the other translations; changing language reloads
- * the page. In the browser it also switches Zod's built-in messages.
+ * the page. The legal documents stay on the server (`Messages` has no `legal.pages`). In the browser it also
+ * switches Zod's built-in messages.
  */
-export function CopyProvider({ copy, children }: { copy: Copy; children: ReactNode }) {
+export function CopyProvider({ copy, children }: { copy: Messages; children: ReactNode }) {
   configureZod(copy.locale);
   return <CopyContext.Provider value={copy}>{children}</CopyContext.Provider>;
 }
 
 /** The active locale's copy. */
-export function useCopy(): Copy {
+export function useCopy(): Messages {
   const copy = useContext(CopyContext);
   if (!copy) throw new Error('useCopy() needs <CopyProvider> (app/providers.tsx)');
   return copy;

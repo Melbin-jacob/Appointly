@@ -1,12 +1,12 @@
 'use client';
 
-import type { Copy } from '@appointly/shared';
+import type { Messages } from '@appointly/shared/copy';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
 
 import { CopyProvider } from '@/lib/i18n/client';
 
-export function Providers({ copy, children }: { copy: Copy; children: ReactNode }) {
+export function Providers({ copy, children }: { copy: Messages; children: ReactNode }) {
   const [client] = useState(
     () =>
       new QueryClient({

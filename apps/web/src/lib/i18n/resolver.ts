@@ -1,8 +1,8 @@
-import { type Copy, translateValidation } from '@appointly/shared/copy';
+import { type Messages, translateValidation } from '@appointly/shared/copy';
 import type { FieldValues, Resolver } from 'react-hook-form';
 
 /** Rewrites every `message` in a react-hook-form errors tree (nested fields, arrays, `root`). */
-function translateTree(node: unknown, t: Copy, seen = new Set<object>()): void {
+function translateTree(node: unknown, t: Messages, seen = new Set<object>()): void {
   if (!node || typeof node !== 'object' || seen.has(node)) return;
   seen.add(node);
   const record = node as Record<string, unknown>;
@@ -19,7 +19,7 @@ function translateTree(node: unknown, t: Copy, seen = new Set<object>()): void {
  */
 export function localized<F extends FieldValues, C, O extends FieldValues>(
   resolver: Resolver<F, C, O>,
-  t: Copy,
+  t: Messages,
 ): Resolver<F, C, O> {
   return async (values, context, options) => {
     const result = await resolver(values, context, options);
