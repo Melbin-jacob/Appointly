@@ -161,7 +161,9 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
   - [x] Waitlist (from More): open / closed, mark contacted or booked, two-tap remove, restore
   - [x] Notifications (from More): in-app list, newest first; tapping a booking one marks it read and
         opens it. Gap: the web has no notifications inbox yet
-  - [ ] Preview, Billing status
+  - [ ] Preview
+  - [x] Billing status: trial end date, and a "booking is paused" note (web + mobile dashboards) once the
+        trial ends or a plan lapses. Plans, upgrade and seats come with the Phase 5 billing UI
 - [x] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile.
       Gap: no photo picker/resize on mobile yet (staff change their photo on the web)
   - [x] Portal seam shared (`packages/shared/src/portal`: `liveSource(api, businessId)`, `previewSource`,

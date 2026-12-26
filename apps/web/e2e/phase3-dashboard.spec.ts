@@ -109,3 +109,24 @@ test('the dashboard shows today’s figures, the lists and the risk badge', asyn
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('a lapsed subscription shows that online booking is paused', async ({ page }) => {
+  await newOwnerWithBusiness(page, 'Lapsed Cuts');
+  const me = (await (await page.request.get('/api/v1/me')).json()) as {
+    memberships: { businessId: string }[];
+  };
+  const businessId = me.memberships[0]?.businessId ?? '';
+  const paused = format(en.notify.owner.trialEndedBody, { business: 'Lapsed Cuts' });
+
+  await page.goto('/admin');
+  await expect(page.getByText(paused)).toHaveCount(0);
+
+  // Billing state is server-managed (webhook / cron); set it as they would.
+  const { error } = await admin()
+    .from('businesses')
+    .update({ subscription_status: 'restricted' })
+    .eq('id', businessId);
+  expect(error).toBeNull();
+  await page.reload();
+  await expect(page.getByRole('status').filter({ hasText: paused })).toBeVisible();
+});

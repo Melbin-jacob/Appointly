@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Owner dashboards (web + mobile) say when online booking is paused because the trial ended or the plan
+  lapsed.
 - Mobile staff Hours & time off, Services and Profile: set weekly hours, add or remove time off, choose
   the services offered and edit the profile.
 - Mobile staff Requests and Appointments: accept or decline requests (with warnings and hold time), see

@@ -87,6 +87,10 @@ export default function Dashboard() {
           })}
         </Body>
       ) : null}
+      {biz && biz.subscriptionStatus !== 'trialing' && biz.subscriptionStatus !== 'active' ? (
+        // Billing status: booking is paused (trial over, payment failed or canceled). Plans come in Phase 5.
+        <Notice tone="info">{format(t.notify.owner.trialEndedBody, { business: biz.name })}</Notice>
+      ) : null}
 
       <ErrorNotice
         error={statsError}

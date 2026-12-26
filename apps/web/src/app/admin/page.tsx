@@ -36,6 +36,12 @@ export default async function AdminPage() {
           </p>
         ) : null}
       </div>
+      {biz.subscriptionStatus !== 'trialing' && biz.subscriptionStatus !== 'active' ? (
+        // Billing status: booking is paused (trial over, payment failed or canceled). Plans come in Phase 5.
+        <p role="status" className="rounded-control bg-amber-bg text-ink mb-6 px-4 py-3">
+          {format(t.notify.owner.trialEndedBody, { business: biz.name })}
+        </p>
+      ) : null}
       {ready ? null : (
         <section
           aria-labelledby="setup-card"
