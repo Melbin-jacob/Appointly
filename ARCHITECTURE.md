@@ -278,7 +278,8 @@ no-show or late cancel (`reliabilityBadge()`).
 ## 4. Shared logic strategy
 | Package | Contents | Used by |
 |---|---|---|
-| `packages/shared` | Zod schemas for every request/response above; `ENDPOINTS` registry + typed API client + OpenAPI builder; DTO types; `errors.ts` codes; `copy` microcopy; `brand.ts`; env schemas; constants (`SLOT_MINUTES`, `SHOWUP_DELAY_MIN=5`, `WEEKDAYS`); `query-keys.ts`; date/time helpers (`fmtMin`, `parseMin`); i18n (`i18n.ts`: `LOCALES`, `AVAILABLE_LOCALES`, `resolveLocale`, `dirFor`, `intlLocale`; `copy/<locale>.ts`, `getCopy`, `plural`, `translateValidation`; D-19) | web, mobile, api, widget |
+| `packages/shared` | Zod schemas for every request/response above; `ENDPOINTS` registry + typed API client + OpenAPI builder; DTO types; `errors.ts` codes; `copy` microcopy; `brand.ts`; env schemas; constants (`SLOT_MINUTES`, `SHOWUP_DELAY_MIN=5`, `WEEKDAYS`); `query-keys.ts`; date/time helpers (`fmtMin`, `parseMin`); booking screen rules shared by web and mobile (`appointments.ts`:
+`TAB_QUERY`, `pendingRouting`, `canCancel`, `showUpAction`; `dashboard.ts`: `dashboardWindows`); i18n (`i18n.ts`: `LOCALES`, `AVAILABLE_LOCALES`, `resolveLocale`, `dirFor`, `intlLocale`; `copy/<locale>.ts`, `getCopy`, `plural`, `translateValidation`; D-19) | web, mobile, api, widget |
 | `packages/availability` | `freeStarts()`, `validateBooking()`, `bizFor()` (special day > weekday), `staffWindow()`; pure, fully unit-tested (cases from PRD) | web, mobile, api |
 | `packages/widget` | Embeddable booking widget loader (`dist/widget.iife.js`, served at `/widget.js`) and the iframe `postMessage` protocol (D-15) | shops' websites, web |
 | `packages/ui-tokens` | colour/type/spacing, light+dark → CSS vars / Tailwind theme / RN theme | web, mobile |

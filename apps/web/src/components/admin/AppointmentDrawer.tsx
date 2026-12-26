@@ -1,13 +1,13 @@
 'use client';
 
 import type { Appointment } from '@appointly/shared';
+import { canCancel, pendingRouting, showUpAction } from '@appointly/shared';
 import { format, plural } from '@appointly/shared/copy';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { TextField } from '@/components/ui/text-field';
-import { canCancel, pendingRouting, showUpAction } from '@/lib/appointments';
 import { useCopy } from '@/lib/i18n/client';
 import { dateFmt } from '@/lib/i18n/intl';
 import { useAppointmentActions } from '@/lib/use-appointment-actions';

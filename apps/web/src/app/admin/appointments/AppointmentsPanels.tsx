@@ -1,6 +1,7 @@
 'use client';
 
 import { type Appointment, queryKeys } from '@appointly/shared';
+import { APPOINTMENT_TABS, type AppointmentTab, pendingRouting, TAB_QUERY } from '@appointly/shared';
 import { format } from '@appointly/shared/copy';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -14,7 +15,6 @@ import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { api } from '@/lib/api-client';
-import { APPOINTMENT_TABS, type AppointmentTab, pendingRouting, TAB_QUERY } from '@/lib/appointments';
 import { useCopy } from '@/lib/i18n/client';
 import { useAppointmentActions } from '@/lib/use-appointment-actions';
 import { useBusinessLookups } from '@/lib/use-business-lookups';

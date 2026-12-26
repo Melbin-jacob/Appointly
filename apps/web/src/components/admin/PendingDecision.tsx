@@ -1,11 +1,11 @@
 'use client';
 
 import type { Appointment } from '@appointly/shared';
+import type { PendingRouting } from '@appointly/shared';
 import { format } from '@appointly/shared/copy';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import type { PendingRouting } from '@/lib/appointments';
 import { useCopy } from '@/lib/i18n/client';
 import type { useAppointmentActions } from '@/lib/use-appointment-actions';
 

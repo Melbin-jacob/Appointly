@@ -4,6 +4,9 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Mobile owner Dashboard (today's figures, Today / Upcoming / Pending) and Appointments (status tabs, Load more,
+  accept / decline with the web's "Waiting for … / Decide myself" routing). The booking rules moved to
+  `packages/shared` so web and mobile use the same code.
 - Mobile: the last loaded data stays on the phone for a day, so screens open with a weak connection; it is
   wiped at sign-out. Taps that change data fail with an error when offline instead of being sent later.
 - Mobile: role-based tabs. Owners get Dashboard, Calendar, Appointments, Clients and More; staff get the web

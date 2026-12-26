@@ -1,4 +1,4 @@
-import { addDaysIso, localDayRange, zonedParts } from '@appointly/shared';
+import { addDaysIso, localDayRange, zonedParts } from './time';
 
 /** Time windows the dashboard queries, all in the business's time zone. */
 export function dashboardWindows(now: Date, timeZone: string) {

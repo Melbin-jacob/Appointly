@@ -1,6 +1,7 @@
 'use client';
 
 import { type Appointment, queryKeys } from '@appointly/shared';
+import { dashboardWindows } from '@appointly/shared';
 import { format, plural } from '@appointly/shared/copy';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
@@ -10,7 +11,6 @@ import { AppointmentRow, type RowLookups } from '@/components/admin/AppointmentR
 import { StatCard } from '@/components/admin/StatCard';
 import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
 import { api } from '@/lib/api-client';
-import { dashboardWindows } from '@/lib/dashboard';
 import { useCopy } from '@/lib/i18n/client';
 import { numberFmt } from '@/lib/i18n/intl';
 import { useRovingTabs } from '@/lib/use-roving-tabs';

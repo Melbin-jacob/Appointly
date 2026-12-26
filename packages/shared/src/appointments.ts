@@ -1,4 +1,4 @@
-import type { Appointment, AppointmentStatus } from '@appointly/shared';
+import type { Appointment, AppointmentStatus } from './schemas';
 
 /** Appointments screen tabs → the statuses each lists, and the order (upcoming first vs newest first). */
 export const APPOINTMENT_TABS = ['pending', 'confirmed', 'done', 'declined', 'cancelled', 'expired'] as const;

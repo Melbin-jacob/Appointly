@@ -80,18 +80,21 @@ export function Button({
   onPress,
   busy = false,
   variant = 'primary',
+  accessibilityLabel,
 }: {
   label: string;
   onPress: () => void;
   busy?: boolean;
   variant?: 'primary' | 'ghost';
+  /** Spoken instead of `label` when the visible text is short (e.g. "✓ Accept" → "Accept Ana · 3 pm"). */
+  accessibilityLabel?: string | undefined;
 }) {
   const t = useTheme();
   const primary = variant === 'primary';
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: busy, busy }}
       disabled={busy}
       onPress={onPress}
