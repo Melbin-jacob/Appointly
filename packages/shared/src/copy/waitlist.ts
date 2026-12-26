@@ -1,7 +1,16 @@
-import type { WaitlistEntry } from '@appointly/shared';
-import { format, type Messages } from '@appointly/shared/copy';
+import { intlLocale, type Locale } from '../i18n';
+import type { WaitlistEntry } from '../schemas';
+import { format } from './format';
+import type { Messages } from './messages';
 
-import { dayLabel } from './book/helpers';
+/** A calendar date (not an instant) → "Thu, Mar 11". */
+const dayLabel = (date: string, locale: Locale) =>
+  new Intl.DateTimeFormat(intlLocale(locale), {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${date}T12:00:00Z`));
 
 /** "From Thu, Mar 11" (open-ended), "Thu, Mar 11" (one day) or "Thu, Mar 11 – Sat, Mar 13". */
 export function wantedDates(e: Pick<WaitlistEntry, 'dateFrom' | 'dateTo'>, t: Messages): string {

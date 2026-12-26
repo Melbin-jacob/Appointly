@@ -2,7 +2,7 @@
 
 import type { Locale } from '@appointly/shared';
 import { queryKeys, type WaitlistEntry, type WaitlistQuery, type WaitlistStatus } from '@appointly/shared';
-import { format } from '@appointly/shared/copy';
+import { format, wantedDates } from '@appointly/shared/copy';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
@@ -13,7 +13,6 @@ import { TwoTapButton } from '@/components/ui/TwoTapButton';
 import { api } from '@/lib/api-client';
 import { useCopy } from '@/lib/i18n/client';
 import { dateFmt } from '@/lib/i18n/intl';
-import { wantedDates } from '@/lib/waitlist';
 
 type View = WaitlistQuery['view'];
 

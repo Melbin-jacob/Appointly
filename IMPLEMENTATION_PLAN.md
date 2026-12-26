@@ -158,7 +158,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
         two-tap remove access. Gap: no photo upload, and colour is a hex field (both need new pickers)
   - [x] Settings (from More): profile, weekly hours and slot length, special days, cancellation policy, SMS
         status. Gap: no logo upload; times are typed (09:00 or 9:00 AM) and the time zone is a text field
-  - [ ] Preview, Waitlist, Billing status, Notifications
+  - [x] Waitlist (from More): open / closed, mark contacted or booked, two-tap remove, restore
+  - [ ] Preview, Billing status, Notifications
 - [ ] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile +
       photo picker/resize
 - [ ] Join flow via deep link `<scheme>://join/<token>` / universal link

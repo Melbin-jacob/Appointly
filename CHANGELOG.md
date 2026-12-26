@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Mobile Waitlist (owner, from More): open and closed entries; mark contacted or booked, remove with two
+  taps, or restore.
 - Mobile Settings (owner, from More): business profile, opening hours and slot length, special days,
   cancellation policy and SMS status, each saved on its own.
 - Mobile Staff (owner, from More): team list, add and edit members, invite (share the link or open it in the

@@ -30,6 +30,13 @@ export default function Tab() {
           router.push('/settings');
         }}
       />
+      <Button
+        variant="ghost"
+        label={t.waitlist.title}
+        onPress={() => {
+          router.push('/waitlist');
+        }}
+      />
       <AccountActions />
     </Screen>
   );
