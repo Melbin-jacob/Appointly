@@ -1,6 +1,7 @@
 import { Redirect, Stack } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
 
+import { usePush } from '@/hooks/use-push';
 import { useAuth } from '@/providers/auth';
 import { useTheme } from '@/theme';
 
@@ -17,5 +18,10 @@ export default function AppLayout() {
     );
   }
   if (!session) return <Redirect href="/sign-in" />;
+  return <SignedIn />;
+}
+
+function SignedIn() {
+  usePush();
   return <Stack screenOptions={{ headerShown: false }} />;
 }

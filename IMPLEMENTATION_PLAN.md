@@ -178,8 +178,10 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [ ] Realtime on mobile: same `appointmentsSubscription` / `appointmentChangeKeys`, set the token before
       joining, refetch on reconnect and on app foreground
 - [ ] Links to Terms and Privacy (`/legal/*` on the web) in sign-up and settings (store requirement; D-17)
-- [ ] Push: register token (`/devices`), handle taps → deep link, foreground banners; show-up prompt on push + in-app
-      modal
+- [x] Push: register token (`/devices`, after sign-in; unregistered at sign-out), taps open the right screen
+      (staff → Requests with the show-up card, owner → the booking), foreground banners, a push refreshes the data. The show-up question is
+      the card at the top of Requests (no separate modal).
+      `expo-notifications` added (the Expo push client; nothing smaller does it)
 - [ ] Share link + QR screen; booking link copy
 - [ ] Setup wizard after registration (hours → services → team → share), web parity with `/admin/setup`
 - [ ] Theme (light/dark) from `ui-tokens` + explicit System/Light/Dark choice (web parity); RTL support for Arabic

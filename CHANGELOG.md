@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Mobile push notifications: the app registers for push after sign-in; banners show in the foreground and a
+  tap opens Requests (staff, with the show-up question) or the booking (owner). Sign-out stops pushes to the device.
 - Mobile join screen: invite links (`<scheme>://join/<token>` or `https://<domain>/join/<token>`) open the app;
   sign in or create an account, then set profile and hours and join. The web serves the universal-link files.
 - Mobile owners can preview the staff portal with sample data (Staff → Preview staff portal).

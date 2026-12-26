@@ -29,7 +29,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
   },
   runtimeVersion: { policy: 'appVersion' },
-  plugins: ['expo-router', 'expo-secure-store'],
+  plugins: ['expo-router', 'expo-secure-store', 'expo-notifications'],
   experiments: { typedRoutes: true },
   extra: {
     eas: { projectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID },

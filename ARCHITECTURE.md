@@ -63,6 +63,8 @@ Hold:     Cron pending-holds (server/jobs/pending-holds.ts, secret key): escalat
 Notify:   server/notify (secret key) after the response (`after()`), once per event (`notification_events`):
           customer email (+ SMS if business add-on + consent + E.164), staff/owner `notifications` row + Expo
           push. Push tickets stored → cron checks receipts, prunes DeviceNotRegistered tokens.
+Mobile:   usePush (signed-in layout) → permission → Expo token → POST /devices; sign-out DELETEs it first.
+          A push refetches queries; a tap routes by role (lib/push-target.ts: staff → /staff, owner → booking).
           Review request (D-16): a show-up answer that leaves the visit completed → one email linking the
           manage page (star rating), only with email consent (online booking) and no review yet
 Show-up:  Client prompt at start+5m (app open) · Cron showup-prompts pushes when app closed (showup_prompted_at)

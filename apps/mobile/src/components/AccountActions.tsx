@@ -1,5 +1,6 @@
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { Button } from '@/components/ui';
+import { unregisterPush } from '@/hooks/use-push';
 import { supabase } from '@/lib/supabase';
 import { useCopy } from '@/providers/locale';
 
@@ -9,7 +10,11 @@ export function AccountActions() {
   return (
     <>
       <LanguagePicker />
-      <Button variant="ghost" label={t.auth.signOut} onPress={() => void supabase.auth.signOut()} />
+      <Button
+        variant="ghost"
+        label={t.auth.signOut}
+        onPress={() => void unregisterPush().then(() => supabase.auth.signOut())}
+      />
     </>
   );
 }
