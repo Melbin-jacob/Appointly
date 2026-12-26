@@ -81,6 +81,13 @@ export default function Team() {
           router.push('/team/form');
         }}
       />
+      <Button
+        variant="ghost"
+        label={t.portal.preview.open}
+        onPress={() => {
+          router.push('/team/preview');
+        }}
+      />
       {status ? <Notice tone="success">{status}</Notice> : null}
       <ErrorNotice error={staff.error ?? invites.error ?? remove.error} />
 
