@@ -159,7 +159,9 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
   - [x] Settings (from More): profile, weekly hours and slot length, special days, cancellation policy, SMS
         status. Gap: no logo upload; times are typed (09:00 or 9:00 AM) and the time zone is a text field
   - [x] Waitlist (from More): open / closed, mark contacted or booked, two-tap remove, restore
-  - [ ] Preview, Billing status, Notifications
+  - [x] Notifications (from More): in-app list, newest first; tapping a booking one marks it read and
+        opens it. Gap: the web has no notifications inbox yet
+  - [ ] Preview, Billing status
 - [ ] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile +
       photo picker/resize
 - [ ] Join flow via deep link `<scheme>://join/<token>` / universal link

@@ -305,6 +305,14 @@ export const pt: Messages = {
     privacyLink: 'Política de Privacidade',
     bookingPrivacy: 'Como o {product} trata seus dados',
   },
+  notifications: {
+    title: 'Notificações',
+    empty: 'Nada por enquanto. Novos pedidos, decisões e lembretes aparecem aqui.',
+    unread: 'Novo',
+    markRead: 'Marcar como lida',
+    markReadLabel: 'Marcar “{title}” como lida',
+    more: 'Mostrar mais',
+  },
   waitlist: {
     title: 'Lista de espera',
     intro:

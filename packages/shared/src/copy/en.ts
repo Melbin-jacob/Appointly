@@ -117,6 +117,15 @@ export const en = {
   marketing: marketingCopy,
   legal: legalCopy,
   // Owner waitlist (`/admin/waitlist`).
+  // In-app notifications (mobile).
+  notifications: {
+    title: 'Notifications',
+    empty: 'Nothing yet. New requests, decisions and reminders show up here.',
+    unread: 'New',
+    markRead: 'Mark as read',
+    markReadLabel: 'Mark “{title}” as read',
+    more: 'Show more',
+  },
   waitlist: {
     title: 'Waitlist',
     intro: 'Customers who asked to hear about an opening. Get in touch when a time frees up, then mark them.',

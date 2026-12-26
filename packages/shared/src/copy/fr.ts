@@ -313,6 +313,14 @@ export const fr: Messages = {
     privacyLink: 'Politique de confidentialité',
     bookingPrivacy: 'Comment {product} traite vos renseignements',
   },
+  notifications: {
+    title: 'Notifications',
+    empty: 'Rien pour l’instant. Les nouvelles demandes, décisions et rappels s’afficheront ici.',
+    unread: 'Nouveau',
+    markRead: 'Marquer comme lu',
+    markReadLabel: 'Marquer « {title} » comme lu',
+    more: 'Afficher plus',
+  },
   waitlist: {
     title: 'Liste d’attente',
     intro:

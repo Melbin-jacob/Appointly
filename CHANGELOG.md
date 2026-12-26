@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Mobile Notifications (from More): in-app notifications, newest first, with unread marked; tapping one
+  about a booking opens it.
 - Mobile Waitlist (owner, from More): open and closed entries; mark contacted or booked, remove with two
   taps, or restore.
 - Mobile Settings (owner, from More): business profile, opening hours and slot length, special days,

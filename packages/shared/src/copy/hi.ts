@@ -298,6 +298,14 @@ export const hi: Messages = {
     privacyLink: 'गोपनीयता नीति',
     bookingPrivacy: '{product} आपकी जानकारी कैसे संभालता है',
   },
+  notifications: {
+    title: 'सूचनाएँ',
+    empty: 'अभी कुछ नहीं। नए अनुरोध, फ़ैसले और रिमाइंडर यहाँ दिखेंगे।',
+    unread: 'नया',
+    markRead: 'पढ़ा हुआ चिह्नित करें',
+    markReadLabel: '“{title}” को पढ़ा हुआ चिह्नित करें',
+    more: 'और दिखाएँ',
+  },
   waitlist: {
     title: 'वेटलिस्ट',
     intro:

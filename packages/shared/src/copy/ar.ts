@@ -321,6 +321,14 @@ export const ar: Messages = {
     privacyLink: 'سياسة الخصوصية',
     bookingPrivacy: 'كيف يتعامل {product} مع بياناتك',
   },
+  notifications: {
+    title: 'الإشعارات',
+    empty: 'لا شيء بعد. ستظهر هنا الطلبات الجديدة والقرارات والتذكيرات.',
+    unread: 'جديد',
+    markRead: 'تعليم كمقروء',
+    markReadLabel: 'تعليم «{title}» كمقروء',
+    more: 'عرض المزيد',
+  },
   waitlist: {
     title: 'قائمة الانتظار',
     intro: 'عملاء يريدون معرفة ما إذا توفّر موعد. تواصل معهم عند توفّر موعد، ثم حدّد ما انتهى إليه الأمر.',

@@ -301,6 +301,14 @@ export const ta: Messages = {
     privacyLink: 'தனியுரிமைக் கொள்கை',
     bookingPrivacy: '{product} உங்கள் தகவல்களை எவ்வாறு கையாள்கிறது',
   },
+  notifications: {
+    title: 'அறிவிப்புகள்',
+    empty: 'இன்னும் எதுவும் இல்லை. புதிய கோரிக்கைகள், முடிவுகள், நினைவூட்டல்கள் இங்கே தோன்றும்.',
+    unread: 'புதியது',
+    markRead: 'படித்ததாகக் குறி',
+    markReadLabel: '“{title}” ஐப் படித்ததாகக் குறி',
+    more: 'மேலும் காட்டு',
+  },
   waitlist: {
     title: 'காத்திருப்புப் பட்டியல்',
     intro:

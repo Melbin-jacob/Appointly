@@ -15,6 +15,8 @@ export const queryKeys = {
   /** Manage page: one booking, read with its manage token. */
   publicBooking: (id: string) => ['public-booking', id] as const,
   business: (businessId: string) => ['business', businessId] as const,
+  /** The caller's in-app notifications. */
+  notifications: (businessId: string) => ['business', businessId, 'notifications'] as const,
   /** Prefix of every booking-derived query (lists, calendar, free times, staff portal lists). */
   appointmentsAll: (businessId: string) => ['business', businessId, 'appointments'] as const,
   /** Prefix of client lists and details (reliability counters change with show-up answers). */

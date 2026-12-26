@@ -320,6 +320,14 @@ export const pl: Messages = {
     privacyLink: 'Politykę prywatności',
     bookingPrivacy: 'Jak {product} przetwarza Twoje dane',
   },
+  notifications: {
+    title: 'Powiadomienia',
+    empty: 'Na razie nic. Tu pojawią się nowe prośby, decyzje i przypomnienia.',
+    unread: 'Nowe',
+    markRead: 'Oznacz jako przeczytane',
+    markReadLabel: 'Oznacz „{title}” jako przeczytane',
+    more: 'Pokaż więcej',
+  },
   waitlist: {
     title: 'Lista oczekujących',
     intro:

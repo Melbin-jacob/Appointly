@@ -298,6 +298,14 @@ export const zh: Messages = {
     privacyLink: '隐私政策',
     bookingPrivacy: '{product} 如何处理您的信息',
   },
+  notifications: {
+    title: '通知',
+    empty: '暂无通知。新的请求、决定和提醒会显示在这里。',
+    unread: '新',
+    markRead: '标为已读',
+    markReadLabel: '将“{title}”标为已读',
+    more: '显示更多',
+  },
   waitlist: {
     title: '候补名单',
     intro: '希望在有空位时收到通知的客户。有时间空出来时联系他们，然后标记处理结果。',
