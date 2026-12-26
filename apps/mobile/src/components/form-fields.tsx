@@ -1,9 +1,18 @@
-import { minToTimeInput, parseMin } from '@appointly/shared';
+import { minToTimeInput, parseMin, type StaffDayHours } from '@appointly/shared';
+import { format } from '@appointly/shared/copy';
 import { useState } from 'react';
-import { type Control, Controller, type FieldPath, type FieldValues } from 'react-hook-form';
+import {
+  type Control,
+  Controller,
+  type FieldPath,
+  type FieldValues,
+  useFormContext,
+  useWatch,
+} from 'react-hook-form';
 import { Pressable, Switch, Text, View } from 'react-native';
 
-import { Field } from '@/components/ui';
+import { Body, Field } from '@/components/ui';
+import { useCopy } from '@/providers/locale';
 import { useTheme } from '@/theme';
 
 /** A text field bound to a form field (strings only). */
@@ -85,5 +94,73 @@ export function SwitchRow({
       <Switch value={value} onValueChange={onChange} importantForAccessibility="no" />
       <Text style={{ color: theme.colors.ink, flex: 1 }}>{label}</Text>
     </Pressable>
+  );
+}
+
+/** Any form with a `weekdays` array of staff day hours (staff Hours tab, join screen). */
+interface WeekdaysShape {
+  weekdays: StaffDayHours[];
+}
+
+/**
+ * Per-day working switch + typed start/end (0 = Monday … 6 = Sunday), web `WeekdayHoursFields`. Render inside a
+ * react-hook-form `FormProvider` whose values include `weekdays` sorted Monday first.
+ */
+export function WeekdayHoursFields() {
+  const t = useCopy();
+  const theme = useTheme();
+  const { control, formState } = useFormContext<WeekdaysShape>();
+  const days = useWatch({ control, name: 'weekdays' });
+  return (
+    <>
+      {days.map((d, i) => {
+        const dayName = t.weekdayNames[d.weekday] ?? '';
+        const err = formState.errors.weekdays?.[i];
+        const msg = err?.message ?? err?.endMin?.message ?? err?.startMin?.message;
+        return (
+          <View
+            key={d.weekday}
+            style={{ gap: 4, borderTopWidth: 1, borderColor: theme.colors.border, paddingTop: 8 }}
+          >
+            <Controller
+              control={control}
+              name={`weekdays.${i}.isWorking`}
+              render={({ field }) => (
+                <SwitchRow
+                  label={format(t.portal.hours.workOn, { day: dayName })}
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
+            />
+            {d.isWorking ? (
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {(['startMin', 'endMin'] as const).map((name) => (
+                  <Controller
+                    key={name}
+                    control={control}
+                    name={`weekdays.${i}.${name}`}
+                    render={({ field }) => (
+                      <TimeField
+                        label={`${dayName} ${name === 'startMin' ? t.portal.hours.starts : t.portal.hours.ends}`}
+                        value={field.value}
+                        onChange={field.onChange}
+                      />
+                    )}
+                  />
+                ))}
+              </View>
+            ) : (
+              <Body>{t.portal.hours.off}</Body>
+            )}
+            {msg ? (
+              <Text accessibilityLiveRegion="polite" style={{ color: theme.colors.rose }}>
+                {msg}
+              </Text>
+            ) : null}
+          </View>
+        );
+      })}
+    </>
   );
 }

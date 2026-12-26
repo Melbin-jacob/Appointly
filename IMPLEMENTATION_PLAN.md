@@ -170,7 +170,9 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
   - [x] Portal seam shared (`packages/shared/src/portal`: `liveSource(api, businessId)`, `previewSource`,
         `buildPreviewData`); Requests (accept / decline, warnings, booking updates), Appointments, show-up card
   - [x] Hours & time off (typed times and dates), Services I offer, Profile (no photo)
-- [ ] Join flow via deep link `<scheme>://join/<token>` / universal link
+- [x] Join flow via deep link `<scheme>://join/<token>` / universal link (`/join/*` only; web serves the
+      `.well-known` files from `APPLE_TEAM_ID` / `ANDROID_CERT_SHA256`). Opened signed out: the token is kept on
+      the device and Home returns to it after sign-in or sign-up
 - [ ] Accessibility pass on mobile (D-18): VoiceOver/TalkBack labels, 44 pt targets, Dynamic Type, reduced
       motion; error states with Try again
 - [ ] Realtime on mobile: same `appointmentsSubscription` / `appointmentChangeKeys`, set the token before

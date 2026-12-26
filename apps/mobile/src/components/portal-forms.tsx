@@ -17,11 +17,11 @@ import {
 import { format, serviceMeta } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { ErrorNotice } from '@/components/appointments';
-import { SwitchRow, TextInputField, TimeField } from '@/components/form-fields';
+import { TextInputField, WeekdayHoursFields } from '@/components/form-fields';
 import { usePortalQuery, usePortalWrite } from '@/components/portal';
 import { Body, Button } from '@/components/ui';
 import { localized } from '@/lib/i18n';
@@ -69,78 +69,29 @@ export function HoursPanel() {
 
 function WeekForm({ initial }: { initial: StaffHours }) {
   const t = useCopy();
-  const theme = useTheme();
-  const { control, handleSubmit, formState } = useForm<StaffHours>({
+  const form = useForm<StaffHours>({
     resolver: localized(zodResolver(staffHoursSchema), t),
     defaultValues: { weekdays: [...initial.weekdays].sort((a, b) => a.weekday - b.weekday) },
   });
-  const days = useWatch({ control, name: 'weekdays' });
   const save = usePortalWrite(
     'hours',
     (s, v: StaffHours) => s.setHours(v),
     () => t.portal.hours.saved,
   );
   return (
-    <>
-      {days.map((d, i) => {
-        const dayName = t.weekdayNames[d.weekday] ?? '';
-        const err = formState.errors.weekdays?.[i];
-        const msg = err?.message ?? err?.endMin?.message ?? err?.startMin?.message;
-        return (
-          <View
-            key={d.weekday}
-            style={{ gap: 4, borderTopWidth: 1, borderColor: theme.colors.border, paddingTop: 8 }}
-          >
-            <Controller
-              control={control}
-              name={`weekdays.${i}.isWorking`}
-              render={({ field }) => (
-                <SwitchRow
-                  label={format(t.portal.hours.workOn, { day: dayName })}
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-              )}
-            />
-            {d.isWorking ? (
-              <View style={{ flexDirection: 'row', gap: 8 }}>
-                {(['startMin', 'endMin'] as const).map((name) => (
-                  <Controller
-                    key={name}
-                    control={control}
-                    name={`weekdays.${i}.${name}`}
-                    render={({ field }) => (
-                      <TimeField
-                        label={`${dayName} ${name === 'startMin' ? t.portal.hours.starts : t.portal.hours.ends}`}
-                        value={field.value}
-                        onChange={field.onChange}
-                      />
-                    )}
-                  />
-                ))}
-              </View>
-            ) : (
-              <Body>{t.portal.hours.off}</Body>
-            )}
-            {msg ? (
-              <Text accessibilityLiveRegion="polite" style={{ color: theme.colors.rose }}>
-                {msg}
-              </Text>
-            ) : null}
-          </View>
-        );
-      })}
+    <FormProvider {...form}>
+      <WeekdayHoursFields />
       <ErrorNotice error={save.error} />
       <Button
         label={t.portal.hours.save}
         busy={save.isPending}
         onPress={() =>
-          void handleSubmit((v) => {
+          void form.handleSubmit((v) => {
             save.mutate(v);
           })()
         }
       />
-    </>
+    </FormProvider>
   );
 }
 

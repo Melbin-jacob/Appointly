@@ -343,6 +343,14 @@ leaves a `join_return` cookie (path `/auth`, 24 h, exact `/join/<token>` paths o
 (`joinFormSchema` → `toAcceptInvite`) and calls `invites.accept`, then opens `/staff?welcome=1` ("Welcome aboard
 ✓"). The photo is added later from the portal Profile tab: uploads need membership.
 
+Mobile join: `app/join/[token].tsx` sits outside the signed-in group, so `<scheme>://join/<token>` and the
+universal link `https://<domain>/join/<token>` (Android intent filter + iOS associated domain; the web serves
+`/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json` from `APPLE_TEAM_ID` /
+`ANDROID_CERT_SHA256`, `/join/*` only) open it either way. Signed out, the token is saved in SecureStore
+(`lib/pending-join.ts`) before going to sign-in or sign-up, and Home sends a signed-in user with a saved token back
+to it, which also covers the confirmation email. The token is cleared on accept, on an unknown or expired invite,
+and when the user leaves for the app.
+
 Accessibility (D-18): WCAG 2.2 AA. Gold text uses `text-gold-text` (brand `text-gold` only on the dark
 sidebar); text on rose / green fills uses `text-on-rose` / `text-on-success`; `packages/ui-tokens` tests every text
 tone against paper, card and its tint. `prefers-reduced-motion` disables all transitions (globals.css). Errors from

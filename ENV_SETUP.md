@@ -124,7 +124,9 @@ Brand values (product name, domain, bundle id, scheme, support emails) are **not
       first.
 - [ ] Build & submit: `eas build -p ios|android --profile production` · `eas submit -p ios|android --latest`.
 - [ ] Assets: icon 1024², adaptive icon, splash, screenshots, store listing (+ locales).
-- [ ] Universal links: host `apple-app-site-association` and `assetlinks.json` for `/join/*` and `/book/*`.
+- [ ] Universal links: set `APPLE_TEAM_ID` and `ANDROID_CERT_SHA256` (Play Console → App signing: the app signing
+      and upload key SHA-256, comma-separated) on the web; it then serves `/.well-known/apple-app-site-association`
+      and `/.well-known/assetlinks.json` for `/join/*`. Blank = both answer 404. Booking links stay on the web.
 
 ### 2.9 Local development
 ```bash

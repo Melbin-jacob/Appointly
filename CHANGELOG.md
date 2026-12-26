@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Mobile join screen: invite links (`<scheme>://join/<token>` or `https://<domain>/join/<token>`) open the app;
+  sign in or create an account, then set profile and hours and join. The web serves the universal-link files.
 - Mobile owners can preview the staff portal with sample data (Staff → Preview staff portal).
 - Owner dashboards (web + mobile) say when online booking is paused because the trial ended or the plan
   lapsed.

@@ -22,10 +22,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         action: 'VIEW',
         autoVerify: true,
-        data: [
-          { scheme: 'https', host: BRAND.domain, pathPrefix: '/join' },
-          { scheme: 'https', host: BRAND.domain, pathPrefix: '/book' },
-        ],
+        // Only invites open the app; booking pages stay on the web (the app has no booking screen).
+        data: [{ scheme: 'https', host: BRAND.domain, pathPrefix: '/join' }],
         category: ['BROWSABLE', 'DEFAULT'],
       },
     ],

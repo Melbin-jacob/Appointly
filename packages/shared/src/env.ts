@@ -61,6 +61,22 @@ export const serverEnvSchema = webPublicEnvSchema.extend({
   TWILIO_FROM_NUMBER: optionalString,
   /** Cloudflare Turnstile secret (public booking). Required when VERCEL_ENV=production. */
   TURNSTILE_SECRET_KEY: optionalString,
+  /** Universal links (`/join/*` opens the app): both blank = the `.well-known` files answer 404. */
+  APPLE_TEAM_ID: z
+    .string()
+    .regex(/^[A-Z0-9]{10}$/)
+    .optional(),
+  /** Android signing certificate SHA-256 fingerprints (Play App Signing + upload key), comma-separated. */
+  ANDROID_CERT_SHA256: z
+    .string()
+    .optional()
+    .transform((v) =>
+      (v ?? '')
+        .split(',')
+        .map((s) => s.trim().toUpperCase())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.string().regex(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/))),
   /** Set by Vercel: production | preview | development. */
   VERCEL_ENV: z.enum(['production', 'preview', 'development']).optional(),
 });
