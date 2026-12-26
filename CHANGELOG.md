@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Mobile: the last loaded data stays on the phone for a day, so screens open with a weak connection; it is
+  wiped at sign-out. Taps that change data fail with an error when offline instead of being sent later.
 - Mobile: role-based tabs. Owners get Dashboard, Calendar, Appointments, Clients and More; staff get the web
   portal's five sections. Language and sign out moved to More / Profile.
 - PostHog milestone events sent from the server only, no cookies (D-21): signup, first service, first

@@ -310,6 +310,12 @@ members: their saved language), including the `notifications` rows. Supabase's a
 `<bdi>` so its reading order comes from its own words on a right-to-left page. The root layout hands the request's copy to
 `CopyProvider` (client components read it with `useCopy`), so the browser bundle carries no translations; Zod's own
 messages for the page language load on demand.
+Mobile data cache (`apps/mobile/src/lib/query-client.ts`): one QueryClient persisted to AsyncStorage (key
+`query-cache`) for 24 h, dropped on a new app version and wiped (memory + disk) on sign-out. Queries refetch when
+the app returns to the foreground. Mutations use `networkMode: 'always'` and no retry: offline they fail with an
+error at once and are never queued (decisions and show-up answers must not go out later by themselves). The
+cache is app-sandboxed but not encrypted; it holds what the screens loaded (e.g. client names and phones).
+
 Mobile: `LocaleProvider` (`apps/mobile/src/providers/locale.tsx`) picks the language saved on the device
 (SecureStore), else the device's (`Intl`), and offers `useCopy()`; the picker saves on the device and the account,
 and sign-in adopts the account's language (same rule as the web). `applyLocale` switches Zod's messages and

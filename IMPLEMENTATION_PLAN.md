@@ -132,8 +132,9 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [x] Navigation (expo-router): role-based tabs (owner vs staff): `/` routes by the active membership's role to
       `/owner` (Dashboard, Calendar, Appointments, Clients, More) or `/staff` (the web portal's five sections);
       no business → onboarding. Text-only tabs until an icon set is added
-- [ ] Shared API client + query hooks from `packages/shared`; offline-tolerant caching (persisted queries; never
-      silently queue decision/show-up mutations offline)
+- [x] Shared API client + query hooks from `packages/shared`; offline-tolerant caching (persisted queries; never
+      silently queue decision/show-up mutations offline): 24 h AsyncStorage cache, wiped at sign-out; mutations
+      fail at once offline (`src/lib/query-client.ts`)
 - [ ] Owner screens: Dashboard, Appointments (+ New/Edit booking with `bookingFormSchema` and `GET /availability`),
       Calendar (week grid + mini month: `GET /calendar`, `GET /calendar/month`), Clients (list/search, detail with
       notes, tags, block), Staff (list, add/edit with `staffFormSchema` + photo via `POST /staff/:id/photo-upload`,
