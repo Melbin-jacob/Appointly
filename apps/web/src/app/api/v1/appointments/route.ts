@@ -6,6 +6,7 @@ import {
   listAppointmentsQuerySchema,
 } from '@appointly/shared';
 
+import { track } from '@/server/analytics';
 import { assertSlot } from '@/server/booking-rules';
 import { notifyLater } from '@/server/notify';
 import { getAppointment, listAppointments } from '@/server/queries/appointments';
@@ -55,6 +56,7 @@ export const POST = withApi({
     });
     if (error) throw error;
     notifyLater(body.status === 'accepted' ? 'accepted' : 'requested', data.id);
+    track('first_booking', businessId, { source: 'shop' });
     return { appointment: await getAppointment(db, businessId, data.id) };
   },
 });

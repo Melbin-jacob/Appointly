@@ -14,6 +14,7 @@ import {
 } from '@appointly/shared';
 import { z } from 'zod';
 
+import { track } from './analytics';
 import { sendEmail } from './email';
 import { log } from './log';
 import { notifyLater } from './notify';
@@ -110,7 +111,8 @@ export async function createPublicBooking(
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<{ appointmentId: string; status: 'pending'; manageToken: string }> {
   const db = createAdminClient();
-  requireVerified(input.verificationToken, input.customer.email, await businessIdForSlug(input.businessSlug));
+  const businessId = await businessIdForSlug(input.businessSlug);
+  requireVerified(input.verificationToken, input.customer.email, businessId);
   try {
     await validatePublicSlot(db, {
       slug: input.businessSlug,
@@ -143,7 +145,10 @@ export async function createPublicBooking(
   if (error) throw error;
   const r = z.object({ id: z.string(), status: z.string(), replayed: z.boolean() }).parse(data);
   if (r.status !== 'pending') throw new ApiError('IDEMPOTENCY_CONFLICT');
-  if (!r.replayed) notifyLater('requested', r.id);
+  if (!r.replayed) {
+    notifyLater('requested', r.id);
+    track('first_booking', businessId, { source: 'online' });
+  }
   return { appointmentId: r.id, status: 'pending', manageToken: manageTokenFor(r.id) };
 }
 

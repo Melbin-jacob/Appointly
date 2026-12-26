@@ -76,7 +76,7 @@ async function wantsReviewRequest(
 }
 
 /** Claim the event; false when it was already dispatched (retry, rerun, repeated no-op decision). */
-async function claim(db: Db, key: string, businessId: string): Promise<boolean> {
+export async function claim(db: Db, key: string, businessId: string): Promise<boolean> {
   const { data, error } = await db
     .from('notification_events')
     .upsert(

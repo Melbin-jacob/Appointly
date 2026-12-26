@@ -1,5 +1,6 @@
 import { acceptInviteSchema, ApiError, staffResponseSchema } from '@appointly/shared';
 
+import { track } from '@/server/analytics';
 import { acceptInvite } from '@/server/invite-accept';
 import { getStaff } from '@/server/queries/staff';
 import { RATE_LIMITS } from '@/server/rate-limit';
@@ -21,6 +22,7 @@ export const POST = withApi({
     const u = mustUser(user);
     if (!u.email) throw new ApiError('FORBIDDEN', 'Your account has no email address');
     const { staffId, businessId } = await acceptInvite({ id: u.id, email: u.email }, body);
+    track('invite_accepted', businessId);
     return { staff: await getStaff(db, businessId, staffId) };
   },
 });

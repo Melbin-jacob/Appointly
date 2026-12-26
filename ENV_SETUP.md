@@ -110,7 +110,9 @@ Brand values (product name, domain, bundle id, scheme, support emails) are **not
 
 ### 2.7 Sentry & PostHog
 - [ ] Sentry projects web, mobile (EU/US region choice per D-13 review); DSNs into env; source maps in CI.
-- [ ] PostHog project; events listed in `IMPLEMENTATION_PLAN.md` Phase 3.
+- [ ] PostHog project (EU or US cloud; D-13 review); its project API key → `NEXT_PUBLIC_POSTHOG_KEY` and the
+      ingest host (e.g. `https://us.i.posthog.com`) → `NEXT_PUBLIC_POSTHOG_HOST`. Events are sent from the server
+      only (D-21); blank key = no analytics.
 
 ### 2.8 Mobile builds — App Store & Google Play
 - [ ] `apps/mobile/app.config.ts` reads name, slug, bundle id, scheme from `brand.ts`; permissions (photos for staff

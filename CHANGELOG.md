@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- PostHog milestone events sent from the server only, no cookies (D-21): signup, first service, first
+  staff invite, invite accepted, first booking, no-show marked. Trial-to-paid follows with Stripe billing.
 - Waitlist offers (D-20): a freed time is emailed to everyone waiting for it (at most once a day each), the
   link opens the booking page on that service and day, the first to book gets it, and booking marks the
   entry Booked. Email in all nine languages.

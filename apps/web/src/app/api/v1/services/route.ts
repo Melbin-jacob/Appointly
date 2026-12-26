@@ -1,6 +1,7 @@
 import { fromServiceInput } from '@appointly/db';
 import { createServiceSchema, serviceResponseSchema, servicesResponseSchema } from '@appointly/shared';
 
+import { track } from '@/server/analytics';
 import { getService, listServices } from '@/server/queries/business';
 import { mustMember, withApi } from '@/server/with-api';
 
@@ -33,6 +34,7 @@ export const POST = withApi({
       ...(staffIds === undefined ? {} : { p_staff_ids: staffIds }),
     });
     if (error) throw error;
+    track('first_service', businessId);
     return { service: await getService(db, businessId, data.id) };
   },
 });

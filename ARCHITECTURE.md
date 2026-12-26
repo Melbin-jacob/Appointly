@@ -45,7 +45,7 @@ flowchart LR
   API -->|checkout/portal| STR
   CRON -->|Bearer CRON_SECRET| API
   W & M & API --> SEN
-  W & M --> PH
+  API -->|milestone events| PH
 ```
 
 ### Key flows
@@ -89,6 +89,11 @@ Invite:   Owner POST /invites → Resend email → /join/[token] → Supabase si
   `/public/verify/start` 5/min/IP (plus 5 codes per email per business per hour in SQL). Over the limit:
   `429 RATE_LIMITED` with `Retry-After`. Keys hold a hash of the IP, never the IP. Upstash unreachable → allowed and
   logged (fail open); production without Upstash logs an error (limits are then per instance).
+- Analytics (D-21): `server/analytics.ts` `track()` sends PostHog events from the server after the response;
+  no browser script or cookies. Distinct id = business id, `$process_person_profile: false`. `signup`,
+  `first_service`, `first_staff_invite`, `first_booking` (`source: online|shop`) and `trial_to_paid` once per
+  business (claimed in `notification_events`); `invite_accepted`, `no_show_marked` every time. Off without
+  `NEXT_PUBLIC_POSTHOG_KEY`.
 - Input limits: JSON bodies 64 KB (16 KB on public routes), read as a stream and cut off at the limit (`413`);
   public URLs ≤ 2048 chars.
 - CORS: `/api/v1/public/*` allows any origin (third-party clients, no cookies; the widget itself frames `/book`). Everything else: same-origin + mobile

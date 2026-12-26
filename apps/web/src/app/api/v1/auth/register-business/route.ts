@@ -1,6 +1,7 @@
 import { toBusiness } from '@appointly/db';
 import { registerBusinessResponseSchema, registerBusinessSchema } from '@appointly/shared';
 
+import { track } from '@/server/analytics';
 import { RATE_LIMITS } from '@/server/rate-limit';
 import { withApi } from '@/server/with-api';
 
@@ -26,6 +27,7 @@ export const POST = withApi({
       p_timezone: body.timezone,
     });
     if (error) throw error;
+    track('signup', data.id);
     return { business: toBusiness(data) };
   },
 });

@@ -1,6 +1,7 @@
 import { showUpResponseSchema, showUpSchema, uuidSchema } from '@appointly/shared';
 import { z } from 'zod';
 
+import { track } from '@/server/analytics';
 import { notifyLater } from '@/server/notify';
 import { getAppointment } from '@/server/queries/appointments';
 import { mustMember, withApi } from '@/server/with-api';
@@ -24,6 +25,7 @@ export const POST = withApi({
     if (error) throw error;
     const appointment = await getAppointment(db, businessId, id);
     if (appointment.status === 'completed') notifyLater('review_request', id);
+    if (!body.showed) track('no_show_marked', businessId);
     return { appointment, reliability: appointment.client.reliability };
   },
 });

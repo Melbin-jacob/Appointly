@@ -119,8 +119,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
         Zod messages, `I18nManager` right-to-left for Arabic (applies on next launch)
   - [ ] 🔒 Native-speaker review of each draft: fr (first, Quebec), es, pt, pl, ar, hi, ta, zh
   - [ ] 🔒 French versions of the legal pages after the lawyer review (Quebec; D-19 open point)
-- [ ] PostHog analytics events (signup, first_service, first_staff_invite, invite_accepted, first_booking,
-      trial_to_paid, no_show_marked)
+- [x] PostHog analytics events (signup, first_service, first_staff_invite, invite_accepted, first_booking,
+      no_show_marked), server only, no cookies (D-21); `trial_to_paid` is sent from the Stripe webhook (Phase 5)
 - [x] Playwright e2e: signup→setup→invite→join→book→staff accept→show-up no-show→badge appears on next booking
       (`e2e/phase3-journey.spec.ts`; the badge shows for the staff member deciding and for the owner)
 - [ ] Phase 3 gate: e2e + lighthouse ≥ 90 perf/a11y on /book — checks built and passing in CI (Playwright project
@@ -162,7 +162,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
       device: right-to-left after the restart the picker asks for, and on first launch with an Arabic device
 
 ## Phase 5 — Payments, security & GTM polish
-- [ ] Stripe: products/prices (CAD, flat, D-12), checkout, portal, webhook with idempotency table, Stripe Tax 🔒
+- [ ] Stripe: products/prices (CAD, flat, D-12), checkout, portal, webhook with idempotency table, Stripe Tax 🔒;
+      the webhook calls `track('trial_to_paid', businessId)` when a trial becomes active (D-21)
       (first-invoice + card-upfront details)
 - [ ] Subscription state machine (trialing→active/past_due/canceled/restricted) + read-only enforcement
       (`SUBSCRIPTION_INACTIVE`) + tests
