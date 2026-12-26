@@ -526,6 +526,7 @@ export const en = {
       ready: 'Invite ready for {name}',
       readyHint: 'We’ve emailed it to them. You can also copy the link or send it from your own email app.',
       openEmail: '✉️ Open in email app',
+      shareLink: 'Share link',
       done: 'Done',
     },
     form: {

@@ -154,7 +154,9 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
         export stays web-only (needs a share-sheet dependency)
   - [x] Services (from More): list, add / edit (duration, clean-up, price, who can do it), two-tap remove,
         restore hidden ones
-  - [ ] Staff, Settings, Preview, Waitlist, Billing status, Notifications
+  - [x] Staff (from More): team list, add / edit, invite with share sheet and email app, resend, revoke,
+        two-tap remove access. Gap: no photo upload, and colour is a hex field (both need new pickers)
+  - [ ] Settings, Preview, Waitlist, Billing status, Notifications
 - [ ] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile +
       photo picker/resize
 - [ ] Join flow via deep link `<scheme>://join/<token>` / universal link

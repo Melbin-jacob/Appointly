@@ -1,8 +1,8 @@
 import type { PublicBusiness } from '@appointly/shared';
+import { hoursSummary } from '@appointly/shared';
 import { format, plural } from '@appointly/shared/copy';
 
 import { getServerCopy } from '@/lib/i18n/server';
-import { hoursSummary } from '@/lib/staff';
 
 /** Only plain https links from the shop's settings become links. */
 function safeHttps(url: string | null): string | null {

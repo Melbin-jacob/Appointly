@@ -1,6 +1,7 @@
 'use client';
 
-import { fitWithin } from './staff';
+import { fitWithin } from '@appointly/shared';
+
 import { supabaseBrowser } from './supabase-browser';
 
 export const PHOTO_PX = 256;

@@ -16,4 +16,5 @@ export * from './realtime';
 export * from './schemas';
 export * from './sentry-scrub';
 export * from './site-values';
+export * from './staff';
 export * from './time';

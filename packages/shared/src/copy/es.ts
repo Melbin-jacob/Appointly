@@ -713,6 +713,7 @@ export const es: Messages = {
       readyHint:
         'Le enviamos el enlace por correo. También puede copiarlo o enviarlo desde su propia aplicación de correo.',
       openEmail: '✉️ Abrir en la aplicación de correo',
+      shareLink: 'Compartir el enlace',
       done: 'Listo',
     },
     form: {

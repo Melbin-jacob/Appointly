@@ -11,6 +11,13 @@ export default function Tab() {
     <Screen title={t.shell.nav.more}>
       <Button
         variant="ghost"
+        label={t.staff.title}
+        onPress={() => {
+          router.push('/team');
+        }}
+      />
+      <Button
+        variant="ghost"
         label={t.services.title}
         onPress={() => {
           router.push('/services');

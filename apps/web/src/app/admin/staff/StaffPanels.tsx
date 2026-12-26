@@ -1,6 +1,7 @@
 'use client';
 
 import { type Invite, queryKeys, type Staff } from '@appointly/shared';
+import { hoursSummary } from '@appointly/shared';
 import { format, plural } from '@appointly/shared/copy';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -17,7 +18,6 @@ import { TwoTapButton } from '@/components/ui/TwoTapButton';
 import { api } from '@/lib/api-client';
 import { useCopy } from '@/lib/i18n/client';
 import { dateFmt } from '@/lib/i18n/intl';
-import { hoursSummary } from '@/lib/staff';
 
 type Modal = { kind: 'invite' } | { kind: 'add' } | { kind: 'edit'; staff: Staff } | null;
 

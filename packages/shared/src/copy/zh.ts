@@ -697,6 +697,7 @@ export const zh: Messages = {
       ready: '{name} 的邀请已准备好',
       readyHint: '我们已通过邮件发送链接。您也可以复制链接，或用自己的邮件应用发送。',
       openEmail: '✉️ 在邮件应用中打开',
+      shareLink: '分享链接',
       done: '完成',
     },
     form: {

@@ -730,6 +730,7 @@ export const fr: Messages = {
       readyHint:
         'Nous lui avons envoyé le lien par courriel. Vous pouvez aussi le copier ou l’envoyer depuis votre propre application de courriel.',
       openEmail: '✉️ Ouvrir dans l’application de courriel',
+      shareLink: 'Partager le lien',
       done: 'Terminé',
     },
     form: {

@@ -744,6 +744,7 @@ export const pl: Messages = {
       readyHint:
         'Wysłaliśmy link e-mailem. Możesz go też skopiować lub wysłać z własnej aplikacji pocztowej.',
       openEmail: '✉️ Otwórz w aplikacji pocztowej',
+      shareLink: 'Udostępnij link',
       done: 'Gotowe',
     },
     form: {

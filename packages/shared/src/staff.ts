@@ -1,6 +1,8 @@
-import type { Locale, StaffDayHours } from '@appointly/shared';
+import { intlLocale, type Locale } from './i18n';
+import type { StaffDayHours } from './schemas';
 
-import { dateFmt } from '@/lib/i18n/intl';
+const dateFmt = (locale: Locale, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(intlLocale(locale), options);
 
 /** Minutes from midnight → "9:00 a.m." in the locale's style. */
 export function minutesLabel(m: number, locale: Locale): string {

@@ -19,6 +19,7 @@ export function useActiveBusiness() {
     businessId: membership?.businessId ?? '',
     staffId: membership?.staffId ?? null,
     timezone: me.data?.activeBusiness?.timezone ?? 'UTC',
+    name: me.data?.activeBusiness?.name ?? '',
   };
 }
 

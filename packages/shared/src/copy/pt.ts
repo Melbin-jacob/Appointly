@@ -715,6 +715,7 @@ export const pt: Messages = {
       readyHint:
         'Enviamos o link por e-mail. Você também pode copiar ou enviar pelo seu próprio app de e-mail.',
       openEmail: '✉️ Abrir no app de e-mail',
+      shareLink: 'Compartilhar link',
       done: 'Pronto',
     },
     form: {

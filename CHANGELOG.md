@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Mobile Staff (owner, from More): team list, add and edit members, invite (share the link or open it in the
+  email app), resend or revoke invites, and remove access with two taps.
 - Mobile Services (owner, from More): add, edit, remove (two taps) and restore services, and choose who
   offers each one.
 - Mobile Clients: search, reliability badge, tags and blocked status; client detail with contact, figures,

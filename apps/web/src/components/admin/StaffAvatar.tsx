@@ -1,4 +1,4 @@
-import { initials } from '@/lib/staff';
+import { initials } from '@appointly/shared';
 
 const SIZE = { md: 'size-11 text-base', lg: 'size-16 text-xl' } as const;
 
