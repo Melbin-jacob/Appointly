@@ -2,6 +2,7 @@ export * from './api-client';
 export * from './appointments';
 export * from './booking-form';
 export * from './brand';
+export * from './calendar-grid';
 export * from './constants';
 export * from './copy';
 export * from './dashboard';

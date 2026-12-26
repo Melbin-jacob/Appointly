@@ -2,9 +2,9 @@
 
 import type { Locale } from '@appointly/shared';
 import { addDaysIso, type CalendarMonthResponse } from '@appointly/shared';
+import { addMonths, monthCells } from '@appointly/shared';
 import { plural } from '@appointly/shared/copy';
 
-import { addMonths, monthCells } from '@/lib/calendar-grid';
 import { useCopy } from '@/lib/i18n/client';
 import { dateFmt } from '@/lib/i18n/intl';
 

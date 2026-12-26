@@ -1,4 +1,5 @@
-import { addDaysIso, type CalendarResponse, zonedParts } from '@appointly/shared';
+import type { CalendarResponse } from './schemas';
+import { addDaysIso, zonedParts } from './time';
 
 type Day = CalendarResponse['days'][number];
 type Booking = Day['bookings'][number];

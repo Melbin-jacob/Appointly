@@ -2,6 +2,7 @@
 
 import type { Locale } from '@appointly/shared';
 import { addDaysIso, type Appointment, queryKeys, zonedParts } from '@appointly/shared';
+import { buildCalendarGrid, type GridChip, mondayOf } from '@appointly/shared';
 import { format, plural } from '@appointly/shared/copy';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type CSSProperties, useMemo, useState } from 'react';
@@ -14,7 +15,6 @@ import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { api } from '@/lib/api-client';
-import { buildCalendarGrid, type GridChip, mondayOf } from '@/lib/calendar-grid';
 import { useCopy } from '@/lib/i18n/client';
 import { dateFmt } from '@/lib/i18n/intl';
 import { useBusinessLookups } from '@/lib/use-business-lookups';

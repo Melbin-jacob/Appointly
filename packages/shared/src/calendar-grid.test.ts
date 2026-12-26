@@ -1,7 +1,7 @@
-import type { CalendarResponse } from '@appointly/shared';
 import { describe, expect, it } from 'vitest';
 
 import { addMonths, buildCalendarGrid, mondayOf, monthCells, weekdayOf } from './calendar-grid';
+import type { CalendarResponse } from './schemas';
 
 type Day = CalendarResponse['days'][number];
 type Booking = Day['bookings'][number];

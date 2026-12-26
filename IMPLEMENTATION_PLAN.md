@@ -148,7 +148,9 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
         show-up and correction, cancel with reason / late cancel
   - [x] New booking and Edit booking (`/booking/form`, `?id=` edits): client search or new, service, team
         member, a 60-day day strip and free times from `GET /availability`; taken times land on the time field
-  - [ ] Calendar, Clients, Staff, Services, Settings, Preview, Waitlist, Billing status, Notifications
+  - [x] Calendar: week grid from the shared `buildCalendarGrid`, scrolls sideways, chips open the booking; week
+        buttons instead of the web mini month
+  - [ ] Clients, Staff, Services, Settings, Preview, Waitlist, Billing status, Notifications
 - [ ] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile +
       photo picker/resize
 - [ ] Join flow via deep link `<scheme>://join/<token>` / universal link
