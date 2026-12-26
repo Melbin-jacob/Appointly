@@ -9,8 +9,6 @@ import {
   type CancellationPolicy,
   intlLocale,
   MAX_SPECIAL_DAYS,
-  minToTimeInput,
-  parseMin,
   type PolicyForm,
   policyFormSchema,
   queryKeys,
@@ -27,17 +25,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { type ReactNode, useState } from 'react';
-import {
-  type Control,
-  Controller,
-  type FieldPath,
-  type FieldValues,
-  useForm,
-  useWatch,
-} from 'react-hook-form';
-import { ActivityIndicator, Pressable, Switch, Text, View } from 'react-native';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { ErrorNotice } from '@/components/appointments';
+import { SwitchRow, TextInputField, TimeField } from '@/components/form-fields';
 import { Body, Button, Choices, Field, Notice, Screen } from '@/components/ui';
 import { useActiveBusiness } from '@/hooks/use-business';
 import { api } from '@/lib/api';
@@ -107,88 +99,6 @@ function Section({ title, intro, children }: { title: string; intro?: string; ch
       {intro ? <Body>{intro}</Body> : null}
       {children}
     </View>
-  );
-}
-
-/** A text field bound to a form field (strings only). */
-function TextInputField<F extends FieldValues>({
-  control,
-  name,
-  label,
-  error,
-  ...extra
-}: { control: Control<F>; name: FieldPath<F>; label: string; error?: string | undefined } & Partial<
-  Parameters<typeof Field>[0]
->) {
-  return (
-    <Controller
-      control={control}
-      name={name}
-      render={({ field }) => (
-        <Field
-          label={label}
-          value={field.value ?? ''}
-          onChangeText={field.onChange}
-          onBlur={field.onBlur}
-          error={error}
-          {...extra}
-        />
-      )}
-    />
-  );
-}
-
-/** Minutes from midnight typed as "09:00" or "9:00 AM"; unreadable text becomes NaN so the schema reports it. */
-function TimeField({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  onChange: (min: number) => void;
-}) {
-  const [text, setText] = useState(() => (Number.isNaN(value) ? '' : minToTimeInput(value)));
-  return (
-    <View style={{ flex: 1 }}>
-      <Field
-        label={label}
-        value={text}
-        placeholder="09:00"
-        autoCapitalize="characters"
-        autoCorrect={false}
-        onChangeText={(v) => {
-          setText(v);
-          onChange(parseMin(v) ?? Number.NaN);
-        }}
-      />
-    </View>
-  );
-}
-
-function SwitchRow({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="switch"
-      accessibilityState={{ checked: value }}
-      accessibilityLabel={label}
-      onPress={() => {
-        onChange(!value);
-      }}
-      style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12 }}
-    >
-      <Switch value={value} onValueChange={onChange} importantForAccessibility="no" />
-      <Text style={{ color: theme.colors.ink, flex: 1 }}>{label}</Text>
-    </Pressable>
   );
 }
 

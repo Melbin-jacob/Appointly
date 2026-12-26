@@ -1,8 +1,14 @@
+import { PortalStatus } from '@/components/portal';
+import { ServicesPanel } from '@/components/portal-forms';
 import { Screen } from '@/components/ui';
 import { useCopy } from '@/providers/locale';
 
-/** Tab shell (Phase 4 navigation); its content comes with the staff screens item. */
-export default function Tab() {
+export default function Services() {
   const t = useCopy();
-  return <Screen title={t.portal.tabs.services}>{null}</Screen>;
+  return (
+    <Screen title={t.portal.tabs.services}>
+      <PortalStatus />
+      <ServicesPanel />
+    </Screen>
+  );
 }

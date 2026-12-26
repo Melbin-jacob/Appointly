@@ -162,11 +162,11 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
   - [x] Notifications (from More): in-app list, newest first; tapping a booking one marks it read and
         opens it. Gap: the web has no notifications inbox yet
   - [ ] Preview, Billing status
-- [ ] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile +
-      photo picker/resize
+- [x] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile.
+      Gap: no photo picker/resize on mobile yet (staff change their photo on the web)
   - [x] Portal seam shared (`packages/shared/src/portal`: `liveSource(api, businessId)`, `previewSource`,
         `buildPreviewData`); Requests (accept / decline, warnings, booking updates), Appointments, show-up card
-  - [ ] Hours & time off, Services, Profile
+  - [x] Hours & time off (typed times and dates), Services I offer, Profile (no photo)
 - [ ] Join flow via deep link `<scheme>://join/<token>` / universal link
 - [ ] Accessibility pass on mobile (D-18): VoiceOver/TalkBack labels, 44 pt targets, Dynamic Type, reduced
       motion; error states with Try again
