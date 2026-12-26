@@ -1,7 +1,7 @@
 import type { Reliability } from '@appointly/shared';
+import { reliabilityText } from '@appointly/shared/copy';
 
 import { useCopy } from '@/lib/i18n/client';
-import { reliabilityText } from '@/lib/reliability';
 
 /** Red at ≥ 2 no-shows, amber for any other no-show or late cancel (PRD §2.3); nothing for a clean record. */
 export function ReliabilityBadge({ reliability }: { reliability: Reliability }) {

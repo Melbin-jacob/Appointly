@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Mobile Clients: search, reliability badge, tags and blocked status; client detail with contact, figures,
+  tags, online-booking block, team notes and recent bookings.
 - Mobile Calendar: the week grid with staff-coloured chips (dashed = awaiting approval), closed hours shaded,
   previous / next week, and a tap on a chip opens the booking.
 - Mobile New booking and Edit booking: pick or add the client, service, team member, day and one of the free

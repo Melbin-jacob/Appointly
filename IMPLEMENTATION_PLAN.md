@@ -150,7 +150,9 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
         member, a 60-day day strip and free times from `GET /availability`; taken times land on the time field
   - [x] Calendar: week grid from the shared `buildCalendarGrid`, scrolls sideways, chips open the booking; week
         buttons instead of the web mini month
-  - [ ] Clients, Staff, Services, Settings, Preview, Waitlist, Billing status, Notifications
+  - [x] Clients: search, badge, tags, blocked; client detail with tags, block, notes and history. Gap: CSV
+        export stays web-only (needs a share-sheet dependency)
+  - [ ] Staff, Services, Settings, Preview, Waitlist, Billing status, Notifications
 - [ ] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile +
       photo picker/resize
 - [ ] Join flow via deep link `<scheme>://join/<token>` / universal link

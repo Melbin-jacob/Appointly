@@ -20,6 +20,7 @@ export {
   translateValidation,
 } from './messages';
 export { type Plural, plural } from './plural';
+export { reliabilityText } from './reliability';
 
 /** Error code → user copy, in the copy's language (English by default). */
 export function errorCopy(
