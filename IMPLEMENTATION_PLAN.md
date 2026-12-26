@@ -175,8 +175,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
       the device and Home returns to it after sign-in or sign-up
 - [ ] Accessibility pass on mobile (D-18): VoiceOver/TalkBack labels, 44 pt targets, Dynamic Type, reduced
       motion; error states with Try again
-- [ ] Realtime on mobile: same `appointmentsSubscription` / `appointmentChangeKeys`, set the token before
-      joining, refetch on reconnect and on app foreground
+- [x] Realtime on mobile: same `appointmentsSubscription` / `appointmentChangeKeys`, set the token before
+      joining, refetch on reconnect and on app foreground (`useLiveUpdates`, mounted in the role tabs)
 - [ ] Links to Terms and Privacy (`/legal/*` on the web) in sign-up and settings (store requirement; D-17)
 - [x] Push: register token (`/devices`, after sign-in; unregistered at sign-out), taps open the right screen
       (staff → Requests with the show-up card, owner → the booking), foreground banners, a push refreshes the data. The show-up question is

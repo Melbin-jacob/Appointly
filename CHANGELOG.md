@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Mobile live updates: new requests, decisions and show-up answers appear without a refresh, and lists catch
+  up when the app returns to the foreground.
 - Mobile push notifications: the app registers for push after sign-in; banners show in the foreground and a
   tap opens Requests (staff, with the show-up question) or the booking (owner). Sign-out stops pushes to the device.
 - Mobile join screen: invite links (`<scheme>://join/<token>` or `https://<domain>/join/<token>`) open the app;

@@ -269,7 +269,8 @@ Any change invalidates `appointmentChangeKeys()` (every booking-derived query, c
 shells; it sets the Realtime token from the session before joining (otherwise the socket is anonymous and RLS
 filters everything out) and refetches once after a reconnect (missed events are not replayed). A booking moved
 away from a staff member is not delivered to them (RLS hides the new row); their list catches up on the next
-refetch (focus / navigation). `notifications` by user: published, no web consumer yet (the in-app inbox ships
+refetch (focus / navigation). Mobile: `hooks/use-live-updates.ts` in the role tabs (owner / staff), the
+same subscription; it also refetches when the app returns to the foreground. `notifications` by user: published, no web consumer yet (the in-app inbox ships
 with mobile push, Phase 4).
 
 Request/response schemas for every endpoint above live in `packages/shared/src/schemas/` (`business`, `staff`,

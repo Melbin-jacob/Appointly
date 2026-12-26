@@ -1,6 +1,7 @@
 import type { MemberRole } from '@appointly/shared';
 import { Redirect, Tabs } from 'expo-router';
 
+import { useLiveUpdates } from '@/hooks/use-live-updates';
 import { useMembership } from '@/hooks/use-me';
 import { useTheme } from '@/theme';
 
@@ -11,6 +12,7 @@ import { useTheme } from '@/theme';
 export function RoleTabs({ role, tabs }: { role: MemberRole; tabs: { name: string; title: string }[] }) {
   const theme = useTheme();
   const membership = useMembership();
+  useLiveUpdates(membership && membership.role === role ? membership : null);
   if (membership && membership.role !== role) return <Redirect href="/" />;
   return (
     <Tabs
