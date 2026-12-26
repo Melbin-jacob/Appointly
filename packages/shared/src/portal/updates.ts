@@ -1,4 +1,4 @@
-import type { Appointment } from '@appointly/shared';
+import type { Appointment } from '../schemas';
 
 export const UPDATES_DAYS = 14;
 

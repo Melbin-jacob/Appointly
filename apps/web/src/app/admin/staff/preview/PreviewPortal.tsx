@@ -1,5 +1,6 @@
 'use client';
 
+import { buildPreviewData, previewSource } from '@appointly/shared';
 import { format } from '@appointly/shared/copy';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
@@ -8,7 +9,6 @@ import { StaffPortal } from '@/components/portal/StaffPortal';
 import { useActiveBusiness } from '@/components/shell/ActiveBusiness';
 import { Notice } from '@/components/ui/notice';
 import { useCopy } from '@/lib/i18n/client';
-import { buildPreviewData, previewSource } from '@/lib/portal/preview';
 
 export function PreviewPortal() {
   const t = useCopy();

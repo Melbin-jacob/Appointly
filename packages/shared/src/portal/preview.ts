@@ -1,18 +1,15 @@
-import {
-  addDaysIso,
-  type Appointment,
-  type PendingRequest,
-  queryKeys,
-  type Reliability,
-  type Service,
-  type ShowUpDue,
-  type Staff,
-  type StaffHours,
-  type TimeOff,
-  zonedParts,
-  zonedToUtc,
-} from '@appointly/shared';
-
+import { queryKeys } from '../query-keys';
+import type {
+  Appointment,
+  PendingRequest,
+  Reliability,
+  Service,
+  ShowUpDue,
+  Staff,
+  StaffHours,
+  TimeOff,
+} from '../schemas';
+import { addDaysIso, zonedParts, zonedToUtc } from '../time';
 import type { PortalPart, PortalSource } from './source';
 
 /**

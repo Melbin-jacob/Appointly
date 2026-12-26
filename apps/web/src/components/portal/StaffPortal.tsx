@@ -1,11 +1,11 @@
 'use client';
 
+import type { PortalSource } from '@appointly/shared';
 import { format } from '@appointly/shared/copy';
 import { useMemo, useState } from 'react';
 
 import { StaffAvatar } from '@/components/admin/StaffAvatar';
 import { useCopy } from '@/lib/i18n/client';
-import type { PortalSource } from '@/lib/portal/source';
 import { useRovingTabs } from '@/lib/use-roving-tabs';
 
 import { AppointmentsTab } from './AppointmentsTab';

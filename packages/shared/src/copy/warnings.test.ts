@@ -1,6 +1,6 @@
-import { en } from '@appointly/shared/copy';
 import { describe, expect, it } from 'vitest';
 
+import { en } from './en';
 import { warningText } from './warnings';
 
 describe('warningText', () => {

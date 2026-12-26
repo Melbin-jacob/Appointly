@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import {
   appointmentSchema,
   pendingRequestSchema,
@@ -6,9 +8,7 @@ import {
   staffHoursSchema,
   staffSchema,
   timeOffSchema,
-} from '@appointly/shared';
-import { describe, expect, it } from 'vitest';
-
+} from '../schemas';
 import { buildPreviewData, previewSource } from './preview';
 import { recentDecisions } from './updates';
 

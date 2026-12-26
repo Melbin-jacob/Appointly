@@ -2,14 +2,13 @@
 
 import type { Locale } from '@appointly/shared';
 import type { PendingRequest } from '@appointly/shared';
-import { format } from '@appointly/shared/copy';
+import { format, warningText } from '@appointly/shared/copy';
 
 import { ApiErrorNotice } from '@/components/admin/ApiErrorNotice';
 import { AppointmentRow } from '@/components/admin/AppointmentRow';
 import { Button } from '@/components/ui/button';
 import { useCopy } from '@/lib/i18n/client';
 import { dateFmt } from '@/lib/i18n/intl';
-import { warningText } from '@/lib/portal/warnings';
 
 import { usePortal, usePortalQuery, usePortalWrite } from './PortalContext';
 import { useServiceLookups } from './useServiceLookups';

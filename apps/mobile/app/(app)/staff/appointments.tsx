@@ -1,8 +1,15 @@
+import { AppointmentsPanel, PortalStatus, ShowUpCard } from '@/components/portal';
 import { Screen } from '@/components/ui';
 import { useCopy } from '@/providers/locale';
 
-/** Tab shell (Phase 4 navigation); its content comes with the staff screens item. */
-export default function Tab() {
+/** My appointments, with the show-up question when one is due. */
+export default function Appointments() {
   const t = useCopy();
-  return <Screen title={t.portal.tabs.appointments}>{null}</Screen>;
+  return (
+    <Screen title={t.portal.tabs.appointments}>
+      <PortalStatus />
+      <ShowUpCard />
+      <AppointmentsPanel />
+    </Screen>
+  );
 }

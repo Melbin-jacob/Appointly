@@ -23,6 +23,7 @@ export { type Plural, plural } from './plural';
 export { reliabilityText } from './reliability';
 export { serviceMeta, serviceStaffText } from './services';
 export { wantedDates } from './waitlist';
+export { warningText } from './warnings';
 
 /** Error code → user copy, in the copy's language (English by default). */
 export function errorCopy(

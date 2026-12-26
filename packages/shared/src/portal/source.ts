@@ -1,18 +1,16 @@
-import {
-  type Appointment,
-  type CreateTimeOffInput,
-  type PendingRequest,
-  queryKeys,
-  type Service,
-  type ShowUpDue,
-  type Staff,
-  type StaffHours,
-  type TimeOff,
-  type UpdateMyStaffInput,
-} from '@appointly/shared';
-
-import { api } from '../api-client';
-import { uploadSigned } from '../photo-upload';
+import type { ApiClient } from '../api-client';
+import { queryKeys } from '../query-keys';
+import type {
+  Appointment,
+  CreateTimeOffInput,
+  PendingRequest,
+  Service,
+  ShowUpDue,
+  Staff,
+  StaffHours,
+  TimeOff,
+  UpdateMyStaffInput,
+} from '../schemas';
 import { recentDecisions, UPDATES_DAYS } from './updates';
 
 /** What a staff-portal screen reads; each part has its own query key. */
@@ -48,7 +46,19 @@ export interface PortalSource {
   setServices: (serviceIds: string[]) => Promise<void>;
 }
 
-export function liveSource(businessId: string): PortalSource {
+/**
+ * Live data through the caller's API client. `uploadSigned` puts a resized photo in Storage and returns its
+ * public URL (web); without it `uploadPhoto` fails (mobile has no photo picker yet).
+ */
+export function liveSource(
+  api: ApiClient,
+  businessId: string,
+  uploadSigned?: (
+    bucket: 'staff-photos',
+    signed: { token: string; publicUrl: string },
+    blob: Blob,
+  ) => Promise<string>,
+): PortalSource {
   const k: Record<PortalPart, readonly unknown[]> = {
     pending: queryKeys.pendingMine(businessId),
     upcoming: queryKeys.myBookings(businessId, 'upcoming'),
@@ -122,6 +132,7 @@ export function liveSource(businessId: string): PortalSource {
         ...ctx,
         body: { contentType: 'image/jpeg', size: jpeg.size },
       });
+      if (!uploadSigned) throw new Error('Photo upload is not available here');
       const url = await uploadSigned('staff-photos', signed, jpeg);
       await api.call('staffMe.update', { ...ctx, body: { photoUrl: url } });
       return url;

@@ -1,10 +1,10 @@
 'use client';
 
+import type { PortalPart, PortalSource } from '@appointly/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, type ReactNode, useContext } from 'react';
 
 import { useCopy } from '@/lib/i18n/client';
-import type { PortalPart, PortalSource } from '@/lib/portal/source';
 
 interface Portal {
   source: PortalSource;

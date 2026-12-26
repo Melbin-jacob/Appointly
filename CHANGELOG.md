@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Mobile staff Requests and Appointments: accept or decline requests (with warnings and hold time), see
+  booking updates and upcoming bookings, and answer the show-up question.
 - Mobile Notifications (from More): in-app notifications, newest first, with unread marked; tapping one
   about a booking opens it.
 - Mobile Waitlist (owner, from More): open and closed entries; mark contacted or booked, remove with two

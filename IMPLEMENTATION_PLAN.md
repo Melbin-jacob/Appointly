@@ -164,6 +164,9 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
   - [ ] Preview, Billing status
 - [ ] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile +
       photo picker/resize
+  - [x] Portal seam shared (`packages/shared/src/portal`: `liveSource(api, businessId)`, `previewSource`,
+        `buildPreviewData`); Requests (accept / decline, warnings, booking updates), Appointments, show-up card
+  - [ ] Hours & time off, Services, Profile
 - [ ] Join flow via deep link `<scheme>://join/<token>` / universal link
 - [ ] Accessibility pass on mobile (D-18): VoiceOver/TalkBack labels, 44 pt targets, Dynamic Type, reduced
       motion; error states with Try again

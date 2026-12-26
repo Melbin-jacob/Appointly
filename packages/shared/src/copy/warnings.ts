@@ -1,4 +1,4 @@
-import type { Copy, Messages } from '@appointly/shared/copy';
+import type { Copy, Messages } from './messages';
 
 type Code = keyof Copy['portal']['warnings'];
 
