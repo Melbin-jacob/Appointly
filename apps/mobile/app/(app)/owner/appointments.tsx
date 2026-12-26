@@ -56,6 +56,12 @@ export default function Appointments() {
 
   return (
     <Screen title={t.shell.nav.appointments}>
+      <Button
+        label={t.bookingForm.open}
+        onPress={() => {
+          router.push('/booking/form');
+        }}
+      />
       <TabStrip
         tabs={APPOINTMENT_TABS}
         value={tab}

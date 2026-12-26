@@ -1,4 +1,4 @@
-import type { Service, Staff } from '@appointly/shared';
+import type { Service, Staff } from './schemas';
 
 /** Active staff who offer `service` (all of them for "any" services), in list order. */
 export function eligibleStaff(

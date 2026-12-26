@@ -9,6 +9,7 @@ import {
   queryKeys,
   toPublicBooking,
 } from '@appointly/shared';
+import { isSlotError } from '@appointly/shared';
 import { errorCopy, format } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -23,7 +24,6 @@ import { TextField } from '@/components/ui/text-field';
 import { TextAreaField } from '@/components/ui/TextAreaField';
 import { api } from '@/lib/api-client';
 import { dayLabel, nextDays, priceLabel, serviceGroups, staffFor, whenLabel } from '@/lib/book/helpers';
-import { isSlotError } from '@/lib/booking-form';
 import { useCopy } from '@/lib/i18n/client';
 import { dateFmt } from '@/lib/i18n/intl';
 import { localized } from '@/lib/i18n/resolver';

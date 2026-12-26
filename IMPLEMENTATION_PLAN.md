@@ -146,8 +146,9 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
         with ✓ / ✕ and Decide myself)
   - [x] Booking details (`/booking/[id]`, loaded by id): contact, reliability, notes; decide with a message,
         show-up and correction, cancel with reason / late cancel
-  - [ ] Edit booking and New booking; then Calendar, Clients, Staff, Services, Settings, Preview, Waitlist,
-        Billing status, Notifications
+  - [x] New booking and Edit booking (`/booking/form`, `?id=` edits): client search or new, service, team
+        member, a 60-day day strip and free times from `GET /availability`; taken times land on the time field
+  - [ ] Calendar, Clients, Staff, Services, Settings, Preview, Waitlist, Billing status, Notifications
 - [ ] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile +
       photo picker/resize
 - [ ] Join flow via deep link `<scheme>://join/<token>` / universal link

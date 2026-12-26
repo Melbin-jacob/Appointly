@@ -1,5 +1,6 @@
 export * from './api-client';
 export * from './appointments';
+export * from './booking-form';
 export * from './brand';
 export * from './constants';
 export * from './copy';

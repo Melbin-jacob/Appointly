@@ -46,7 +46,7 @@ function Heading({ children }: { children: string }) {
 export default function BookingDetails() {
   const t = useCopy();
   const theme = useTheme();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, created } = useLocalSearchParams<{ id: string; created?: string }>();
   const { businessId, timezone, staffId } = useActiveBusiness();
   const lookups = useBusinessLookups(businessId);
   const q = useAppointment(businessId, id);
@@ -56,7 +56,8 @@ export default function BookingDetails() {
   const [cancelling, setCancelling] = useState(false);
   const [reason, setReason] = useState('');
   const [lateCancel, setLateCancel] = useState(false);
-  const [done, setDone] = useState<string | null>(null);
+  // Arriving from New booking: say it worked (the client's name is filled in once the booking loads).
+  const [done, setDone] = useState<string | null>(created ? t.bookingForm.created : null);
 
   const close = (
     <Button
@@ -114,7 +115,7 @@ export default function BookingDetails() {
           </Text>
         ) : null}
       </View>
-      {done ? <Notice tone="success">{done}</Notice> : null}
+      {done ? <Notice tone="success">{format(done, { client })}</Notice> : null}
 
       <Detail label={t.appointments.drawer.when}>
         {`${dateTime.format(new Date(appt.start))} · ${format(t.dashboard.duration, { n: minutes })}`}
@@ -245,6 +246,16 @@ export default function BookingDetails() {
         </View>
       ) : null}
 
+      {cancellable && !cancelling ? (
+        <Button
+          variant="ghost"
+          label={t.bookingForm.edit}
+          onPress={() => {
+            setDone(null);
+            router.push({ pathname: '/booking/form', params: { id: appt.id } });
+          }}
+        />
+      ) : null}
       {cancellable ? (
         cancelling ? (
           <View

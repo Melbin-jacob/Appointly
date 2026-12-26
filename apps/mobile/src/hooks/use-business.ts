@@ -1,4 +1,10 @@
-import { type Appointment, appointmentChangeKeys, queryKeys } from '@appointly/shared';
+import {
+  type Appointment,
+  appointmentChangeKeys,
+  type CreateAppointmentInput,
+  queryKeys,
+  type UpdateAppointmentInput,
+} from '@appointly/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
@@ -44,15 +50,16 @@ export function useBusinessLookups(businessId: string): Lookups {
 }
 
 /** One booking, by id (details screen; also the target of push deep links later). */
-export function useAppointment(businessId: string, id: string) {
+export function useAppointment(businessId: string, id: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: queryKeys.appointments(businessId, { id }),
     queryFn: ({ signal }) => api.call('appointments.get', { params: { id }, businessId, signal }),
   });
 }
 
 /**
- * Decide / cancel / show-up for bookings (web parity with `useAppointmentActions`). Not optimistic: the server
+ * Decide / cancel / show-up / create / edit for bookings (web parity with `useAppointmentActions`). Not optimistic: the server
  * may refuse (e.g. a lapsed hold), so there is nothing to roll back; on success every booking, client and
  * analytics query of the business is refetched.
  */
@@ -87,5 +94,14 @@ export function useAppointmentActions(businessId: string) {
       api.call('appointments.showUp', { params: { id }, body: { showed }, businessId }),
     onSuccess,
   });
-  return { decide, cancel, showUp };
+  const create = useMutation({
+    mutationFn: (body: CreateAppointmentInput) => api.call('appointments.create', { body, businessId }),
+    onSuccess,
+  });
+  const update = useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: UpdateAppointmentInput }) =>
+      api.call('appointments.update', { params: { id }, body: patch, businessId }),
+    onSuccess,
+  });
+  return { decide, cancel, showUp, create, update };
 }

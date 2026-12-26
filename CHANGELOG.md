@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Mobile New booking and Edit booking: pick or add the client, service, team member, day and one of the free
+  times; a time taken meanwhile shows on the time field and the times reload.
 - Mobile booking details: tap a client on Appointments for contact, reliability and notes, then accept or
   decline with a message, record or correct show-up, or cancel (reason, late cancel).
 - Mobile owner Dashboard (today's figures, Today / Upcoming / Pending) and Appointments (status tabs, Load more,

@@ -135,12 +135,85 @@ export function Notice({ tone, children }: { tone: 'error' | 'info' | 'success';
   );
 }
 
+/**
+ * Pick one of a few options (mobile stand-in for a select / radio group): 44 pt buttons announced as radios,
+ * wrapping onto lines, or one scrolling line with `scroll`.
+ */
+export function Choices<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  scroll = false,
+  error,
+}: {
+  label: string;
+  options: readonly { value: T; label: string; hint?: string | undefined }[];
+  value: T | '';
+  onChange: (value: T) => void;
+  scroll?: boolean;
+  error?: string | undefined;
+}) {
+  const t = useTheme();
+  const items = options.map((o) => {
+    const on = o.value === value;
+    return (
+      <Pressable
+        key={o.value}
+        accessibilityRole="radio"
+        accessibilityState={{ checked: on }}
+        accessibilityLabel={o.hint ? `${o.label}, ${o.hint}` : o.label}
+        onPress={() => {
+          onChange(o.value);
+        }}
+        style={[
+          styles.choice,
+          {
+            borderRadius: t.radius.control,
+            borderColor: on ? t.colors.gold : t.colors.border,
+            backgroundColor: on ? t.colors['gold-lt'] : t.colors.card,
+          },
+        ]}
+      >
+        <Text style={{ color: t.colors.ink, fontWeight: on ? '700' : '400' }}>{o.label}</Text>
+        {o.hint ? <Text style={{ color: t.colors['ink-3'], fontSize: 13 }}>{o.hint}</Text> : null}
+      </Pressable>
+    );
+  });
+  return (
+    <View style={styles.field} accessibilityRole="radiogroup" accessibilityLabel={label}>
+      <Text style={{ color: t.colors['ink-2'], fontWeight: '600' }}>{label}</Text>
+      {scroll ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <View style={styles.choices}>{items}</View>
+        </ScrollView>
+      ) : (
+        <View style={[styles.choices, styles.wrap]}>{items}</View>
+      )}
+      {error ? (
+        <Text accessibilityLiveRegion="polite" style={{ color: t.colors.rose }}>
+          {error}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
 export function Body({ children }: { children: ReactNode }) {
   const t = useTheme();
   return <Text style={{ color: t.colors['ink-2'], fontSize: 16, lineHeight: 24 }}>{children}</Text>;
 }
 
 const styles = StyleSheet.create({
+  choice: {
+    minHeight: 44,
+    justifyContent: 'center',
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  choices: { flexDirection: 'row', gap: 8 },
+  wrap: { flexWrap: 'wrap' },
   flex: { flex: 1 },
   content: { gap: 16, flexGrow: 1 },
   title: { fontSize: 28, fontWeight: '700', marginBottom: 8 },

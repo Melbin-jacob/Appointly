@@ -12,6 +12,7 @@ import {
   toUpdateAppointment,
   zonedParts,
 } from '@appointly/shared';
+import { eligibleStaff, isSlotError } from '@appointly/shared';
 import { errorCopy, format } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
@@ -22,7 +23,6 @@ import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/SelectField';
 import { TextField } from '@/components/ui/text-field';
 import { api } from '@/lib/api-client';
-import { eligibleStaff, isSlotError } from '@/lib/booking-form';
 import { useCopy } from '@/lib/i18n/client';
 import { dateFmt } from '@/lib/i18n/intl';
 import { localized } from '@/lib/i18n/resolver';
