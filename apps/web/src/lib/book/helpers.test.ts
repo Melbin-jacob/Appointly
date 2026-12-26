@@ -1,7 +1,7 @@
 import type { PublicBusiness } from '@appointly/shared';
 import { describe, expect, it } from 'vitest';
 
-import { dayLabel, nextDays, priceLabel, serviceGroups, staffFor, whenLabel } from './helpers';
+import { dayLabel, nextDays, offerStart, priceLabel, serviceGroups, staffFor, whenLabel } from './helpers';
 
 type Service = PublicBusiness['services'][number];
 type Staff = PublicBusiness['staff'][number];
@@ -26,6 +26,23 @@ const person = (id: string, serviceIds: string[]): Staff => ({
 
 describe('booking page helpers', () => {
   const staff = [person('devon', ['cut', 'beard']), person('aisha', ['cut'])];
+
+  it('opens a waitlist offer link on its service and day, and ignores links that no longer fit', () => {
+    const pub = { staff } as PublicBusiness;
+    const today = '2027-03-10';
+    expect(offerStart(pub, { service: 'beard', date: '2027-03-12', staff: 'devon' }, today)).toEqual({
+      serviceId: 'beard',
+      staffId: 'devon',
+      date: '2027-03-12',
+    });
+    expect(
+      offerStart(pub, { service: 'beard', date: '2027-03-12', staff: 'aisha' }, today)?.staffId,
+    ).toBeNull();
+    expect(offerStart(pub, { service: 'gone', date: '2027-03-12' }, today)).toBeNull();
+    expect(offerStart(pub, { service: 'cut', date: '2027-03-09' }, today)).toBeNull();
+    expect(offerStart(pub, { service: 'cut', date: 'soon' }, today)).toBeNull();
+    expect(offerStart(pub, {}, today)).toBeNull();
+  });
 
   it('lists who offers a service', () => {
     expect(staffFor(staff, 'cut').map((s) => s.id)).toEqual(['devon', 'aisha']);

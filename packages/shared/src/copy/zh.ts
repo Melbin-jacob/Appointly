@@ -1046,6 +1046,9 @@ export const zh: Messages = {
       rescheduledSubject: '时间已更改：{business} 的 {service}，{when}',
       rescheduledBody:
         '{name}您好：\n\n{business} 调整了您的预约：与 {staff} 的 {service} 改为 {when}。{note}\n\n查看或取消：{link}',
+      waitlistOfferSubject: '{business} 有空档了：{when}',
+      waitlistOfferBody:
+        '{name}您好：\n\n您在等待的时间在 {business} 空出来了：{service}，{when}。\n\n先预约者得。在这里预约：{link}\n\n您收到此邮件是因为您加入了候补名单。',
       declinedSubject: '{business} 无法接受您的预约',
       declinedBody:
         '{name}您好：\n\n很抱歉，{business} 无法接受您在 {when} 的 {service} 预约请求。{note}\n\n您可以另选时间：{bookLink}',

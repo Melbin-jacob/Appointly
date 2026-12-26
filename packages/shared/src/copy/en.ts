@@ -889,6 +889,9 @@ export const en = {
       rescheduledSubject: 'New time: {service} at {business}, {when}',
       rescheduledBody:
         'Hi {name},\n\n{business} moved your booking: {service} with {staff} is now on {when}.{note}\n\nView or cancel: {link}',
+      waitlistOfferSubject: 'A time opened at {business}: {when}',
+      waitlistOfferBody:
+        'Hi {name},\n\nA time you were waiting for opened up at {business}: {service}, {when}.\n\nIt goes to whoever books first. Book it here: {link}\n\nYou are getting this because you joined the waitlist.',
       declinedSubject: "{business} couldn't take your booking",
       declinedBody:
         "Hi {name},\n\nSorry, {business} couldn't take your request for {service} on {when}.{note}\n\nYou can pick another time: {bookLink}",

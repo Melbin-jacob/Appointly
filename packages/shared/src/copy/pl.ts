@@ -1117,6 +1117,9 @@ export const pl: Messages = {
       rescheduledSubject: 'Nowy termin: {service}, {business}, {when}',
       rescheduledBody:
         'Cześć, {name}!\n\n{business} przeniósł Twoją rezerwację: {service} u {staff} jest teraz {when}.{note}\n\nZobacz lub anuluj: {link}',
+      waitlistOfferSubject: 'Zwolnił się termin w {business}: {when}',
+      waitlistOfferBody:
+        'Cześć, {name}!\n\nZwolnił się termin, na który czekasz, w {business}: {service}, {when}.\n\nOtrzyma go osoba, która zarezerwuje pierwsza. Zarezerwuj tutaj: {link}\n\nOtrzymujesz tę wiadomość, bo zapisano Cię na listę oczekujących.',
       declinedSubject: '{business} nie mógł przyjąć Twojej rezerwacji',
       declinedBody:
         'Cześć, {name}!\n\nNiestety {business} nie mógł przyjąć Twojej prośby: {service}, {when}.{note}\n\nMożesz wybrać inny termin: {bookLink}',

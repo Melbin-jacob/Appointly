@@ -27,6 +27,32 @@ export function serviceGroups(
   return [...groups.entries()].sort(([a], [b]) => (a === null ? -1 : b === null ? 1 : 0));
 }
 
+/**
+ * Where a waitlist offer link (`?service=&date=&staff=`, D-20) opens the flow: that service on that day,
+ * with that team member if they still offer it, else anyone. Null when the link no longer fits the page.
+ */
+export function offerStart(
+  pub: PublicBusiness,
+  q: { service?: string; date?: string; staff?: string },
+  today: string,
+): { serviceId: string; staffId: string | null; date: string } | null {
+  const eligible = staffFor(pub.staff, q.service);
+  if (
+    eligible.length === 0 ||
+    !q.service ||
+    !q.date ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(q.date) ||
+    q.date < today
+  ) {
+    return null;
+  }
+  return {
+    serviceId: q.service,
+    staffId: eligible.some((s) => s.id === q.staff) ? (q.staff ?? null) : null,
+    date: q.date,
+  };
+}
+
 /** `count` consecutive calendar dates from `today` ("YYYY-MM-DD"). */
 export function nextDays(today: string, count = DAY_STRIP): string[] {
   return Array.from({ length: count }, (_, i) => addDaysIso(today, i));

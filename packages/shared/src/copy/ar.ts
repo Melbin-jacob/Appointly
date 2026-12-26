@@ -1147,6 +1147,9 @@ export const ar: Messages = {
       rescheduledSubject: 'موعد جديد: {service} لدى {business}، {when}',
       rescheduledBody:
         'مرحبًا {name}،\n\nنقل {business} حجزك: أصبح موعد {service} مع {staff} في {when}.{note}\n\nللعرض أو الإلغاء: {link}',
+      waitlistOfferSubject: 'توفّر موعد لدى {business}: {when}',
+      waitlistOfferBody:
+        'مرحبًا {name}،\n\nتوفّر موعد كنت تنتظره لدى {business}: {service}، {when}.\n\nسيكون لمن يحجز أولًا. احجز من هنا: {link}\n\nتصلك هذه الرسالة لأنك انضممت إلى قائمة الانتظار.',
       declinedSubject: 'لم يتمكن {business} من قبول حجزك',
       declinedBody:
         'مرحبًا {name}،\n\nنأسف، لم يتمكن {business} من قبول طلبك لخدمة {service} في {when}.{note}\n\nيمكنك اختيار وقت آخر: {bookLink}',

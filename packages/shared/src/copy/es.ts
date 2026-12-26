@@ -1069,6 +1069,9 @@ export const es: Messages = {
       rescheduledSubject: 'Nueva hora: {service} en {business}, {when}',
       rescheduledBody:
         'Hola, {name}:\n\n{business} cambió su reserva: {service} con {staff} ahora es el {when}.{note}\n\nVer o cancelar: {link}',
+      waitlistOfferSubject: 'Se liberó una hora en {business}: {when}',
+      waitlistOfferBody:
+        'Hola, {name}:\n\nSe liberó una hora que esperaba en {business}: {service}, el {when}.\n\nSerá para quien reserve primero. Resérvela aquí: {link}\n\nRecibe este mensaje porque se unió a la lista de espera.',
       declinedSubject: '{business} no pudo aceptar su reserva',
       declinedBody:
         'Hola, {name}:\n\nLo sentimos, {business} no pudo aceptar su solicitud de {service} el {when}.{note}\n\nPuede elegir otro horario: {bookLink}',

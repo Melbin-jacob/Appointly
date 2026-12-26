@@ -1,7 +1,7 @@
 -- Waitlist: only the shop's owner reads or changes it (policy `waitlist_owner`); staff, other owners and anon
 -- see nothing. Rows are written by `public_join_waitlist` (130-public-writes).
 begin;
-select plan(9);
+select plan(15);
 
 insert into auth.users (id, email, email_confirmed_at) values
   ('aa160000-0000-4000-8000-000000000001', 'owner@wl.dev', now()),
@@ -54,6 +54,44 @@ select throws_ok($$ insert into public.waitlist (business_id, customer_id, date_
 select tests.authenticate_as_anon();
 select throws_ok($$ select id from public.waitlist $$, '42501', null, 'anonymous visitors cannot read it');
 select tests.clear_authentication();
+
+-- ── Offers (D-20) ───────────────────────────────────────────────────────────────────────────────────
+reset role;
+insert into public.customers (id, business_id, name, email) values
+  ('aa160000-4444-4000-8000-000000000003', 'aa160000-1111-4000-8000-000000000001', 'Bo', 'bo@wl.dev');
+update public.waitlist set status = 'waiting', offered_at = null where id = 'aa160000-5555-4000-8000-000000000001';
+insert into public.appointments (id, business_id, customer_id, staff_id, service_id, starts_at, ends_at, status)
+select ('aa160000-6666-4000-8000-00000000000' || n)::uuid, 'aa160000-1111-4000-8000-000000000001',
+       'aa160000-4444-4000-8000-000000000003', 'aa160000-2222-4000-8000-000000000001',
+       'aa160000-3333-4000-8000-000000000001', s, s + interval '30 minutes', st
+from (values (1, 'accepted', ((current_date + 3)::timestamp + interval '15 hours') at time zone 'America/Toronto'),
+             (2, 'cancelled', ((current_date + 3)::timestamp + interval '16 hours') at time zone 'America/Toronto'),
+             (3, 'cancelled', ((current_date + 4)::timestamp + interval '16 hours') at time zone 'America/Toronto'))
+  as v(n, st, s);
+set local role service_role;
+select is((select count(*)::int from public.claim_waitlist_offers('aa160000-6666-4000-8000-000000000001')), 0,
+  'a booking that still holds its time offers nothing');
+select is((select email from public.claim_waitlist_offers('aa160000-6666-4000-8000-000000000002')), 'ana@wl.dev',
+  'a freed time on a waited-for day offers it to the matching entry');
+select is((select count(*)::int from public.claim_waitlist_offers('aa160000-6666-4000-8000-000000000002')), 0,
+  'at most one offer per entry per day');
+reset role;
+update public.waitlist set offered_at = null where id = 'aa160000-5555-4000-8000-000000000001';
+set local role service_role;
+select is((select count(*)::int from public.claim_waitlist_offers('aa160000-6666-4000-8000-000000000003')), 0,
+  'a freed time outside the waited-for dates offers nothing');
+reset role;
+select tests.authenticate_as('aa160000-0000-4000-8000-000000000001');
+select throws_ok($$ select * from public.claim_waitlist_offers('aa160000-6666-4000-8000-000000000002') $$,
+  '42501', null, 'owners cannot claim offers');
+select tests.clear_authentication();
+insert into public.appointments (business_id, customer_id, staff_id, service_id, starts_at, ends_at)
+values ('aa160000-1111-4000-8000-000000000001', 'aa160000-4444-4000-8000-000000000001',
+        'aa160000-2222-4000-8000-000000000001', 'aa160000-3333-4000-8000-000000000001',
+        ((current_date + 3)::timestamp + interval '16 hours') at time zone 'America/Toronto',
+        ((current_date + 3)::timestamp + interval '16 hours 30 minutes') at time zone 'America/Toronto');
+select is((select status from public.waitlist where id = 'aa160000-5555-4000-8000-000000000001'), 'booked',
+  'booking a waited-for day marks the entry Booked');
 
 select * from finish();
 rollback;

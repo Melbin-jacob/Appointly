@@ -1068,6 +1068,9 @@ export const ta: Messages = {
       rescheduledSubject: 'புதிய நேரம்: {business} இல் {service}, {when}',
       rescheduledBody:
         'வணக்கம் {name},\n\n{business} உங்கள் முன்பதிவை மாற்றியுள்ளது: {staff} உடன் {service} இப்போது {when} அன்று.{note}\n\nபார்க்க அல்லது ரத்து செய்ய: {link}',
+      waitlistOfferSubject: '{business} இல் ஒரு நேரம் காலியானது: {when}',
+      waitlistOfferBody:
+        'வணக்கம் {name},\n\nநீங்கள் காத்திருந்த நேரம் {business} இல் காலியானது: {service}, {when}.\n\nமுதலில் முன்பதிவு செய்பவருக்குக் கிடைக்கும். இங்கே முன்பதிவு செய்யுங்கள்: {link}\n\nநீங்கள் காத்திருப்புப் பட்டியலில் சேர்ந்ததால் இந்தச் செய்தி வந்துள்ளது.',
       declinedSubject: '{business} உங்கள் முன்பதிவை ஏற்க முடியவில்லை',
       declinedBody:
         'வணக்கம் {name},\n\nமன்னிக்கவும், {when} அன்று {service} க்கான உங்கள் கோரிக்கையை {business} ஏற்க முடியவில்லை.{note}\n\nவேறு நேரத்தைத் தேர்ந்தெடுக்கலாம்: {bookLink}',

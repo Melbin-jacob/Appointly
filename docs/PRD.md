@@ -139,7 +139,7 @@ Example monthly price (30-day month): owner only $30 · owner + 1 staff $45 · o
 5. **Pending bookings reserving time** — currently they do *not* reserve a slot until accepted.
 6. Admin-created bookings visible to the staff portal (today staff only see rows present in static page data + db notices/decisions).
 7. Waitlist (table exists in schema 001), cancellation fees/deposits (`cancellation_policy` table exists), reviews, client notes/tags, blocked clients.
-   - *Web build (Phase 3, D-16):* a fully booked day on `/book/[slug]` offers **Join the waitlist** (name, email + code, optional phone, from/until dates, preferred time); owners see **Waitlist** in the admin menu and mark entries Contacted / Booked / Remove. A completed visit sends one "How was your visit?" email; the customer rates 1–5 stars on the booking's manage page.
+   - *Web build (Phase 3, D-16):* a fully booked day on `/book/[slug]` offers **Join the waitlist** (name, email + code, optional phone, from/until dates, preferred time); owners see **Waitlist** in the admin menu and mark entries Contacted / Booked / Remove. A completed visit sends one "How was your visit?" email; the customer rates 1–5 stars on the booking's manage page. When a matching time frees up (declined, cancelled or expired booking), everyone waiting for it gets an email and the first to book gets it (D-20); at most one such email per entry per day; booking it marks the entry Booked.
 8. Analytics, Stripe billing UI, QR code, share link (prior backend/mobile).
 9. Customer-facing reliability policy (e.g., require deposit for flagged clients) — *not discussed; suggestion only*.
 

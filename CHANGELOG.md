@@ -3,6 +3,10 @@
 All notable changes to this project are documented here (Keep a Changelog style, newest first).
 
 ## [Unreleased]
+### Added
+- Waitlist offers (D-20): a freed time is emailed to everyone waiting for it (at most once a day each), the
+  link opens the booking page on that service and day, the first to book gets it, and booking marks the
+  entry Booked. Email in all nine languages.
 ### Fixed (audit)
 - Moving a booking now tells the customer the new time (email, and SMS where enabled); a newly assigned staff
   member gets it in their inbox. Each later move sends again; a repeated request does not.

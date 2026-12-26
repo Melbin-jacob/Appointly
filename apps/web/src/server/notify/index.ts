@@ -34,6 +34,7 @@ import { formatWhen, renderEmail } from './templates';
  * *SMS only when the business has the add-on, the customer consented and the number is E.164.
  * **Once per visit, when it is completed, only if the customer gave email consent (online booking) and has
  * not reviewed it yet; it links to the manage page, which carries the star rating.
+ * A declined, cancelled or expired booking also emails the matching waitlist entries (D-20).
  * Delivery is best effort: errors are logged with the event kind, never thrown into the caller's request.
  */
 
@@ -244,7 +245,56 @@ export async function notifyAppointment(
       email((m) => [m.reviewSubject, m.reviewBody]);
       break;
   }
+  if (FREES_TIME.has(event)) tasks.push(offerWaitlist(db, a, ownerLocale));
   await Promise.allSettled(tasks);
+}
+
+const FREES_TIME = new Set<AppointmentEvent>([
+  'declined',
+  'cancelled_by_shop',
+  'cancelled_by_customer',
+  'expired',
+]);
+
+/**
+ * D-20: a freed time is emailed to every matching waitlist entry at once; the first to book gets it. The
+ * database picks the entries (at most one offer each per day) and the booking page re-checks the time.
+ */
+async function offerWaitlist(
+  db: Db,
+  a: Awaited<ReturnType<typeof loadContext>>,
+  ownerLocale: Locale,
+): Promise<void> {
+  const { data, error } = await db.rpc('claim_waitlist_offers', { p_appointment_id: a.id });
+  if (error) {
+    log('error', 'waitlist offer claim failed', { code: error.code });
+    return;
+  }
+  const b = a.businesses;
+  await Promise.allSettled(
+    data.map((w) => {
+      const locale = isLocale(w.locale) ? w.locale : ownerLocale;
+      const link = new URL(`/book/${b.slug}`, serverEnv().NEXT_PUBLIC_APP_URL);
+      link.search = new URLSearchParams({
+        service: w.service_id,
+        date: w.day,
+        ...(w.staff_id ? { staff: w.staff_id } : {}),
+      }).toString();
+      const m = getCopy(locale).notify.customer;
+      const values = {
+        name: w.name,
+        business: b.name,
+        service: a.services.name,
+        when: formatWhen(a.starts_at, b.timezone, locale),
+        link: link.toString(),
+      };
+      return sendEmail({
+        to: w.email,
+        ...renderEmail(m.waitlistOfferSubject, m.waitlistOfferBody, values, locale),
+        kind: 'waitlist-offer',
+      });
+    }),
+  );
 }
 
 /** Trial ended (cron `trial-expiry`): owner email + in-app row + push, once per business. */

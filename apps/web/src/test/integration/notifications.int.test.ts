@@ -322,6 +322,48 @@ describe('booking lifecycle notifications', () => {
     expect(mail(email, 'appointment-rescheduled')).toHaveLength(1);
   });
 
+  it('a cancelled time is offered to the waitlist once; booking it closes the entry (D-20)', async () => {
+    const waiting = `w1-${String(Date.now())}@example.com`;
+    const { data: c } = await admin
+      .from('customers')
+      .insert({ business_id: shop.businessId, name: 'Wait Wren', email: waiting })
+      .select('id')
+      .single();
+    const { data: entry } = await admin
+      .from('waitlist')
+      .insert({
+        business_id: shop.businessId,
+        customer_id: c?.id ?? '',
+        service_id: serviceId,
+        date_from: day,
+      })
+      .select('id')
+      .single();
+    for (const n of [8, 9]) {
+      const b = await book(devon.staffId, `w-${String(n)}-${String(Date.now())}@example.com`, { n });
+      await call(publicCancel.POST, 'POST', '', {
+        params: { id: b.appointmentId },
+        body: { token: b.manageToken },
+      });
+    }
+    const offers = await waitFor(
+      () => mail(waiting, 'waitlist-offer'),
+      (m) => m.length > 0,
+    );
+    await new Promise((r) => setTimeout(r, 300));
+    expect(mail(waiting, 'waitlist-offer')).toHaveLength(1);
+    expect(offers[0]?.subject).toMatch(/^A time opened at Integration Cuts: /);
+    expect(offers[0]?.text).toContain(`/book/${shop.slug}?service=${serviceId}&date=${day}`);
+
+    await book(devon.staffId, waiting, { n: 8 });
+    const { data: after } = await admin
+      .from('waitlist')
+      .select('status')
+      .eq('id', entry?.id ?? '')
+      .single();
+    expect(after?.status).toBe('booked');
+  });
+
   it('an expired hold emails the customer (D-02)', async () => {
     const email = `n5-${String(Date.now())}@example.com`;
     const b = await book(devon.staffId, email, { n: 6 });

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 
 import { EmbedFrame } from '@/components/book/EmbedFrame';
 import { PrivacyLink } from '@/components/book/PrivacyLink';
+import { offerStart } from '@/lib/book/helpers';
 import { publicEnv } from '@/lib/public-env';
 import { loadPublicBusiness } from '@/server/public-business';
 
@@ -27,9 +28,9 @@ export default async function BookPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ embed?: string }>;
+  searchParams: Promise<{ embed?: string; service?: string; date?: string; staff?: string }>;
 }) {
-  const [{ slug }, { embed }] = await Promise.all([params, searchParams]);
+  const [{ slug }, { embed, ...offer }] = await Promise.all([params, searchParams]);
   const embedded = embed === '1';
   const pub = await loadPublicBusiness(slug);
   if (!pub) notFound();
@@ -42,6 +43,7 @@ export default async function BookPage({
       <BookingFlow
         pub={pub}
         today={today}
+        start={offerStart(pub, offer, today)}
         embedded={embedded}
         turnstileSiteKey={publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null}
       />

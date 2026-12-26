@@ -1053,6 +1053,9 @@ export const hi: Messages = {
       rescheduledSubject: 'नया समय: {business} में {service}, {when}',
       rescheduledBody:
         'नमस्ते {name},\n\n{business} ने आपकी बुकिंग बदल दी है: {staff} के साथ {service} अब {when} को है।{note}\n\nदेखें या रद्द करें: {link}',
+      waitlistOfferSubject: '{business} में एक समय खाली हुआ: {when}',
+      waitlistOfferBody:
+        'नमस्ते {name},\n\n{business} में वह समय खाली हुआ है जिसका आप इंतज़ार कर रहे थे: {service}, {when}।\n\nजो पहले बुक करेगा उसे मिलेगा। यहाँ बुक करें: {link}\n\nयह संदेश इसलिए मिला क्योंकि आप वेटलिस्ट में शामिल हुए थे।',
       declinedSubject: '{business} आपकी बुकिंग स्वीकार नहीं कर सका',
       declinedBody:
         'नमस्ते {name},\n\nमाफ़ कीजिए, {business} {when} को {service} का आपका अनुरोध स्वीकार नहीं कर सका।{note}\n\nआप कोई और समय चुन सकते हैं: {bookLink}',

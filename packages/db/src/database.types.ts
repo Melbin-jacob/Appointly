@@ -1136,6 +1136,7 @@ export type Database = {
           date_to: string | null;
           id: string;
           note: string | null;
+          offered_at: string | null;
           preferred_time: string | null;
           service_id: string | null;
           staff_id: string | null;
@@ -1150,6 +1151,7 @@ export type Database = {
           date_to?: string | null;
           id?: string;
           note?: string | null;
+          offered_at?: string | null;
           preferred_time?: string | null;
           service_id?: string | null;
           staff_id?: string | null;
@@ -1163,6 +1165,7 @@ export type Database = {
           date_to?: string | null;
           id?: string;
           note?: string | null;
+          offered_at?: string | null;
           preferred_time?: string | null;
           service_id?: string | null;
           staff_id?: string | null;
@@ -1284,6 +1287,18 @@ export type Database = {
         Args: { p_limit?: number };
         Returns: {
           appointment_id: string;
+        }[];
+      };
+      claim_waitlist_offers: {
+        Args: { p_appointment_id: string };
+        Returns: {
+          day: string;
+          email: string;
+          locale: string;
+          name: string;
+          service_id: string;
+          staff_id: string;
+          waitlist_id: string;
         }[];
       };
       create_appointment: {

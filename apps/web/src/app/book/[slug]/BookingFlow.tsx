@@ -46,11 +46,14 @@ const choice =
 export function BookingFlow({
   pub,
   today,
+  start = null,
   turnstileSiteKey,
   embedded = false,
 }: {
   pub: PublicBusiness;
   today: string;
+  /** A waitlist offer link opens straight on its service and day (D-20). */
+  start?: { serviceId: string; staffId: string | null; date: string } | null;
   turnstileSiteKey: string | null;
   /** Inside the embeddable widget's iframe: links keep `?embed=1`. */
   embedded?: boolean;
@@ -58,10 +61,10 @@ export function BookingFlow({
   const t = useCopy();
   const b = pub.business;
   const qc = useQueryClient();
-  const [step, setStep] = useState<Step>('service');
-  const [serviceId, setServiceId] = useState<string | null>(null);
-  const [staffChoice, setStaffChoice] = useState<string | null>(null);
-  const [date, setDate] = useState(today);
+  const [step, setStep] = useState<Step>(start ? 'time' : 'service');
+  const [serviceId, setServiceId] = useState<string | null>(start?.serviceId ?? null);
+  const [staffChoice, setStaffChoice] = useState<string | null>(start ? (start.staffId ?? ANY) : null);
+  const [date, setDate] = useState(start?.date ?? today);
   const [slot, setSlot] = useState<Slot | null>(null);
   const [details, setDetails] = useState<BookingDetailsFormOutput | null>(null);
   const [verified, setVerified] = useState<{ email: string; token: string } | null>(null);

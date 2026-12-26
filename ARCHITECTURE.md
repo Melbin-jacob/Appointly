@@ -212,7 +212,7 @@ Staff see only clients they have served (RLS); `isBlocked` / `blockedReason` are
 | GET `/export/clients.csv`, `/export/appointments.csv` | O | — | CSV download (UTF-8 BOM, CRLF; formula-like cells prefixed with `'`). Clients: reliability, tags, blocked, consent timestamps. Appointments: staff, service and client per row. PIPEDA / Law 25 portability |
 
 **Waitlist** (owner only; RLS `waitlist_owner`). Customers join from a fully booked day on `/book/[slug]` (D-16);
-the owner gets in touch and marks the entry. No automatic offers yet.
+the owner gets in touch and marks the entry. When a booking is declined, cancelled or expires, every open entry that matches it (service, team member if chosen, day within its dates) gets one email with a link to `/book/[slug]?service=&date=&staff=`; the first to book gets the time (D-20). At most one offer per entry per 24 h (`waitlist.offered_at`, claimed by `claim_waitlist_offers`); booking a matching day marks the entry Booked (trigger `appointments_waitlist_booked`).
 
 | Method & path | Auth | Request | Response |
 |---|---|---|---|

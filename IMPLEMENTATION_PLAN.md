@@ -96,8 +96,8 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
 - [x] Booking page extras on the existing APIs: waitlist form when a day has no free times (`public.joinWaitlist`),
       review form on the manage page once a booking is completed (`public.submitReview`) — plus the owner
       Waitlist page (`waitlist.list` / `waitlist.update`) and one review-request email per completed visit (D-16)
-- [ ] Waitlist offers: email waiting customers when a matching time frees up (cancel / decline / expiry), with a
-      claim link; needs a product decision on who gets the offer first (D-16 follow-up)
+- [x] Waitlist offers: email waiting customers when a matching time frees up (cancel / decline / expiry), with a
+      claim link; everyone at once, first to book wins, one offer per entry per day (D-20)
 - [x] Embeddable widget build (`dist/widget.iife.js`) + demo page (loader + iframe, D-15; served at `/widget.js`)
 - [x] Marketing landing, pricing page (with calculator), legal pages (Terms, Privacy, Cancellation) as a corrected
       draft with a "pending legal review" banner and `noindex` (D-17)

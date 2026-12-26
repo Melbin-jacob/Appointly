@@ -181,3 +181,24 @@ test('a completed visit emails a review request; the customer rates it once on t
   await expect(v.getByText(en.book.manage.status.completed, { exact: true })).toBeVisible();
   await expect(v.getByRole('heading', { name: en.book.manage.review.title })).toHaveCount(0);
 });
+
+test('a waitlist offer link opens the booking page on its service, team member and day (D-20)', async ({
+  page,
+}) => {
+  const db = admin();
+  const { data: biz } = await db.from('businesses').select('id').eq('slug', 'mikes-luxury').single();
+  const businessId = biz?.id ?? '';
+  const { data: staff } = await db
+    .from('staff')
+    .select('id, staff_services(service_id)')
+    .eq('business_id', businessId)
+    .eq('display_name', 'Devon K.')
+    .single();
+  const serviceId = staff?.staff_services[0]?.service_id ?? '';
+  const day = await shopDay(businessId, 3);
+  await page.goto(`/book/mikes-luxury?service=${serviceId}&date=${day}&staff=${staff?.id ?? ''}`);
+  await expect(page.getByRole('heading', { name: en.book.chooseTime })).toBeVisible();
+  await expect(page.locator('input[type="date"]')).toHaveValue(day);
+  await page.goto(`/book/mikes-luxury?service=not-a-service&date=${day}`);
+  await expect(page.getByRole('heading', { name: en.book.chooseTime })).toHaveCount(0);
+});
