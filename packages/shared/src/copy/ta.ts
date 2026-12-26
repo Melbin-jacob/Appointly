@@ -1032,6 +1032,7 @@ export const ta: Messages = {
       staff: 'குழு',
       services: 'சேவைகள்',
       settings: 'அமைப்புகள்',
+      more: 'மேலும்',
     },
     language: 'மொழி',
     languageRestart: 'தளவமைப்பின் திசையை மாற்ற செயலியை மீண்டும் தொடங்கவும்.',

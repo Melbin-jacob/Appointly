@@ -1017,6 +1017,7 @@ export const hi: Messages = {
       staff: 'टीम',
       services: 'सेवाएँ',
       settings: 'सेटिंग्स',
+      more: 'और',
     },
     language: 'भाषा',
     languageRestart: 'लेआउट की दिशा बदलने के लिए ऐप को फिर से शुरू करें।',

@@ -1111,6 +1111,7 @@ export const ar: Messages = {
       staff: 'الفريق',
       services: 'الخدمات',
       settings: 'الإعدادات',
+      more: 'المزيد',
     },
     language: 'اللغة',
     languageRestart: 'أعد تشغيل التطبيق لتغيير اتجاه العرض.',

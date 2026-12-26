@@ -1081,6 +1081,7 @@ export const pl: Messages = {
       staff: 'Zespół',
       services: 'Usługi',
       settings: 'Ustawienia',
+      more: 'Więcej',
     },
     language: 'Język',
     languageRestart: 'Uruchom aplikację ponownie, aby zmienić kierunek układu.',

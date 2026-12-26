@@ -849,6 +849,7 @@ export const en = {
       staff: 'Staff',
       services: 'Services',
       settings: 'Settings',
+      more: 'More',
     },
     language: 'Language',
     /** Mobile: the layout direction (Arabic is right-to-left) changes on the next launch. */

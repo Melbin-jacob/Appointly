@@ -1042,6 +1042,7 @@ export const pt: Messages = {
       staff: 'Equipe',
       services: 'Serviços',
       settings: 'Configurações',
+      more: 'Mais',
     },
     language: 'Idioma',
     languageRestart: 'Reinicie o app para mudar a direção do layout.',

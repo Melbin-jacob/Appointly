@@ -1010,6 +1010,7 @@ export const zh: Messages = {
       staff: '团队',
       services: '服务',
       settings: '设置',
+      more: '更多',
     },
     language: '语言',
     languageRestart: '重新启动应用以切换布局方向。',

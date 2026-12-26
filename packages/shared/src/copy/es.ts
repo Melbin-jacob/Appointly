@@ -1033,6 +1033,7 @@ export const es: Messages = {
       staff: 'Equipo',
       services: 'Servicios',
       settings: 'Configuración',
+      more: 'Más',
     },
     language: 'Idioma',
     languageRestart: 'Reinicie la app para cambiar la dirección del diseño.',

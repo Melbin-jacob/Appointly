@@ -1053,6 +1053,7 @@ export const fr: Messages = {
       staff: 'Équipe',
       services: 'Services',
       settings: 'Paramètres',
+      more: 'Plus',
     },
     language: 'Langue',
     languageRestart: 'Redémarrez l’app pour changer le sens de l’affichage.',

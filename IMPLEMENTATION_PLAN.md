@@ -129,7 +129,9 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
       separately
 
 ## Phase 4 — Mobile MVP
-- [ ] Navigation (expo-router): role-based tabs (owner vs staff)
+- [x] Navigation (expo-router): role-based tabs (owner vs staff): `/` routes by the active membership's role to
+      `/owner` (Dashboard, Calendar, Appointments, Clients, More) or `/staff` (the web portal's five sections);
+      no business → onboarding. Text-only tabs until an icon set is added
 - [ ] Shared API client + query hooks from `packages/shared`; offline-tolerant caching (persisted queries; never
       silently queue decision/show-up mutations offline)
 - [ ] Owner screens: Dashboard, Appointments (+ New/Edit booking with `bookingFormSchema` and `GET /availability`),
