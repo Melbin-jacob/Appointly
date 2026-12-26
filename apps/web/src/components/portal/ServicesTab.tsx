@@ -1,12 +1,12 @@
 'use client';
 
 import type { Service, Staff } from '@appointly/shared';
+import { serviceMeta } from '@appointly/shared/copy';
 import { useForm } from 'react-hook-form';
 
 import { ApiErrorNotice } from '@/components/admin/ApiErrorNotice';
 import { Button } from '@/components/ui/button';
 import { useCopy } from '@/lib/i18n/client';
-import { serviceMeta } from '@/lib/services';
 
 import { usePortalQuery, usePortalWrite } from './PortalContext';
 

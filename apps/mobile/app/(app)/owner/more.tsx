@@ -1,12 +1,21 @@
+import { router } from 'expo-router';
+
 import { AccountActions } from '@/components/AccountActions';
-import { Screen } from '@/components/ui';
+import { Button, Screen } from '@/components/ui';
 import { useCopy } from '@/providers/locale';
 
-/** Tab shell (Phase 4 navigation); its content comes with the owner screens item. */
+/** More: the owner screens that have no tab of their own, then account actions. */
 export default function Tab() {
   const t = useCopy();
   return (
     <Screen title={t.shell.nav.more}>
+      <Button
+        variant="ghost"
+        label={t.services.title}
+        onPress={() => {
+          router.push('/services');
+        }}
+      />
       <AccountActions />
     </Screen>
   );

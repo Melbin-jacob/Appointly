@@ -1,6 +1,7 @@
-import type { Service, Staff } from '@appointly/shared';
-import { intlLocale } from '@appointly/shared';
-import { format, type Messages } from '@appointly/shared/copy';
+import { intlLocale } from '../i18n';
+import type { Service, Staff } from '../schemas';
+import { format } from './format';
+import type { Messages } from './messages';
 
 /** "45 min · +10 min clean-up · $35.00" (clean-up and price only when set). */
 export function serviceMeta(

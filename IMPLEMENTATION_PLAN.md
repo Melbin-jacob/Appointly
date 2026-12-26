@@ -152,7 +152,9 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
         buttons instead of the web mini month
   - [x] Clients: search, badge, tags, blocked; client detail with tags, block, notes and history. Gap: CSV
         export stays web-only (needs a share-sheet dependency)
-  - [ ] Staff, Services, Settings, Preview, Waitlist, Billing status, Notifications
+  - [x] Services (from More): list, add / edit (duration, clean-up, price, who can do it), two-tap remove,
+        restore hidden ones
+  - [ ] Staff, Settings, Preview, Waitlist, Billing status, Notifications
 - [ ] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile +
       photo picker/resize
 - [ ] Join flow via deep link `<scheme>://join/<token>` / universal link

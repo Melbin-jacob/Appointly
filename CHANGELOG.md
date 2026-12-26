@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Mobile Services (owner, from More): add, edit, remove (two taps) and restore services, and choose who
+  offers each one.
 - Mobile Clients: search, reliability badge, tags and blocked status; client detail with contact, figures,
   tags, online-booking block, team notes and recent bookings.
 - Mobile Calendar: the week grid with staff-coloured chips (dashed = awaiting approval), closed hours shaded,
