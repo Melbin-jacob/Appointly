@@ -43,19 +43,49 @@ export function useBusinessLookups(businessId: string): Lookups {
   }, [services.data, staff.data]);
 }
 
-/**
- * Booking decisions (web parity with `useAppointmentActions`). Not optimistic: the server may refuse (e.g. a
- * lapsed hold), so nothing to roll back; on success every booking, client and analytics query is refetched.
- */
-export function useDecide(businessId: string) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, accepted }: { id: string; accepted: boolean }) =>
-      api.call('appointments.decide', { params: { id }, body: { accepted }, businessId }),
-    onSuccess: async (_r: { appointment: Appointment }) => {
-      await Promise.all(
-        appointmentChangeKeys(businessId).map((queryKey) => qc.invalidateQueries({ queryKey })),
-      );
-    },
+/** One booking, by id (details screen; also the target of push deep links later). */
+export function useAppointment(businessId: string, id: string) {
+  return useQuery({
+    queryKey: queryKeys.appointments(businessId, { id }),
+    queryFn: ({ signal }) => api.call('appointments.get', { params: { id }, businessId, signal }),
   });
+}
+
+/**
+ * Decide / cancel / show-up for bookings (web parity with `useAppointmentActions`). Not optimistic: the server
+ * may refuse (e.g. a lapsed hold), so there is nothing to roll back; on success every booking, client and
+ * analytics query of the business is refetched.
+ */
+export function useAppointmentActions(businessId: string) {
+  const qc = useQueryClient();
+  const onSuccess = async (_r: { appointment: Appointment }) => {
+    await Promise.all(
+      appointmentChangeKeys(businessId).map((queryKey) => qc.invalidateQueries({ queryKey })),
+    );
+  };
+  const trimmed = (key: string, v?: string) => (v?.trim() ? { [key]: v.trim() } : {});
+  const decide = useMutation({
+    mutationFn: ({ id, accepted, note }: { id: string; accepted: boolean; note?: string }) =>
+      api.call('appointments.decide', {
+        params: { id },
+        body: { accepted, ...trimmed('note', note) },
+        businessId,
+      }),
+    onSuccess,
+  });
+  const cancel = useMutation({
+    mutationFn: ({ id, reason, lateCancel }: { id: string; reason?: string; lateCancel: boolean }) =>
+      api.call('appointments.cancel', {
+        params: { id },
+        body: { lateCancel, ...trimmed('reason', reason) },
+        businessId,
+      }),
+    onSuccess,
+  });
+  const showUp = useMutation({
+    mutationFn: ({ id, showed }: { id: string; showed: boolean }) =>
+      api.call('appointments.showUp', { params: { id }, body: { showed }, businessId }),
+    onSuccess,
+  });
+  return { decide, cancel, showUp };
 }

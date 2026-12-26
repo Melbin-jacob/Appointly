@@ -6,12 +6,13 @@ import {
   TAB_QUERY,
 } from '@appointly/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { AppointmentRow, ErrorNotice, PendingDecision, TabStrip } from '@/components/appointments';
 import { Body, Button, Screen } from '@/components/ui';
-import { useActiveBusiness, useBusinessLookups, useDecide } from '@/hooks/use-business';
+import { useActiveBusiness, useAppointmentActions, useBusinessLookups } from '@/hooks/use-business';
 import { api } from '@/lib/api';
 import { useCopy } from '@/providers/locale';
 
@@ -22,7 +23,7 @@ export default function Appointments() {
   const t = useCopy();
   const { businessId, timezone, staffId } = useActiveBusiness();
   const lookups = useBusinessLookups(businessId);
-  const decide = useDecide(businessId);
+  const { decide } = useAppointmentActions(businessId);
   const [tab, setTab] = useState<AppointmentTab>('pending');
 
   const listQuery = (tabId: AppointmentTab) => {
@@ -78,6 +79,9 @@ export default function Appointments() {
               timeZone={timezone}
               lookups={lookups}
               showDate
+              onOpen={() => {
+                router.push(`/booking/${a.id}`);
+              }}
               actions={
                 a.status === 'pending' ? (
                   <PendingDecision

@@ -144,8 +144,10 @@ Tick `- [x]` when done AND verified with the commands in `CLAUDE.md`. 🔒 = blo
       `waitlist.update`: contacted, booked, remove), Billing status, Notifications
   - [x] Dashboard (figures + Today / Upcoming / Pending) and Appointments (six tabs, Load more, pending routing
         with ✓ / ✕ and Decide myself)
-  - [ ] Booking details (cancel, show-up, edit) and New booking; then Calendar, Clients, Staff, Services,
-        Settings, Preview, Waitlist, Billing status, Notifications
+  - [x] Booking details (`/booking/[id]`, loaded by id): contact, reliability, notes; decide with a message,
+        show-up and correction, cancel with reason / late cancel
+  - [ ] Edit booking and New booking; then Calendar, Clients, Staff, Services, Settings, Preview, Waitlist,
+        Billing status, Notifications
 - [ ] Staff screens: Requests (accept/decline with warnings), Appointments, Hours & time off, Services, Profile +
       photo picker/resize
 - [ ] Join flow via deep link `<scheme>://join/<token>` / universal link

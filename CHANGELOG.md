@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog style,
 
 ## [Unreleased]
 ### Added
+- Mobile booking details: tap a client on Appointments for contact, reliability and notes, then accept or
+  decline with a message, record or correct show-up, or cancel (reason, late cancel).
 - Mobile owner Dashboard (today's figures, Today / Upcoming / Pending) and Appointments (status tabs, Load more,
   accept / decline with the web's "Waiting for … / Decide myself" routing). The booking rules moved to
   `packages/shared` so web and mobile use the same code.

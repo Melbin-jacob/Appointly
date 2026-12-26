@@ -11,7 +11,7 @@ import { type ReactNode, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button, Notice } from '@/components/ui';
-import type { Lookups, useDecide } from '@/hooks/use-business';
+import type { Lookups, useAppointmentActions } from '@/hooks/use-business';
 import { useCopy } from '@/providers/locale';
 import { useTheme } from '@/theme';
 
@@ -136,12 +136,15 @@ export function AppointmentRow({
   timeZone,
   lookups,
   showDate = false,
+  onOpen,
   actions,
 }: {
   appt: Appointment;
   timeZone: string;
   lookups: Lookups;
   showDate?: boolean;
+  /** Makes the client name a button that opens the booking's details. */
+  onOpen?: () => void;
   actions?: ReactNode;
 }) {
   const t = useCopy();
@@ -168,7 +171,20 @@ export function AppointmentRow({
           <Text style={muted}>{format(t.dashboard.duration, { n: minutes })}</Text>
         </View>
         <View style={styles.flex}>
-          <Text style={{ color: theme.colors.ink, fontWeight: '700' }}>{appt.client.name}</Text>
+          {onOpen ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={format(t.appointments.openDetails, { client: appt.client.name })}
+              onPress={onOpen}
+              style={styles.target}
+            >
+              <Text style={{ color: theme.colors.ink, fontWeight: '700', textDecorationLine: 'underline' }}>
+                {appt.client.name}
+              </Text>
+            </Pressable>
+          ) : (
+            <Text style={{ color: theme.colors.ink, fontWeight: '700' }}>{appt.client.name}</Text>
+          )}
           {badge === 'red' ? (
             <Text
               style={[styles.pill, { backgroundColor: theme.colors['rose-bg'], color: theme.colors.rose }]}
@@ -197,11 +213,17 @@ export function PendingDecision({
   routing,
   staffName,
   decide,
+  note,
+  onDecided,
 }: {
   appt: Appointment;
   routing: PendingRouting;
   staffName: string;
-  decide: ReturnType<typeof useDecide>;
+  decide: ReturnType<typeof useAppointmentActions>['decide'];
+  /** Optional message to the client (the details screen has a field for it). */
+  note?: string;
+  /** Called after the server accepted the decision. */
+  onDecided?: (accepted: boolean) => void;
 }) {
   const t = useCopy();
   const theme = useTheme();
@@ -241,7 +263,10 @@ export function PendingDecision({
             accessibilityLabel={format(t.appointments.acceptLabel, { client })}
             busy={busy}
             onPress={() => {
-              decide.mutate({ id: appt.id, accepted: true });
+              decide.mutate(
+                { id: appt.id, accepted: true, ...(note ? { note } : {}) },
+                { onSuccess: () => onDecided?.(true) },
+              );
             }}
           />
         </View>
@@ -252,7 +277,10 @@ export function PendingDecision({
             accessibilityLabel={format(t.appointments.declineLabel, { client })}
             busy={busy}
             onPress={() => {
-              decide.mutate({ id: appt.id, accepted: false });
+              decide.mutate(
+                { id: appt.id, accepted: false, ...(note ? { note } : {}) },
+                { onSuccess: () => onDecided?.(false) },
+              );
             }}
           />
         </View>
@@ -264,6 +292,7 @@ export function PendingDecision({
 
 const styles = StyleSheet.create({
   gap: { gap: 8 },
+  target: { minHeight: 44, justifyContent: 'center' },
   flex: { flex: 1, gap: 2 },
   row: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   when: { width: 84 },
