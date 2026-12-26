@@ -1,7 +1,7 @@
+import { minToTimeInput, timeInputToMin } from '@appointly/shared';
 import { describe, expect, it } from 'vitest';
 
 import { QR_QUIET_ZONE, qrPath, qrSvgDocument } from './qr';
-import { minToTimeInput, timeInputToMin } from './time-input';
 
 describe('time input conversion', () => {
   it('round-trips minutes and HH:MM', () => {

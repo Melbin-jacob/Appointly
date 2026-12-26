@@ -23,6 +23,13 @@ export default function Tab() {
           router.push('/services');
         }}
       />
+      <Button
+        variant="ghost"
+        label={t.settings.title}
+        onPress={() => {
+          router.push('/settings');
+        }}
+      />
       <AccountActions />
     </Screen>
   );

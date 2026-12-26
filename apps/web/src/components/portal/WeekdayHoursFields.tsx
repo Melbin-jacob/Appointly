@@ -1,11 +1,11 @@
 'use client';
 
 import type { StaffDayHours } from '@appointly/shared';
+import { minToTimeInput, timeInputToMin } from '@appointly/shared';
 import { format } from '@appointly/shared/copy';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 
 import { useCopy } from '@/lib/i18n/client';
-import { minToTimeInput, timeInputToMin } from '@/lib/time-input';
 
 /** Any form with a `weekdays` array of staff day hours (portal Hours tab, join screen). */
 export interface WeekdaysShape {

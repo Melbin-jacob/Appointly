@@ -10,6 +10,7 @@ import {
   toSpecialDay,
   zonedParts,
 } from '@appointly/shared';
+import { minToTimeInput, timeInputToMin } from '@appointly/shared';
 import { format, plural } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -24,7 +25,6 @@ import { api } from '@/lib/api-client';
 import { useCopy } from '@/lib/i18n/client';
 import { dateFmt } from '@/lib/i18n/intl';
 import { localized } from '@/lib/i18n/resolver';
-import { minToTimeInput, timeInputToMin } from '@/lib/time-input';
 
 import { SavedNote, SettingsCard } from './SettingsPanels';
 

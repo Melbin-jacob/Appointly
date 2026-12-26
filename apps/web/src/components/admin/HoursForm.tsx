@@ -1,6 +1,7 @@
 'use client';
 
 import { type BusinessHours, businessHoursSchema, SLOT_MINUTES } from '@appointly/shared';
+import { minToTimeInput, timeInputToMin } from '@appointly/shared';
 import { format } from '@appointly/shared/copy';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { ReactNode } from 'react';
@@ -10,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/SelectField';
 import { useCopy } from '@/lib/i18n/client';
 import { localized } from '@/lib/i18n/resolver';
-import { minToTimeInput, timeInputToMin } from '@/lib/time-input';
 
 /**
  * Weekly opening hours + slot length (PUT /business/hours). Used by setup and Settings.
